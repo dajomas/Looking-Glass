@@ -70,3 +70,5 @@ dropdown truncates; the open list still shows full names). Tests: a CSS check in
 panel with a 160-character name.
 CI run 46258360518 (`a1c8e0b`) succeeded; the browser suite ran 186 tests,
 including the new layout test.
+The user confirmed the dropdown fix on 2026-11-29 ("Fix is good"). List rooms
+and Export rooms (I4) remain awaiting acceptance.
