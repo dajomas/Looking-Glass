@@ -49,3 +49,10 @@ and Export rooms (all defined rooms with notes as Markdown).
 
 Locally (Python 3.13 without FastAPI): service and JS tests pass, existing room
 layout and Scrying Glass template tests pass; the web tests need CI.
+
+## CI evidence
+
+Run 46257161031 (`6fe456b`) succeeded with no failures or skips (published in
+the following `ci: publish` commit): Python/HTTP 2,006 (was 1,993; includes the
+10 service and 3 web tests), JavaScript 37 (adds `test_room_overview.js`),
+browser 185, live 18, recovery 6. Manual acceptance is pending.
