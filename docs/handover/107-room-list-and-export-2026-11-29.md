@@ -56,3 +56,15 @@ Run 46257161031 (`6fe456b`) succeeded with no failures or skips (published in
 the following `ci: publish` commit): Python/HTTP 2,006 (was 1,993; includes the
 10 service and 3 web tests), JavaScript 37 (adds `test_room_overview.js`),
 browser 185, live 18, recovery 6. Manual acceptance is pending.
+
+## Follow-up: imported-room dropdown width (2026-11-29)
+
+The user reported (with screenshots) that the "Use imported room notes"
+dropdown in the room editor grew wider than the panel when imported room names
+were long. Cause: the panel's sizing rule covered inputs and textareas but not
+`select`, which defaults to the width of its longest option. `.room-panel
+select` now gets `width: 100%`, `max-width: 100%`, `min-width: 0` (closed
+dropdown truncates; the open list still shows full names). Tests: a CSS check in
+`test_room_overview.py` and a Chromium layout test
+(`browser/test_room_import_select_width.py`) measuring the dropdown against the
+panel with a 160-character name.

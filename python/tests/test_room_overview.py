@@ -81,3 +81,11 @@ def test_buttons_are_at_the_top_of_the_room_notes_panel():
     assert 'id="room-list-open"' in top and ">List rooms</button>" in top
     assert 'id="room-export"' in top and ">Export rooms</a>" in top and " download" in top
     assert '<dialog id="room-list-dialog"' in source and "room_overview.js?v=" in source
+
+
+def test_room_panel_selects_fit_the_panel():
+    """Long imported room names must not widen the 'Use imported room notes' dropdown."""
+    from pathlib import Path
+    css = (Path(__file__).resolve().parents[2] / "static/css/admin.css").read_text()
+    assert ".room-panel input:not([type=checkbox]), .room-panel textarea, .room-panel select { width: 100%; box-sizing: border-box; }" in css
+    assert ".room-panel select { max-width: 100%; min-width: 0;" in css
