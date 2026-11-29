@@ -42,3 +42,9 @@ Chosen after reviewing all changes since 1.0.0: breaking configuration and
 login-origin changes (bugs 21 and 24, the `LG_CONFIG` and fog-colour
 validation), 31 bug fixes and features I1–I4. The 2.0.0 commit also added the
 version to the admin header.
+
+## CI evidence
+
+Run 46311378826 tested `be6a5a1` (the 2.0.0 commit) and succeeded with no
+failures or skips: Python/HTTP 2,012 (includes the 5 `test_app_version.py`
+tests), browser 186, JavaScript 37, live 18, recovery 6.
