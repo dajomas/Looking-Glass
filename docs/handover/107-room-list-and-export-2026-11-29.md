@@ -68,3 +68,5 @@ dropdown truncates; the open list still shows full names). Tests: a CSS check in
 `test_room_overview.py` and a Chromium layout test
 (`browser/test_room_import_select_width.py`) measuring the dropdown against the
 panel with a 160-character name.
+CI run 46258360518 (`a1c8e0b`) succeeded; the browser suite ran 186 tests,
+including the new layout test.
