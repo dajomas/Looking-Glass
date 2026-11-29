@@ -9,6 +9,11 @@ are not summarized here.
 
 ### Added
 
+- **List rooms and Export rooms (I4).** The Room notes panel has two new
+  buttons: a dialog listing the map's named rooms with their notes and
+  Scrying Glass battle-setup status, and a Markdown download of all named rooms
+  with notes that the room-note import reads back. See
+  docs/room-list-and-export.md.
 - **End-to-end suite in Chromium and Firefox (I3, accepted).** `tools/run_e2e.sh` runs
   Playwright journeys from `e2e/` against a real local server, stores the
   results in `e2e-results/<timestamp>/`, keeps only the latest set and commits

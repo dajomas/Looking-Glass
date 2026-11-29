@@ -1,0 +1,51 @@
+# I4: Room notes List rooms and Export rooms (2026-11-29)
+
+Requested 2026-11-29: two buttons at the top of the Room notes section —
+List rooms (a modal grid of room names and whether a battle setup is available)
+and Export rooms (all defined rooms with notes as Markdown).
+
+## Decisions
+
+- Scope is the current map: room notes are stored per map. "Defined rooms" are
+  named rooms (`room_notes` rows); unnamed areas are not listed or exported.
+- "Battle setup available" reuses the existing Scrying Glass lookup rules
+  (setup_slug; exact or hyphen-suffixed variants; one matched campaign) and its
+  per-worker catalog cache, so a list costs at most one catalog fetch. Disabled
+  lookup shows "Lookup off"; access or connection problems show "Unknown" with
+  the reason, never "No".
+- The grid also shows whether each room has notes, which is useful with the export.
+- Export format: one level-1 heading per room, sorted by name, followed by the
+  note verbatim, so the room-note import reads it back (highest heading level =
+  rooms). Markdown punctuation in names is backslash-escaped so names round-trip.
+  Notes that themselves contain level-1 headings would split on re-import; this
+  is documented rather than rewriting notes.
+
+## Implementation
+
+- `services/room_overview.py`: `named_rooms`, `with_setups`, `markdown`,
+  `filename`.
+- `web/admin/api.py`: `POST /api/maps/{id}/room-list` (CSRF, since it may sign
+  in to Scrying Glass; DB closed before outbound HTTP; no-store) and
+  `GET /api/maps/{id}/room-export.md` (attachment, no-store, read-only). Both
+  call `room_notes.reconcile_map` first, like the library route, and require
+  campaign management permission.
+- `web_html/admin/map_editor.html`: List rooms button and Export rooms link at
+  the top of `#room-panel-body`; `#room-list-dialog` with a sticky-header table;
+  `static/js/room_overview.js` (names rendered with textContent; late responses
+  after close are ignored); CSS in `admin.css`; cache tags bumped.
+- Docs: `docs/room-list-and-export.md` (linked from README), release notes, TODO I4.
+
+## Tests
+
+- `python/tests/test_room_overview.py` (10): per-room setups from one fetch,
+  "hallway" not matching "hall", disabled lookup without contact, unverified
+  campaign and unreachable server, export round trip through the real importer
+  including Markdown punctuation in names, sorting, filenames, buttons at the top.
+- `python/tests/test_room_overview.js` (4): export link and endpoint, setup
+  labels and status line, disabled/unknown wording, errors and late responses.
+- `python/tests/test_room_overview_web.py` (3): auth, CSRF, other admins,
+  viewer portal 404, no-store, disabled lookup, matched setups, download headers
+  and re-importable content, fog unchanged.
+
+Locally (Python 3.13 without FastAPI): service and JS tests pass, existing room
+layout and Scrying Glass template tests pass; the web tests need CI.

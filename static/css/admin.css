@@ -271,3 +271,12 @@ main.editor.room-panel-collapsed { grid-template-columns: 300px minmax(0,1fr) 48
 .double-select-control { border:1px solid var(--border); border-radius:6px; padding:.6rem; }
 #double-done { white-space:normal; max-width:100%; }
 #double-reveal-panel [hidden] { display:none !important; }
+
+.room-overview-actions { flex-wrap: wrap; }
+#room-list-dialog { width: min(760px, 92vw); max-height: 85vh; max-height: 85dvh; overflow: hidden; box-sizing: border-box;
+  background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: .6rem; }
+#room-list-dialog[open] { display: flex; flex-direction: column; }
+.room-list-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.room-list-grid { width: 100%; border-collapse: collapse; }
+.room-list-grid th, .room-list-grid td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.room-list-grid thead th { position: sticky; top: 0; background: var(--bg-2); }
