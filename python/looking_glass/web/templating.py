@@ -21,7 +21,8 @@ def build_templates(settings: Settings) -> Jinja2Templates:
         trim_blocks=True,
         lstrip_blocks=True,
     )
-    env.globals.update(app_title=settings.section("viewer")["title"], Role=Role)
+    from .. import __version__
+    env.globals.update(app_title=settings.section("viewer")["title"], app_version=__version__, Role=Role)
     return Jinja2Templates(env=env)
 
 
