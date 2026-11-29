@@ -48,3 +48,6 @@ version to the admin header.
 Run 46311378826 tested `be6a5a1` (the 2.0.0 commit) and succeeded with no
 failures or skips: Python/HTTP 2,012 (includes the 5 `test_app_version.py`
 tests), browser 186, JavaScript 37, live 18, recovery 6.
+
+The user checked the admin header on 2026-11-29 and confirmed it ("Yes this
+looks good").
