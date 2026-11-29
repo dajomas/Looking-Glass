@@ -2,6 +2,7 @@
   <a class="brand" href="/">
     <img src="/static/img/favicon.svg" alt="" width="26" height="26">
     <span>{{ app_title }}</span>
+    {% if entry == 'admin' and app_version is defined %}<span class="app-version" title="Looking Glass version">v{{ app_version }}</span>{% endif %}
     <span class="badge badge-{{ entry }}">{{ 'DM' if entry == 'admin' else 'Players' }}</span>
   </a>
   {% if user %}

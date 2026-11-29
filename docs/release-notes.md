@@ -1,14 +1,25 @@
 # Release notes
 
-This file records user-visible changes on `features/claude` for a future
-release. Detailed decisions and evidence limits live in
-[the handover records](../HANDOVER.md); earlier changes are recorded there and
-are not summarized here.
+This file records user-visible changes per version. Versions follow semantic
+versioning; see [versioning](handover/108-versioning-directive-2026-11-29.md).
+Detailed decisions and evidence limits live in
+[the handover records](../HANDOVER.md); changes before 2.0.0 are recorded there
+and are not summarized here.
 
 ## Unreleased
 
+No changes yet.
+
+## 2.0.0 — 2026-11-29
+
+First numbered release after 1.0.0. Major version because of the breaking
+configuration and login changes listed under Upgrade notes.
+
 ### Added
 
+- **Version number in the admin header.** The admin portal shows the running
+  version (for example `v2.0.0`) after the title, before the DM badge;
+  `/healthz` reports the same version.
 - **List rooms and Export rooms (I4, accepted).** The Room notes panel has two new
   buttons: a dialog listing the map's named rooms with their notes and
   Scrying Glass battle-setup status, and a Markdown download of all named rooms
