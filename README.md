@@ -103,6 +103,7 @@ replace the live-browser suite. See the [validation record](docs/handover/025-ci
 - [Roles and permissions](docs/rbac.md)
 - [Foundry VTT wall import](docs/foundry-import.md)
 - [Wall editor](docs/wall-editor.md)
+- [List and export rooms](docs/room-list-and-export.md)
 - [Doors and passages](docs/Passages.md)
 - [Mouse controls](docs/mouse-controls.md)
 - [Map controls](docs/map-controls.md)

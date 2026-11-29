@@ -1,0 +1,3871 @@
+['/usr/bin/docker', 'volume', 'create', 'looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505
+
+
+['/usr/bin/docker', 'run', '--detach', '--name', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505', '--publish', '127.0.0.1::5000', '--publish', '127.0.0.1::5100', '--mount', 'type=volume,source=looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505,target=/app/data', '--mount', 'type=bind,source=/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json,target=/app/ci-config.json,readonly', '--env', 'LG_SUPERADMIN_PASSWORD=container-bootstrap-password', 'looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0', 'python', 'python/main.py', '--config', '/app/ci-config.json', 'serve']
+exit=0
+1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2583,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "starting",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "d3209c266af4d2989aa0a0facc0a315c2bac6d8526f58709499532a2956a397e",
+            "SandboxKey": "/var/run/docker/netns/d3209c266af4",
+            "Ports": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32768"
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "32769"
+                    }
+                ]
+            },
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+            "Gateway": "172.17.0.1",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "172.17.0.2",
+            "IPPrefixLen": 16,
+            "IPv6Gateway": "",
+            "MacAddress": "22:71:08:dd:11:80",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "22:71:08:dd:11:80",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "0dc7883c86c58c517eac90976f4c91452b3a6f36f630d70dfe0bd3f9b459e184",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'exec', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505', 'python', '-c', "import os; print(os.stat('/proc/1').st_uid)"]
+exit=0
+1001
+
+
+['/usr/bin/docker', 'stop', '--time', '10', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+Flag --time has been deprecated, use --timeout instead
+looking-glass-test-2386663b1fd34cafac95f90ed86f2505
+
+
+['/usr/bin/docker', 'inspect', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+[
+    {
+        "Id": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+        "Created": "2026-11-29T11:40:51.841413475Z",
+        "Path": "python",
+        "Args": [
+            "python/main.py",
+            "--config",
+            "/app/ci-config.json",
+            "serve"
+        ],
+        "State": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-29T11:40:51.864527957Z",
+            "FinishedAt": "2026-11-29T11:40:53.886458363Z",
+            "Health": {
+                "Status": "unhealthy",
+                "FailingStreak": 0,
+                "Log": []
+            }
+        },
+        "Image": "sha256:acde3c32e9314aed330e07dbf4ad071b7032eeff17a4c85aafe8fd0543e428e8",
+        "ResolvConfPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hostname",
+        "HostsPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/hosts",
+        "LogPath": "/var/lib/docker/containers/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045/1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045-json.log",
+        "Name": "/looking-glass-test-2386663b1fd34cafac95f90ed86f2505",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "5000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ],
+                "5100/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": ""
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                    "Target": "/app/data"
+                },
+                {
+                    "Type": "bind",
+                    "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                    "Target": "/app/ci-config.json",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "1c37cd72a0eb08472ced83aeb58d74518960590d71ab1d744b8d066af02cb045",
+                "LowerDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71-init/diff:/var/lib/docker/overlay2/tw3rk18o3s1picfhs5j885pff/diff:/var/lib/docker/overlay2/msyhlqvlofuil6ihm19wsjtux/diff:/var/lib/docker/overlay2/j0pbiy5tmw6rp4y964tl6zu0w/diff:/var/lib/docker/overlay2/t0b3g4dk3v2zr1yweahb6tav0/diff:/var/lib/docker/overlay2/7f7mr33so10e1kybjnh0sn4e8/diff:/var/lib/docker/overlay2/zjc3j1fvayizjcj8f10on0mbm/diff:/var/lib/docker/overlay2/wtsl58nvw0n5c3i1tc20xqluw/diff:/var/lib/docker/overlay2/kjczj0zye02xvbt9dtnh5nee1/diff:/var/lib/docker/overlay2/ilgkrrk20exzidgrfxuqvxs6j/diff:/var/lib/docker/overlay2/d2c5d85264acb640932c787075f0ed33e9e1fe83d04d02c4ac0b45527e9dad6d/diff:/var/lib/docker/overlay2/c73c10da8d3130d2cbb1bb6060a094587ca8635f916d8207a534f7a1fdc19cc9/diff:/var/lib/docker/overlay2/8f39ba6a087861c74a04e329c4113fdda58b9eedcb600f88026455ef8412fa2a/diff:/var/lib/docker/overlay2/65d0d8d6e35f92a31421f35781abb823c3400a42e2dac2d202cd910e3d325ee7/diff",
+                "MergedDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/merged",
+                "UpperDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/diff",
+                "WorkDir": "/var/lib/docker/overlay2/c6b1a8fa4e2633cdb4a1a6c9087cb0905d5ed49f5dfde4a3cd789e350e2b4f71/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505",
+                "Source": "/var/lib/docker/volumes/looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/tmp/pytest-of-runner/pytest-0/test_container_nonroot_listene0/container-config.json",
+                "Destination": "/app/ci-config.json",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1c37cd72a0eb",
+            "Domainname": "",
+            "User": "lg",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5000/tcp": {},
+                "5100/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "LG_SUPERADMIN_PASSWORD=container-bootstrap-password",
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "PYTHON_VERSION=3.14.10",
+                "PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "LG_DATA_DIR=/app/data"
+            ],
+            "Cmd": [
+                "python",
+                "python/main.py",
+                "--config",
+                "/app/ci-config.json",
+                "serve"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/healthz')\" || exit 1"
+                ]
+            },
+            "Image": "looking-glass-test:f2e72d159b5f48aeb139bc2310e181d0",
+            "Volumes": {
+                "/app/data": {}
+            },
+            "WorkingDir": "/app",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "",
+            "SandboxKey": "",
+            "Ports": {},
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "MacAddress": "",
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "11fc13e359523d84681f17a23206c23b9ed44756f3a903c5a16d0c0daeb722b3",
+                    "EndpointID": "",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+
+['/usr/bin/docker', 'logs', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+
+2026-11-29 11:40:53,319 WARNING looking_glass: ================================================================
+Created superadmin 'superadmin' from LG_SUPERADMIN_PASSWORD
+================================================================
+2026-11-29 11:40:53,328 INFO    looking_glass: Admin  portal: http://0.0.0.0:5000
+2026-11-29 11:40:53,328 INFO    looking_glass: Viewer portal: http://0.0.0.0:5100
+2026-11-29 11:40:53,340 INFO    uvicorn.error: Started server process [1]
+2026-11-29 11:40:53,340 INFO    uvicorn.error: Waiting for application startup.
+2026-11-29 11:40:53,341 INFO    uvicorn.error: Started server process [1]
+2026-11-29 11:40:53,341 INFO    uvicorn.error: Waiting for application startup.
+2026-11-29 11:40:53,341 INFO    uvicorn.error: Application startup complete.
+2026-11-29 11:40:53,341 INFO    uvicorn.error: Application startup complete.
+2026-11-29 11:40:53,342 INFO    uvicorn.error: Uvicorn running on http://0.0.0.0:5000 (Press CTRL+C to quit)
+2026-11-29 11:40:53,342 INFO    uvicorn.error: Uvicorn running on http://0.0.0.0:5100 (Press CTRL+C to quit)
+2026-11-29 11:40:53,563 INFO    looking_glass: Shutting down...
+2026-11-29 11:40:53,643 INFO    uvicorn.error: Shutting down
+2026-11-29 11:40:53,644 INFO    uvicorn.error: Shutting down
+2026-11-29 11:40:53,744 INFO    uvicorn.error: Waiting for application shutdown.
+2026-11-29 11:40:53,744 INFO    uvicorn.error: Waiting for application shutdown.
+2026-11-29 11:40:53,744 INFO    uvicorn.error: Application shutdown complete.
+2026-11-29 11:40:53,744 INFO    uvicorn.error: Finished server process [1]
+2026-11-29 11:40:53,745 INFO    uvicorn.error: Application shutdown complete.
+2026-11-29 11:40:53,745 INFO    uvicorn.error: Finished server process [1]
+
+['/usr/bin/docker', 'rm', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+looking-glass-test-2386663b1fd34cafac95f90ed86f2505
+
+
+['/usr/bin/docker', 'rm', '--force', 'looking-glass-test-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+
+Error response from daemon: No such container: looking-glass-test-2386663b1fd34cafac95f90ed86f2505
+
+['/usr/bin/docker', 'volume', 'rm', 'looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505']
+exit=0
+looking-glass-test-data-2386663b1fd34cafac95f90ed86f2505
+
+

@@ -2,7 +2,7 @@
 {% block title %}{{ map.name }} · fog editor{% endblock %}
 {% block body_class %}editor-page{% endblock %}
 {% block main_class %}editor{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=double-fog-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-prefix-3">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=room-select-width-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-prefix-3">{% endblock %}
 {% block flash_messages %}{% endblock %}
 {% block content %}
 <aside class="sidebar" id="sidebar">
@@ -216,6 +216,10 @@
 <aside id="room-panel" class="room-panel" aria-label="Room notes">
   <button id="room-toggle" type="button" aria-expanded="true" aria-controls="room-panel-body">Room notes ▸</button>
   <div id="room-panel-body">
+    <div class="btn-row room-overview-actions">
+      <button id="room-list-open" type="button" aria-haspopup="dialog">List rooms</button>
+      <a id="room-export" class="button" href="#" download>Export rooms</a>
+    </div>
     <label class="check"><input id="room-select-mode" type="checkbox"> Select room (fog unchanged)</label>
     <button id="room-name-toggle" type="button" aria-pressed="false" aria-controls="room-name-overlay" hidden>Show named / unnamed areas</button>
     <section aria-label="Scrying Glass battle setup" style="overflow-wrap:anywhere">
@@ -278,6 +282,21 @@
   <div id="room-library-list" tabindex="0" aria-label="Imported room list"></div>
 </dialog>
 
+<dialog id="room-list-dialog" aria-labelledby="room-list-title">
+  <header class="room-library-header">
+    <div class="btn-row"><h2 id="room-list-title">Rooms on this map</h2><button id="room-list-close" type="button">Close</button></div>
+    <p class="muted small">Named rooms with their notes and whether a matching Scrying Glass battle setup exists (same name rules as the room lookup). Nothing is loaded or changed.</p>
+    <button id="room-list-refresh" type="button">Refresh list</button>
+    <p id="room-list-status" role="status" aria-live="polite"></p>
+  </header>
+  <div class="room-list-scroll" tabindex="0" aria-label="Room list">
+    <table id="room-list-table" class="room-list-grid" hidden>
+      <thead><tr><th scope="col">Room</th><th scope="col">Notes</th><th scope="col">Battle setup</th></tr></thead>
+      <tbody id="room-list-rows"></tbody>
+    </table>
+  </div>
+</dialog>
+
 {% include "partials/_map_transitions.html" %}
 {% include "partials/_map_display_dialog.html" %}
 <script src="/static/js/map_display_prompt.js?v=passage-display-2"></script>
@@ -297,6 +316,7 @@
 <script src="/static/js/room_library_manager.js?v=room-library-unassign-11"></script>
 <script src="/static/js/scrying_glass_room.js?v=scrying-prefix-3"></script>
 <script src="/static/js/room_notes.js?v=scrying-room-1"></script>
+<script src="/static/js/room_overview.js?v=room-overview-1"></script>
 <script src="/static/js/double_reveal_markers.js?v=double-fog-1"></script>
 <script src="/static/js/double_reveal.js?v=double-fog-1"></script>
 <script src="/static/js/admin_wall_renderer.js?v=wall-render-split-1"></script>

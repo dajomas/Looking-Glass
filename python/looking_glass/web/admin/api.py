@@ -443,6 +443,34 @@ def room_note_library(ctx: CtxDep, user: UserDep, map_id: int):
         return {"ok": True, "entries": room_note_import.list_entries(conn, map_id)}
 
 
+@router.post("/maps/{map_id}/room-list")
+def room_list(ctx: CtxDep, user: CsrfUserDep, map_id: int):
+    """Named rooms with battle-setup status; POST with CSRF as it may sign in to Scrying Glass."""
+    from ...services import room_overview
+    with ctx.db.connect() as conn:
+        _, campaign = map_for_manage(conn, user, map_id)
+        room_notes.reconcile_map(ctx, conn, map_id)
+        rooms = room_overview.named_rooms(conn, map_id)
+        campaign_name = campaign["name"]
+    # The DB connection is closed before any outbound request.
+    result = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms)
+    return JSONResponse({"ok": True, **result}, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/maps/{map_id}/room-export.md")
+def room_export(ctx: CtxDep, user: UserDep, map_id: int):
+    from urllib.parse import quote
+    from ...services import room_overview
+    with ctx.db.connect() as conn:
+        m, _ = map_for_manage(conn, user, map_id)
+        room_notes.reconcile_map(ctx, conn, map_id)
+        rooms = room_overview.named_rooms(conn, map_id)
+    name = room_overview.filename(m["name"])
+    return Response(room_overview.markdown(rooms), media_type="text/markdown; charset=utf-8",
+                    headers={"Cache-Control": "no-store",
+                             "Content-Disposition": f"attachment; filename=\"{name}\"; filename*=UTF-8''{quote(name)}"})
+
+
 @router.post("/maps/{map_id}/room-note-library/import")
 async def import_room_note_library(ctx: CtxDep, user: CsrfUserDep, map_id: int,
                                    file: Annotated[UploadFile, File()]):
