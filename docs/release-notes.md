@@ -9,7 +9,7 @@ are not summarized here.
 
 ### Added
 
-- **List rooms and Export rooms (I4).** The Room notes panel has two new
+- **List rooms and Export rooms (I4, accepted).** The Room notes panel has two new
   buttons: a dialog listing the map's named rooms with their notes and
   Scrying Glass battle-setup status, and a Markdown download of all named rooms
   with notes that the room-note import reads back. See
