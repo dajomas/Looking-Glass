@@ -32,7 +32,7 @@ class Application:
         self.starts = 0
         reserved = []
         try:
-            for _ in range(2):
+            for _ in range(3):
                 while True:
                     sock = socket.socket()
                     sock.bind(("127.0.0.1", 0))
@@ -46,7 +46,7 @@ class Application:
                 sock.close()
         self.urls = [f"http://127.0.0.1:{port}" for port in ports]
         raw = copy.deepcopy(DEFAULTS)
-        raw["server"].update(host="127.0.0.1", admin_port=ports[0], viewer_port=ports[1])
+        raw["server"].update(host="127.0.0.1", admin_port=ports[0], viewer_port=ports[1], battle_port=ports[2])
         raw["storage"].update(data_dir=str(directory / "data"), database="recovery.db")
         raw["fog"].update(work_max_dim=400, feather_px=0)
         raw["viewer"]["image_format"] = "png"
@@ -76,7 +76,8 @@ class Application:
                 assert self.process.poll() is None, f"Application exited during startup; see {self.evidence}"
                 try:
                     states = [client.get(url + "/healthz").json() for url in self.urls]
-                    if all(state.get("ok") and state.get("entry") == entry for state, entry in zip(states, ("admin", "viewer"))):
+                    if all(state.get("ok") and state.get("display") == display
+                           for state, display in zip(states, ("admin", "viewer", "battle"))):
                         return
                 except (httpx.HTTPError, ValueError):
                     pass

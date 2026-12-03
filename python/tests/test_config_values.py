@@ -6,7 +6,7 @@ from looking_glass.config import ConfigError, load_settings
 
 @pytest.fixture(autouse=True)
 def _isolated_environment(monkeypatch):
-    for name in ("LG_CONFIG", "LG_HOST", "LG_ADMIN_PORT", "LG_VIEWER_PORT", "LG_DATA_DIR"):
+    for name in ("LG_CONFIG", "LG_HOST", "LG_ADMIN_PORT", "LG_VIEWER_PORT", "LG_BATTLE_PORT", "LG_DATA_DIR"):
         monkeypatch.delenv(name, raising=False)
 
 

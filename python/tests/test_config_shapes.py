@@ -15,7 +15,7 @@ SECTIONS = ("server", "storage", "security", "fog", "viewer", "scrying_glass")
 @pytest.fixture
 def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "REPO_ROOT", tmp_path)
-    for name in ("LG_CONFIG", "LG_HOST", "LG_ADMIN_PORT", "LG_VIEWER_PORT", "LG_DATA_DIR"):
+    for name in ("LG_CONFIG", "LG_HOST", "LG_ADMIN_PORT", "LG_VIEWER_PORT", "LG_BATTLE_PORT", "LG_DATA_DIR"):
         monkeypatch.delenv(name, raising=False)
     return tmp_path
 

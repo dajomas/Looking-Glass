@@ -123,3 +123,59 @@ def test_dm_double_click_zooms_the_player_to_a_room(table):
 @pytest.fixture
 def table(server, actors):
     return Table(server, actors)
+
+
+def test_battle_screen_shows_only_the_room_the_dm_zooms_to(table):
+    """Battle port (I5): blank, DM double-click shows one room, again/Clear/Blank go blank."""
+    dm, player = table.dm, table.player
+    dm.fog("reveal", 100)
+    dm.fog("reveal", 300)
+    player.expect_pixels(table.map_name, [((100, 100), RED), ((300, 100), RED)])
+    battle = player.page.context.new_page()  # same player session: cookies are shared across ports
+    battle.goto(f"{table.server.battle}/c/{table.cid}")
+    expect(battle.locator("#conn-dot")).to_have_class(re.compile(r"\bon\b"))
+    expect(battle.locator("#blank")).to_be_visible()
+    expect(battle.locator("#battle-map")).to_be_hidden()
+
+    def double_click(x):
+        box = dm.page.locator("#map-img").bounding_box()
+        with dm.page.expect_response(lambda r: urlsplit(r.url).path.endswith("/viewer-zoom")) as pending:
+            dm.page.mouse.dblclick(box["x"] + box["width"] * x / 400, box["y"] + box["height"] * 100 / 200)
+        assert pending.value.status == 200, pending.value.text()
+        expect(dm.page.locator("#busy")).to_be_hidden()
+        return pending.value.json()
+
+    def expect_room():
+        battle.wait_for_function("""(limit) => {
+          const image = document.querySelector('#battle-map');
+          if (image.hidden || !image.complete || !image.naturalWidth || image.naturalWidth > limit) return false;
+          const canvas = document.createElement('canvas');
+          canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+          const context = canvas.getContext('2d'); context.drawImage(image, 0, 0);
+          const [r, g, b] = context.getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data;
+          return r > 200 && g < 60 && b < 60;
+        }""", arg=0.65 * 400, timeout=15_000)
+        expect(battle.locator("#blank")).to_be_hidden()
+
+    def expect_blank():
+        expect(battle.locator("#battle-map")).to_be_hidden(timeout=15_000)
+        expect(battle.locator("#blank")).to_be_visible()
+
+    result = double_click(100)
+    assert result["battle"] == "zoomed" and result["battle_screens"] == 1 and result["viewers"] == 1, result
+    expect_room()
+    assert double_click(100)["battle"] == "cleared"       # the same room again zooms out
+    expect_blank()
+    assert double_click(300)["battle"] == "zoomed"
+    expect_room()
+    with dm.page.expect_response(lambda r: urlsplit(r.url).path.endswith("/battle/clear")) as pending:
+        dm.page.locator("#players-panel").evaluate("el => { el.open = true; }")
+        dm.page.locator("#btn-battle-clear").click()
+    assert pending.value.json()["cleared"] is True
+    expect_blank()
+    assert double_click(100)["battle"] == "zoomed"
+    expect_room()
+    dm.page.locator("#players-panel").evaluate("el => { el.open = true; }")
+    dm.page.locator("#btn-blank").click()                 # blanking the players also blanks the battle screen
+    expect_blank()
+    battle.close()

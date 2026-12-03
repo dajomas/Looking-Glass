@@ -22,8 +22,8 @@ def load_logic():
     path = Path(__file__).resolve().parents[1] / "looking_glass/web/viewer/api.py"
     tree = ast.parse(path.read_text())
     functions = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
-                 and n.name in ("_session_allowed", "live")]
-    assert len(functions) == 2
+                 and n.name in ("_session_allowed", "live", "live_socket")]
+    assert len(functions) == 3
     for function in functions:
         function.decorator_list = []
     module = ast.Module(body=[ast.ImportFrom(module="__future__",
@@ -50,9 +50,9 @@ class Hub:
         self.sync = SimpleNamespace(touch=self.touches.append,
                                     report=lambda key, value: self.reports.append(value))
 
-    async def subscribe(self, cid, ws):
+    async def subscribe(self, cid, ws, kind="viewer"):
         self.subs.add(ws)
-        ws.state.sync_id = "sync"
+        ws.state.sync_id = "sync" if kind == "viewer" else None
 
     async def unsubscribe(self, cid, ws):
         self.subs.discard(ws)

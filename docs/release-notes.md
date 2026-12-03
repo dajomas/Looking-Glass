@@ -10,6 +10,33 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.1.0 — 2026-12-03
+
+Minor version: a new, backward-compatible feature.
+
+### Added
+
+- **Battle screen on a third port (I5).** `http://<host>:5200` is a player screen
+  that starts blank and shows only the room the DM double-clicks in the fog
+  editor, fitted to the screen with everything else fogged. Double-clicking the
+  same room again blanks it; a **Clear battle screen** button, showing another
+  map, Blank, a checkpoint restore, wall or image changes and hiding the room
+  also blank it. Same player accounts and rules as the viewer port. The admin
+  dashboard and campaign pages link to it. See docs/battle-port.md.
+
+### Changed
+
+- The DM double-click toast reports player screens and the battle screen.
+- `/healthz` also reports `display` (`admin`, `viewer` or `battle`).
+
+### Upgrade notes
+
+- New setting `server.battle_port` (default 5200, `LG_BATTLE_PORT`). The three
+  ports must differ: a configuration that sets `admin_port` or `viewer_port` to
+  5200 must also set `battle_port`, or startup stops with a configuration error.
+  Open, publish or proxy the new port where players should reach it; nothing
+  else needs it.
+
 ## 2.0.0 — 2026-11-29
 
 First numbered release after 1.0.0. Major version because of the breaking

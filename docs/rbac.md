@@ -6,6 +6,8 @@ All checks live in `python/looking_glass/rbac.py`.
 |---|:-:|:-:|:-:|
 | Log in on admin port (5000) | ✔ | ✔ | ✘ |
 | Log in on viewer port (5100) | ✔ | ✔ | ✔ |
+| Log in on battle port (5200; same accounts and campaign assignment as the viewer port) | ✔ | ✔ | ✔ |
+| Set or clear what the battle screen shows (double-click a room, Clear battle screen) | all campaigns | own campaigns | ✘ |
 | Create / edit / disable / delete users, set roles, reset passwords | ✔ | ✘ | ✘ |
 | Create campaigns | ✔ | ✔ | ✘ |
 | Manage a campaign (maps, walls, fog, settings, delete) | all campaigns | own campaigns | ✘ |

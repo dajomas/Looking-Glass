@@ -65,10 +65,12 @@ class Server:
         self.base, self.name = base, name
         admin_port = free_port(())
         viewer_port = free_port({admin_port})
+        battle_port = free_port({admin_port, viewer_port})
         self.admin, self.viewer = f"http://127.0.0.1:{admin_port}", f"http://127.0.0.1:{viewer_port}"
+        self.battle = f"http://127.0.0.1:{battle_port}"
         self.config = base / "config.yaml"
         self.config.write_text(f"""\
-server: {{host: 127.0.0.1, admin_port: {admin_port}, viewer_port: {viewer_port}, log_level: info, access_log_success: true}}
+server: {{host: 127.0.0.1, admin_port: {admin_port}, viewer_port: {viewer_port}, battle_port: {battle_port}, log_level: info, access_log_success: true}}
 storage: {{data_dir: "{(base / 'data').as_posix()}"}}
 security: {{secure_cookies: false, initial_superadmin: {SUPERADMIN}, login_max_failures: 5, login_lockout_seconds: 5}}
 fog: {fog}
@@ -84,14 +86,14 @@ viewer: {viewer}
             self.process = subprocess.Popen(
                 [sys.executable, str(ROOT / "python/main.py"), "--config", str(self.config), "serve"],
                 cwd=self.base, env=environment, stdout=output, stderr=subprocess.STDOUT)
-        for url, entry in ((self.admin, "admin"), (self.viewer, "viewer")):
+        for url, entry in ((self.admin, "admin"), (self.viewer, "viewer"), (self.battle, "battle")):
             deadline = time.monotonic() + 60
             while True:
                 if self.process.poll() is not None:
                     pytest.fail(f"Server exited with {self.process.returncode}:\n{self.log.read_text(errors='replace')}")
                 try:
                     with urlopen(f"{url}/healthz", timeout=1) as response:
-                        if f'"entry":"{entry}"' in response.read().decode().replace(" ", ""):
+                        if f'"display":"{entry}"' in response.read().decode().replace(" ", ""):
                             break
                 except (URLError, OSError):
                     pass

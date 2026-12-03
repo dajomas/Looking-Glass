@@ -106,6 +106,11 @@ def _session_allowed(ctx, session_hash: str, campaign_id: int) -> bool:
 
 @router.websocket("/ws/c/{campaign_id}")
 async def live(ws: WebSocket, campaign_id: int):
+    await live_socket(ws, campaign_id, "viewer")
+
+
+async def live_socket(ws: WebSocket, campaign_id: int, kind: str):
+    """Shared by the viewer and battle ports; battle screens are not counted as player screens."""
     ctx = ws.app.state.ctx
     user = resolve_user(ctx, "viewer", ws.cookies.get(cookie_name(ws)))
     if user is None:
@@ -126,7 +131,7 @@ async def live(ws: WebSocket, campaign_id: int):
     await ws.accept()
     ws.state.user_id = user["id"]
     ws.state.username = user["username"]
-    await ctx.hub.subscribe(campaign_id, ws)
+    await ctx.hub.subscribe(campaign_id, ws, kind)
     try:
         while await ctx.hub.check_access(campaign_id, ws):
             try:
@@ -139,10 +144,11 @@ async def live(ws: WebSocket, campaign_id: int):
                 await ws.close(code=1009)
                 break
             if msg == "ping":
-                ctx.hub.sync.touch(ws.state.sync_id)
+                if ws.state.sync_id is not None:
+                    ctx.hub.sync.touch(ws.state.sync_id)
                 if not await ctx.hub.send_text(campaign_id, ws, '{"type":"pong"}'):
                     break
-            else:
+            elif ws.state.sync_id is not None:
                 try:
                     report = json.loads(msg)
                 except (ValueError,TypeError):

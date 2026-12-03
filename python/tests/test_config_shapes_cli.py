@@ -21,7 +21,7 @@ def test_malformed_config_aborts_before_bootstrap(tmp_path, selection, text, dia
     path.write_text(text, encoding="utf-8")
     data = tmp_path / "must-not-exist"
     environment = dict(os.environ)
-    for name in ("LG_CONFIG", "LG_HOST", "LG_ADMIN_PORT", "LG_VIEWER_PORT", "LG_DATA_DIR"):
+    for name in ("LG_CONFIG", "LG_HOST", "LG_ADMIN_PORT", "LG_VIEWER_PORT", "LG_BATTLE_PORT", "LG_DATA_DIR"):
         environment.pop(name, None)
     environment["LG_DATA_DIR"] = str(data)
     args = [sys.executable, str(ROOT / "python/main.py")]

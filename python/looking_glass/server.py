@@ -1,4 +1,4 @@
-"""Runs the admin and viewer apps as two uvicorn servers in one event loop."""
+"""Runs the admin, viewer and battle apps as three uvicorn servers in one event loop."""
 
 import asyncio
 import contextlib
@@ -11,7 +11,7 @@ from .access_logging import configure_access_logging
 from .bootstrap import ensure_superadmin
 from .config import Settings
 from .services import images
-from .web.app_factory import create_admin_app, create_viewer_app
+from .web.app_factory import create_admin_app, create_battle_app, create_viewer_app
 from .web.context import AppContext
 
 log = logging.getLogger("looking_glass")
@@ -26,7 +26,7 @@ BROWSER_BLOCKED_PORTS = frozenset({
 
 
 class _Server(uvicorn.Server):
-    """uvicorn server that leaves signal handling to us (two servers, one loop)."""
+    """uvicorn server that leaves signal handling to us (three servers, one loop)."""
 
     @contextlib.contextmanager
     def capture_signals(self):
@@ -46,6 +46,7 @@ def build(settings: Settings) -> tuple[AppContext, list[_Server]]:
     servers = [
         _Server(uvicorn.Config(create_admin_app(ctx), port=settings.admin_port, **common)),
         _Server(uvicorn.Config(create_viewer_app(ctx), port=settings.viewer_port, **common)),
+        _Server(uvicorn.Config(create_battle_app(ctx), port=settings.battle_port, **common)),
     ]
     return ctx, servers
 
@@ -75,13 +76,15 @@ async def serve(settings: Settings) -> None:
         else:
             loop_handlers.append(sig)
 
-    for name, port in (("admin", settings.admin_port), ("viewer", settings.viewer_port)):
+    for name, port in (("admin", settings.admin_port), ("viewer", settings.viewer_port),
+                       ("battle", settings.battle_port)):
         if port in BROWSER_BLOCKED_PORTS:
             log.warning("The %s port %d is on the browser 'unsafe port' list (Chrome/Firefox show "
                         "ERR_UNSAFE_PORT). Put a reverse proxy in front, pick another port, or allow it in the "
                         "browser - see docs/deployment.md.", name, port)
     log.info("Admin  portal: http://%s:%d", settings.host, settings.admin_port)
     log.info("Viewer portal: http://%s:%d", settings.host, settings.viewer_port)
+    log.info("Battle portal: http://%s:%d", settings.host, settings.battle_port)
     try:
         await asyncio.gather(*(s.serve() for s in servers))
     finally:

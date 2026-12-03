@@ -22,7 +22,8 @@ def dashboard(request: Request, ctx: CtxDep, user: UserDep):
     with ctx.db.connect() as conn:
         campaigns = campaigns_repo.list_manageable(conn, user)
     return render(request, "admin/dashboard.html", campaigns=campaigns,
-                  viewer_port=ctx.settings.viewer_port)
+                  viewer_port=ctx.settings.viewer_port,
+                  battle_port=ctx.settings.battle_port)
 
 
 @router.get("/campaigns/{campaign_id}")
@@ -40,7 +41,8 @@ def campaign_page(request: Request, ctx: CtxDep, user: UserDep, campaign_id: int
                   can_create_viewers=rbac.can_create_viewers(
                       user, bool(ctx.settings.section("security")["admins_can_create_viewers"])),
                   live_viewers=ctx.hub.viewer_count(campaign_id),
-                  viewer_port=ctx.settings.viewer_port)
+                  viewer_port=ctx.settings.viewer_port,
+                  battle_port=ctx.settings.battle_port)
 
 
 @router.get("/maps/{map_id}")

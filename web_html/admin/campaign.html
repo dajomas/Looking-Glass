@@ -20,6 +20,7 @@
     <a class="button" href="/campaigns/{{ campaign.id }}/readiness">Check campaign</a>
     <span class="pill" title="WebSocket count at page load; see synchronization panel below">{{ live_viewers }} live viewer{{ '' if live_viewers == 1 else 's' }}</span>
     <a class="button" href="#" data-viewer-link data-port="{{ viewer_port }}" data-path="/c/{{ campaign.id }}" target="_blank" rel="noopener">Viewer screen &#8599;</a>
+    {% if battle_port is defined %}<a class="button" href="#" data-viewer-link data-port="{{ battle_port }}" data-path="/c/{{ campaign.id }}" target="_blank" rel="noopener" title="Shows only the room you double-click in the fog editor">Battle screen &#8599;</a>{% endif %}
   </div>
 </div>
 

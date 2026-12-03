@@ -1,4 +1,4 @@
-"""In-process pub/sub hub pushing live updates to viewer WebSockets.
+"""In-process pub/sub hub pushing live updates to viewer and battle WebSockets.
 
 Both uvicorn servers run in the same asyncio loop, so an admin action can
 notify viewer sockets directly without an external broker.
@@ -25,12 +25,14 @@ class EventHub:
         self._lock = asyncio.Lock()
         self.sync = ViewerSync()
 
-    async def subscribe(self, campaign_id: int, ws: WebSocket) -> None:
+    async def subscribe(self, campaign_id: int, ws: WebSocket, kind: str = "viewer") -> None:
+        """kind "viewer" for player screens (counted, sync-tracked); "battle" for battle screens."""
         async with self._lock:
             ws.state.delivery_lock = asyncio.Lock()
+            ws.state.kind = kind
             self._subs[campaign_id].add(ws)
-            ws.state.sync_id = self.sync.connect(campaign_id, getattr(ws.state,"user_id",None),
-                                                 getattr(ws.state,"username","Viewer"))
+            ws.state.sync_id = (self.sync.connect(campaign_id, getattr(ws.state,"user_id",None),
+                                                  getattr(ws.state,"username","Viewer")) if kind == "viewer" else None)
 
     async def unsubscribe(self, campaign_id: int, ws: WebSocket) -> None:
         async with self._lock:
@@ -39,10 +41,11 @@ class EventHub:
                 sockets.discard(ws)
                 if not sockets:
                     del self._subs[campaign_id]
-            self.sync.disconnect(getattr(ws.state,"sync_id",None))
+            if getattr(ws.state,"sync_id",None) is not None:
+                self.sync.disconnect(ws.state.sync_id)
 
-    def viewer_count(self, campaign_id: int) -> int:
-        return len(self._subs.get(campaign_id, ()))
+    def viewer_count(self, campaign_id: int, kind: str = "viewer") -> int:
+        return sum(1 for ws in self._subs.get(campaign_id, ()) if getattr(ws.state, "kind", "viewer") == kind)
 
     async def _drop(self, campaign_id: int, ws: WebSocket) -> None:
         """Caller holds delivery_lock; detach even if transport close fails."""

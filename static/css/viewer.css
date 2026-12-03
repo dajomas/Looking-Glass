@@ -21,3 +21,12 @@ main.display > .flash { position: absolute; z-index: 5; top: 1rem; left: 1rem; }
 .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--err); }
 .dot.on { background: var(--ok); }
 @media (prefers-reduced-motion: reduce) { .waiting img { animation: none; } }
+
+/* Battle screen (battle port): one room fitted to the screen, otherwise blank */
+.battle-viewport { position: absolute; inset: 0; background: #000; overflow: hidden; }
+.battle-map { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+.battle-map[hidden] { display: none; }
+.battle-blank { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start; background: #000; }
+.battle-blank[hidden] { display: none; }
+.battle-blank-text { margin: 0 0 1rem 1rem; color: var(--muted); font-family: var(--serif); font-size: .9rem; }
+#battle-name { font-family: var(--serif); font-size: .9rem; padding: 0 .3rem; }

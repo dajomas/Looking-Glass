@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ campaign.name }} - Battle{% endblock %}
+{% block body_class %}display-page battle-page{% endblock %}
+{% block header %}{% endblock %}
+{% block main_class %}display{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/viewer.css?v=battle-port-1">{% endblock %}
+{% block content %}
+<div class="battle-viewport" id="viewport">
+  <img id="battle-map" class="battle-map" alt="" draggable="false" hidden>
+  <div class="battle-blank" id="blank" aria-live="polite">
+    <p id="blank-text" class="battle-blank-text"></p>
+  </div>
+</div>
+<div class="display-hud" id="hud">
+  <span id="battle-name"></span>
+  <span class="dot" id="conn-dot" title="Live connection"></span>
+  <button id="btn-full" title="Fullscreen">&#x26F6;</button>
+  <a href="/?pick=1" title="Campaigns">&#8962;</a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.LG_CAMPAIGN = {{ campaign.id | tojson }};</script>
+<script src="/static/js/battle_display.js?v=battle-port-1"></script>
+{% endblock %}

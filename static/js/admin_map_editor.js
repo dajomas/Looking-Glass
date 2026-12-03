@@ -172,6 +172,17 @@
     $("live-viewers").textContent = `${s.live_viewers} player screen${s.live_viewers === 1 ? "" : "s"} connected`;
   }
 
+  // Toast after a DM double-click: player screens zoom, the battle screen toggles.
+  function LGBattleZoomMessage(result) {
+    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    const viewers = result.viewers ? `Zoom command sent to ${plural(result.viewers, "viewer screen")}.`
+                                   : "No viewer screens are connected.";
+    const screens = result.battle_screens ? ` on ${plural(result.battle_screens, "battle screen")}` : " (no battle screen connected)";
+    const battle = result.battle === "cleared" ? `Battle screen cleared${screens}.` : `Room shown${screens}.`;
+    return `${viewers} ${battle}`;
+  }
+  window.LGBattleZoomMessage = LGBattleZoomMessage;
+
   // ------------------------------------------------------------------ actions
   function onTap(x, y, event) {
     if (doubleReveal?.selecting()) {
@@ -215,9 +226,8 @@
         let result;
         try {result = await LGApi.post(`/api/maps/${MAP_ID}/viewer-zoom`,body);}
         catch(error) {try {await readState();} catch(_) {} throw error;}
-        if (result.reason === "not-revealed") toast("Only revealed areas can control viewer zoom.","warn");
-        else if (!result.viewers) toast("No viewer screens are connected.","warn");
-        else toast(`Zoom command sent to ${result.viewers} viewer screen${result.viewers===1 ? "" : "s"}.`);
+        if (result.reason === "not-revealed") {toast("Only revealed areas can control viewer zoom.","warn"); return;}
+        toast(LGBattleZoomMessage(result), result.viewers || result.battle_screens ? "" : "warn");
       });
     });
   }
@@ -304,6 +314,10 @@
       return true;
     });
   }
+  $("btn-battle-clear").onclick = () => run(async () => {
+    const result = await LGApi.post(`/api/campaigns/${CAMPAIGN_ID}/battle/clear`, {});
+    toast(result.cleared ? "Battle screen cleared." : "The battle screen was already blank.");
+  });
   $("btn-show").onclick = () => setActive(MAP_ID);
   $("btn-blank").onclick = () => setActive(null);
 

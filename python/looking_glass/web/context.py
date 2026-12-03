@@ -1,10 +1,11 @@
 """Application context shared by the admin and viewer apps."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ..config import Settings
 from ..db import Database
 from ..security import LoginThrottle
+from ..services.battle_focus import BattleFocus
 from ..services.events import EventHub
 from ..services.fog import FogEngine
 
@@ -16,6 +17,7 @@ class AppContext:
     fog: FogEngine
     hub: EventHub
     throttle: LoginThrottle
+    battle: BattleFocus = field(default_factory=BattleFocus)
 
     @classmethod
     def build(cls, settings: Settings) -> "AppContext":

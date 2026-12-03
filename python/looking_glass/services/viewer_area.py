@@ -6,6 +6,17 @@ from .reveal_bounds import revealed_bounds
 
 
 def revealed_area_bounds(engine, spec, segments, ops, x, y):
+    label = revealed_label(engine, spec, segments, ops, x, y)
+    if label is None:
+        return None
+    area = engine.area_map(spec, segments)
+    room = area.labels == label
+    room = ndimage.binary_dilation(room, iterations=engine.thickness) & engine.mask(spec, segments, ops)
+    return revealed_bounds(room, spec.width, spec.height)
+
+
+def revealed_label(engine, spec, segments, ops, x, y):
+    """Label of the revealed area at image point (x, y), or None if it is not revealed."""
     if not (math.isfinite(x) and math.isfinite(y) and 0 <= x < spec.width and 0 <= y < spec.height):
         return None
     area = engine.area_map(spec, segments)
@@ -30,6 +41,4 @@ def revealed_area_bounds(engine, spec, segments, ops, x, y):
         label = int(window[ys[i], xs[i]])
     if label not in revealed:
         return None
-    room = area.labels == label
-    room = ndimage.binary_dilation(room, iterations=engine.thickness) & mask
-    return revealed_bounds(room, spec.width, spec.height)
+    return label

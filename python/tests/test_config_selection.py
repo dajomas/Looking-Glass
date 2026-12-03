@@ -10,7 +10,7 @@ from looking_glass import config
 @pytest.fixture
 def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "REPO_ROOT", tmp_path)
-    for key in ("LG_CONFIG", "LG_HOST", "LG_ADMIN_PORT", "LG_VIEWER_PORT", "LG_DATA_DIR"):
+    for key in ("LG_CONFIG", "LG_HOST", "LG_ADMIN_PORT", "LG_VIEWER_PORT", "LG_BATTLE_PORT", "LG_DATA_DIR"):
         monkeypatch.delenv(key, raising=False)
     return tmp_path
 

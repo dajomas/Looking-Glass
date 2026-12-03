@@ -23,6 +23,7 @@ DEFAULTS: dict[str, Any] = {
         "host": "0.0.0.0",
         "admin_port": 5000,
         "viewer_port": 5100,
+        "battle_port": 5200,
         "log_level": "info",
         "access_log_success": False,
     },
@@ -97,6 +98,20 @@ def _validate_values(raw: Mapping, source: str) -> None:
                           f"\"#rrggbb\", not {value!r}.{hint}")
 
 
+def _validate_ports(raw: Mapping, source: str) -> None:
+    """The three portals need three different ports (they share one host)."""
+    ports = {}
+    for key in ("admin_port", "viewer_port", "battle_port"):
+        try:
+            ports.setdefault(int(raw["server"][key]), []).append(key)
+        except (TypeError, ValueError):
+            continue
+    clashes = [keys for keys in ports.values() if len(keys) > 1]
+    if clashes:
+        names = " and ".join(f"'server.{key}'" for key in clashes[0])
+        raise ConfigError(f"{source}: {names} must be different ports.")
+
+
 def _deep_merge(base: dict, override: Mapping) -> dict:
     out = copy.deepcopy(base)
     for key, value in override.items():
@@ -127,6 +142,10 @@ class Settings:
     @property
     def viewer_port(self) -> int:
         return int(self.raw["server"]["viewer_port"])
+
+    @property
+    def battle_port(self) -> int:
+        return int(self.raw["server"]["battle_port"])
 
     @property
     def data_dir(self) -> Path:
@@ -188,6 +207,7 @@ def load_settings(path: str | os.PathLike | None = None, overrides: Mapping | No
         "LG_HOST": ("server", "host", str),
         "LG_ADMIN_PORT": ("server", "admin_port", int),
         "LG_VIEWER_PORT": ("server", "viewer_port", int),
+        "LG_BATTLE_PORT": ("server", "battle_port", int),
         "LG_DATA_DIR": ("storage", "data_dir", str),
     }
     for env, (sec, key, cast) in env_map.items():
@@ -195,7 +215,9 @@ def load_settings(path: str | os.PathLike | None = None, overrides: Mapping | No
             raw[sec][key] = cast(os.environ[env])
     if overrides is not None:
         raw = _deep_merge(raw, overrides)
-    _validate_values(raw, f"Configuration file {cfg_path}" if cfg_path is not None else "Configuration")
+    source = f"Configuration file {cfg_path}" if cfg_path is not None else "Configuration"
+    _validate_values(raw, source)
+    _validate_ports(raw, source)
     from .services.scrying_glass import options
     options(raw["scrying_glass"])
     return Settings(raw=raw, config_path=cfg_path)

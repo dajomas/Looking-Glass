@@ -33,6 +33,7 @@ that initial password. The account must change its password at first login.
 |---|---|---|
 | Admin (DM) | `http://<host>:5000` | Superadmins and admins |
 | Viewer (players) | `http://<host>:5100` | Users authorized for the campaign |
+| Battle screen | `http://<host>:5200` | Same accounts as the viewer; shows only the room the DM double-clicks ([battle port](docs/battle-port.md)) |
 
 Configuration is described in [the deployment guide](docs/deployment.md).
 Back up the stopped application's configured database and map storage before
@@ -104,6 +105,7 @@ replace the live-browser suite. See the [validation record](docs/handover/025-ci
 - [Foundry VTT wall import](docs/foundry-import.md)
 - [Wall editor](docs/wall-editor.md)
 - [List and export rooms](docs/room-list-and-export.md)
+- [Battle screen (third port)](docs/battle-port.md)
 - [Doors and passages](docs/Passages.md)
 - [Mouse controls](docs/mouse-controls.md)
 - [Map controls](docs/map-controls.md)

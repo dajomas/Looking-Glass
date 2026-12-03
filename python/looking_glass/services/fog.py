@@ -177,6 +177,8 @@ class FogEngine:
             self._masks.drop_map(map_id)
             for f in self.cache_dir.glob(f"viewer_{map_id}_*"):
                 f.unlink(missing_ok=True)
+            for f in self.cache_dir.glob(f"battle_{map_id}_*"):
+                f.unlink(missing_ok=True)
             for f in self.cache_dir.glob(f"base_{map_id}_*"):
                 f.unlink(missing_ok=True)
 
@@ -360,6 +362,55 @@ class FogEngine:
         """Capture a composite before managed cache cleanup can remove its file."""
         with self._lock(spec.id):
             return self.viewer_image(spec, segments, ops).read_bytes()
+
+    def room_support(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp], label: int) -> np.ndarray:
+        """Work-resolution mask of one revealed room and its own side of its walls."""
+        area = self.area_map(spec, segments)
+        interior = area.labels == label
+        support = ndimage.binary_dilation(interior, iterations=self.thickness) & (interior | (area.labels == 0))
+        others = (area.labels > 0) & ~interior
+        if others.any():  # every other area counts as hidden, revealed or not (bug 30 rule)
+            support = interior | self._nearer_revealed(support & ~interior, interior, others)
+        mask = self.mask(spec, segments, ops)
+        if not (interior & mask).any():  # a hidden room shows nothing, not even its walls
+            return np.zeros_like(mask)
+        return support & mask
+
+    def battle_bytes(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp],
+                     label: int) -> tuple[bytes, int, int]:
+        """Player image cropped to one revealed room, everything else fogged."""
+        with self._lock(spec.id):
+            identity = f"{spec.id}_{self.cache_identity(spec)}_{spec.walls_version}_{spec.fog_version}_{int(label)}"
+            out = self.cache_dir / f"battle_{identity}.{self.viewer_ext}"
+            if out.exists():
+                with Image.open(out) as cached:
+                    return out.read_bytes(), cached.width, cached.height
+            support = self.room_support(spec, segments, ops, label)
+            with Image.open(self.viewer_image(spec, segments, ops)) as source:
+                image = source.convert("RGB")
+            if not support.any():
+                raise ValueError("The room is not revealed.")
+            room = Image.fromarray((support * 255).astype(np.uint8), "L").resize(image.size, Image.Resampling.NEAREST)
+            mask_img = room
+            if self.feather > 0:
+                mask_img = ImageChops.darker(room.filter(ImageFilter.GaussianBlur(self.feather)), room)
+            composed = Image.composite(image, Image.new("RGB", image.size, self.fog_rgb), mask_img)
+            left, top, right, bottom = room.getbbox()
+            margin = max(8, round(0.03 * max(right - left, bottom - top)))
+            box = (max(0, left - margin), max(0, top - margin),
+                   min(image.width, right + margin), min(image.height, bottom + margin))
+            composed = composed.crop(box)
+            for f in self.cache_dir.glob(f"battle_{spec.id}_*"):
+                f.unlink(missing_ok=True)
+            tmp = out.with_suffix(".tmp")
+            params: dict[str, Any] = {}
+            if self.viewer_ext == "webp":
+                params = {"quality": self.viewer_quality, "method": 2}
+            elif self.viewer_ext == "jpg":
+                params = {"quality": self.viewer_quality, "optimize": True}
+            composed.save(tmp, {"jpg": "JPEG", "png": "PNG"}.get(self.viewer_ext, "WEBP"), **params)
+            tmp.replace(out)
+            return out.read_bytes(), composed.width, composed.height
 
     def viewer_image(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> Path:
         """Composite the fogged map with viewer-only arrow visibility; never mutate admin state."""
