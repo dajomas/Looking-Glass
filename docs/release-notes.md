@@ -10,6 +10,13 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.1.1 — 2026-12-03
+
+### Fixed
+
+- Test only: a viewer WebSocket regression test replaced `EventHub.subscribe`
+  with the old two-argument signature; it now passes the screen kind through.
+
 ## 2.1.0 — 2026-12-03
 
 Minor version: a new, backward-compatible feature.

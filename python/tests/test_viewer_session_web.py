@@ -146,10 +146,10 @@ def test_revoked_socket_cannot_report_ready(campaign):
 def test_logout_during_accept_is_caught_after_subscription(campaign, monkeypatch):
     ctx, viewer, cid = campaign
     original = ctx.hub.subscribe
-    async def subscribe_after_revoke(campaign_id, ws):
+    async def subscribe_after_revoke(campaign_id, ws, kind="viewer"):
         with ctx.db.connect() as conn:
             conn.execute("DELETE FROM sessions WHERE token_hash=?", (ws.state.session_hash,))
-        await original(campaign_id, ws)
+        await original(campaign_id, ws, kind)
     monkeypatch.setattr(ctx.hub, "subscribe", subscribe_after_revoke)
     with TestClient(viewer) as client:
         sign_in(client)
