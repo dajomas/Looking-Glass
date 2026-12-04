@@ -10,6 +10,7 @@ No application code or test results are changed by this documentation split.
 
 ## Current repository directives
 
+- [Wiki documentation: describe current behaviour, update with each behaviour change (2026-12-04)](docs/handover/110-wiki-documentation-2026-12-04.md) — applies to Claude sessions
 - [Versioning: bump with every code update, starting at 2.0.0 (2026-11-29)](docs/handover/108-versioning-directive-2026-11-29.md) — applies to Claude sessions
 - [Claude working rules: branch features/claude, file-size rule withdrawn (2026-11-22)](docs/handover/100-claude-working-rules-2026-11-22.md) — applies to Claude sessions and supersedes the entries below for them
 - [File-size rule: behavior-preserving splits (2026-11-03)](docs/handover/077-file-size-rule-2026-11-03.md) — not applicable to Claude sessions (see record 100)

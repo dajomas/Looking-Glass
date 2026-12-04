@@ -1,0 +1,161 @@
+# HTTP API
+
+Both portals are server-rendered HTML applications with a JSON API used by
+their own pages. The API is not a stable public interface, but it is described
+here for operators, integrators and developers.
+
+General rules:
+
+- Authentication is the portal's session cookie. Unauthenticated HTML requests
+  are redirected to `/login`; JSON requests get 401.
+- Every POST, PUT and DELETE needs the CSRF token (`X-CSRF-Token` header or
+  `csrf_token` form field).
+- Admin routes check campaign management rights for the campaign the object
+  belongs to; viewer routes check that the user may view the campaign (404
+  otherwise).
+- Requests that depend on map geometry carry the versions and `cache_token` the
+  client saw; a stale request gets 409.
+- DM data and player images are sent with `Cache-Control: no-store`.
+
+## Both portals
+
+| Method and path | Purpose |
+|---|---|
+| `GET /login`, `POST /login` | Sign-in page and form (same-origin check, throttling) |
+| `POST /logout` | Sign out |
+| `GET /account`, `POST /account` | Display name and password |
+| `GET /healthz` | `{"ok": true, "entry": "admin" \| "viewer", "version": "…"}` |
+| `/static/…` | Scripts, styles and images |
+
+## Viewer portal (5100)
+
+| Method and path | Purpose |
+|---|---|
+| `GET /` | Campaign picker; redirects when there is only one campaign (`?pick=1` always lists) |
+| `GET /c/{campaign_id}` | Player display page |
+| `GET /api/c/{campaign_id}/state` | Active map name, size, version, revealed bounds, image URL, or no map |
+| `GET /api/c/{campaign_id}/image?v=` | The fogged player image for that version |
+| `GET /api/c/{campaign_id}/area-bounds?x=&y=&v=` | Bounds of the revealed area at a point (for room zoom), or none |
+| `WS /ws/c/{campaign_id}` | Live updates |
+
+WebSocket messages from the server: `{"type": "refresh", "reason": …}`,
+`{"type": "viewer-zoom", "command_id", "version", "point": {"x", "y"}}` and
+`{"type": "pong"}`. The client sends `ping` and display status reports
+(`{"type": "viewer-status", "state", "version"}`). Close codes: 4401 (not signed
+in), 4403 (password change pending or session revoked), 4404 (no access).
+
+## Admin portal (5000): pages and forms
+
+| Method and path | Purpose |
+|---|---|
+| `GET /` | Campaigns |
+| `POST /campaigns` | Create a campaign |
+| `GET /campaigns/{id}` | Campaign page |
+| `POST /campaigns/{id}/update`, `/delete` | Settings, deletion (name confirmation) |
+| `POST /campaigns/{id}/active` | Show a map (`map_id`, `fog_action` restore or reset) or blank |
+| `POST /campaigns/{id}/viewers/add`, `/viewers/create`, `/viewers/{user_id}/remove` | Viewer assignment |
+| `POST /campaigns/{id}/maps` | Import a map (image, optional walls, name) |
+| `POST /maps/{id}/rename`, `/move`, `/image`, `/delete`, `/duplicate` | Map management |
+| `POST /campaigns/{id}/duplicate` | Clean campaign copy |
+| `POST /campaigns/{id}/backup` | Download a campaign backup ZIP |
+| `POST /campaigns/{id}/restore/inspect`, `/restore` | Inspect and restore a backup |
+| `GET /campaigns/{id}/recovery/{name}` | Download a retained recovery backup |
+| `GET /campaigns/{id}/readiness`, `/readiness/maps/{map_id}` | Readiness report and inspection |
+| `GET /campaigns/{id}/search`, `/inspect/maps/{map_id}` | Search page and DM inspection |
+| `GET /campaigns/{id}/checkpoints[/{checkpoint_id}]` | Checkpoint list and restore preview |
+| `POST /campaigns/{id}/checkpoints`, `/{checkpoint_id}/restore`, `/{checkpoint_id}/delete` | Save, restore, delete |
+| `GET /maps/{id}` | Fog editor |
+| `GET /maps/{id}/walls` | Wall editor |
+| `GET /maps/{id}/room-note-recovery` | Retained notes workspace |
+| `GET /users`, `POST /users`, `POST /users/{id}/update`, `/password`, `/delete` | User management (superadmin) |
+
+## Admin portal: JSON API
+
+### Map state and display
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/maps/{id}` | Editor payload: size, versions, alignment, walls, wall types, arrows, passages, active state |
+| `GET /api/maps/{id}/image` | Original artwork |
+| `GET /api/maps/{id}/fog.png` | DM fog mask |
+| `GET /api/maps/{id}/door-arrows.png` | DM arrow overlay |
+| `GET /api/maps/{id}/viewer-preview` | The exact player image |
+| `GET /api/maps/{id}/display-options` | Whether showing this map needs the Restore / Reset choice |
+| `POST /api/campaigns/{id}/active` | Show or blank (JSON variant) |
+| `GET /api/campaigns/{id}/viewer-status` | Synchronization status of connected player screens |
+| `GET /api/campaigns/{id}/search?q=&kind=` | Search results |
+
+### Fog, doors and camera
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/maps/{id}/reveal`, `/hide` | Fog operation at `{x, y}` |
+| `POST /api/maps/{id}/reveal-all`, `/reset`, `/undo` | Whole-map operations |
+| `POST /api/maps/{id}/door-arrows` | Arrow colours and visibility flags |
+| `POST /api/maps/{id}/door-arrows/reveal` | Reveal through an arrow |
+| `POST /api/maps/{id}/door-action` | Lock, unlock or discover a door or portal entry |
+| `POST /api/maps/{id}/viewer-zoom` | Send a zoom command to the player screens |
+
+### Walls
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/maps/{id}/walls` | Import a wall file onto the map |
+| `POST /api/maps/{id}/walls/inspect` | List the wall sets in a file |
+| `DELETE /api/maps/{id}/walls` | Remove all walls |
+| `POST /api/maps/{id}/calibration` | Save the alignment |
+| `POST /api/maps/{id}/wall-types` | `{"disabled_wall_types": [...]}` |
+| `GET /api/campaigns/{id}/wall-sources`, `POST` | List or save wall sources |
+| `DELETE /api/campaigns/{id}/wall-sources/{source_id}` | Delete a source |
+| `GET /api/maps/{id}/wall-sources/{source_id}` | Wall sets of a source for this map |
+| `POST /api/maps/{id}/walls/from-source` | Apply a wall set (`source_id`, `scene_index`, `use_scene_calibration`) |
+| `GET /api/maps/{id}/wall-editor`, `POST` | Wall editor state; save the draft as a wall set |
+| `POST /api/maps/{id}/wall-editor/export` | Download the draft as UVTT |
+| `GET /api/maps/{id}/walls.uvtt` | Download the saved walls as UVTT |
+
+### Map passages
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/campaigns/{id}/transitions` | All endpoints of the campaign |
+| `POST /api/campaigns/{id}/transitions` | Create an endpoint |
+| `POST /api/campaigns/{id}/transitions/{endpoint_id}` | Save its configuration |
+| `DELETE /api/campaigns/{id}/transitions/{endpoint_id}` | Delete it |
+| `POST /api/campaigns/{id}/transitions/{endpoint_id}/runtime` | Save its session state |
+| `GET /api/campaigns/{id}/transitions/{endpoint_id}/preview` | Travel preview |
+| `POST /api/campaigns/{id}/travel` | Travel (idempotent by request id) |
+| `POST /api/maps/{id}/transitions/reset` | Reset session states on a map |
+| `POST /api/maps/{id}/transition-markers` | Player marker and label flags |
+
+### Room notes
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/maps/{id}/room-at` | The room at a point, with its saved name and notes |
+| `GET /api/maps/{id}/room-notes`, `POST` | List or save room notes |
+| `GET /api/maps/{id}/room-name-overlay` | Named / unnamed area overlay |
+| `POST /api/maps/{id}/room-edit-overlay` | Highlight of the room being edited |
+| `GET /api/maps/{id}/room-note-library` | Imported library with assignment status |
+| `POST /api/maps/{id}/room-note-library/import` | Import a Markdown file |
+| `POST /api/maps/{id}/room-note-library/{entry_id}/unassign` | Unassign from rooms |
+| `DELETE /api/maps/{id}/room-note-library/{entry_id}` | Delete an unassigned entry |
+| `POST /api/maps/{id}/room-list` | Named rooms with Scrying Glass setup matches |
+| `GET /api/maps/{id}/room-export.md` | Markdown export |
+| `GET /api/maps/{id}/room-note-archives` | Retained notes |
+| `POST /api/maps/{id}/room-note-archives/{archive_id}/recover` | Recover a retained note onto a room |
+| `POST /api/maps/{id}/scrying-glass/access`, `/check` | Scrying Glass availability and setup lookup |
+
+### Double reveal
+
+All under `/api/maps/{id}/double-reveal`:
+
+| Method and path | Purpose |
+|---|---|
+| `GET …` | Configuration and room states |
+| `POST …/image` | Upload the alternate image |
+| `GET …/artwork` | Preview initial or true artwork |
+| `GET …/room`, `GET …/room-mask` | Room at a point and its highlight |
+| `POST …/room`, `DELETE …/rooms/{area_key}` | Configure or remove a room |
+| `POST …/appearance` | Show true or initial appearance |
+| `POST …/undo` | Undo the last appearance change |
+| `POST …/travel` | Open the destination map |

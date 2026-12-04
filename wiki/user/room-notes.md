@@ -1,0 +1,149 @@
+# Room notes
+
+Rooms (areas) can have a name and DM notes written in Markdown. Notes are for
+the DM only: they never reach the player portal, the player image or the live
+updates.
+
+The **Room notes** panel is on the right of the fog editor. **Room notes ▸**
+collapses or expands it (remembered in the browser). On narrow screens it sits
+below the map.
+
+## Selecting a room
+
+- Tick **Select room (fog unchanged)** and click any room, revealed or hidden.
+  In this mode clicks only select; fog, doors and passages are not affected.
+- In normal Reveal mode, revealing a room also shows its notes, and clicking an
+  already revealed room shows its notes without a fog action. When several
+  named rooms are revealed at once, the first new one in alphabetical order is
+  shown.
+
+A selected room opens in read mode: its name and rendered notes, with an
+**Edit room** button. An unnamed room picked in selection mode opens the editor
+directly (its existing notes are kept).
+
+## Editing
+
+**Edit room** shows the editor:
+
+- **Room name** (up to 200 characters, optional; a room without a name shows as
+  "Unnamed room") and **notes** (Markdown, up to 100,000 characters).
+- A toolbar for bold, italic, strikethrough, headings, bullet and numbered
+  lists, quotes, inline code, code blocks, links and horizontal rules.
+- **Paste Markdown** inserts clipboard text as Markdown source (Ctrl+V or ⌘+V in
+  the notes field does the same).
+- **Use imported room notes** (see below).
+- **Clear name and notes** empties both fields in the draft.
+- **Save room** saves and returns to read mode; **Cancel** discards the draft.
+
+While editing, the room is marked on the DM map with an amber tint, outline and
+an "Editing room notes" label. Leaving the page or selecting another room with
+unsaved changes asks first. If someone else saved the same room in the
+meantime, your save is refused; copy your text, reselect the room and try
+again.
+
+Rendered notes support headings, emphasis, lists, links, quotes, code, tables
+and strikethrough. HTML is shown as text and images are not loaded.
+
+Fog Undo and Reset never change notes.
+
+## Named and unnamed areas
+
+With **Select room** ticked, **Show named / unnamed areas** tints every named
+area green and every unnamed area red, with counts. It covers hidden areas too,
+is visible to the DM only and changes nothing.
+
+## How notes stay attached
+
+A note belongs to the exact shape of its room. Wall changes elsewhere on the map
+keep it attached. If a room's outline changes (walls, alignment, image size),
+the name and notes are moved to **retained notes** instead of being lost or
+attached to a different room.
+
+**Retained notes** in the editor's top navigation opens a recovery page in a
+new tab: choose a retained entry, read its full text and origin, click the
+current room it belongs to (or type X/Y) and recover it. Recovery asks for
+confirmation; replacing a room that already has notes needs an extra tick and
+retains that room's text first. The retained entry stays available.
+
+## Importing notes from Markdown
+
+Open **Import room notes**, choose a UTF-8 `.md`, `.markdown` or `.txt` file and
+press **Import notes**. The highest heading level present in the file becomes
+the room names; everything up to the next heading of that level is the room's
+notes. Lower headings stay inside the notes.
+
+```markdown
+## Entrance Hall
+A cold breeze blows through the broken doors.
+
+### Features
+- Two cracked statues.
+
+## Burial Chamber
+Dust covers the stone coffins.
+```
+
+This creates "Entrance Hall" (including its Features section) and "Burial
+Chamber". A single `# Title` above `## Room` headings would become one room
+named after the title, so leave such a title out. Text before the first room
+heading is ignored. See `docs/examples/room-notes.md` for a full example.
+
+Limits: 1 MiB per file, 500 rooms per import, 200 characters per name, 100,000
+characters per note. An invalid file is rejected as a whole.
+
+Imported entries form a **library** for the map. They do not change any room by
+themselves. Importing the same entry again does not duplicate it; changed text
+adds a new entry.
+
+### Assigning imported notes
+
+In **Edit room**, choose an entry under **Use imported room notes**. The name
+and notes fill the draft; review them and press **Save room**. If the draft
+already has different unsaved text, you are asked before it is replaced.
+
+The list only offers names that are not yet used by a room on this map
+(case and surrounding spaces ignored). Renaming or clearing a room makes its
+old name available again. When every name is used, the list says "All imported
+room names are assigned".
+
+### Managing the library
+
+**List imported notes** shows every entry with its Markdown and status:
+Unassigned, assigned with matching notes, or assigned with notes that were
+edited afterwards.
+
+- **Delete imported entry** (unassigned entries only) removes the entry. Rooms
+  and notes are not affected. There is no undo.
+- **Unassign from rooms** clears the name and notes (including later edits) of
+  every room on this map with that name, so the name can be assigned again.
+  There is no undo.
+
+## Listing and exporting rooms
+
+At the top of the panel:
+
+- **List rooms** shows every named room on the map, sorted by name, whether it
+  has notes, and whether a matching battle setup exists in Scrying Glass (when
+  that lookup is configured; see below). **Refresh list** checks again.
+- **Export rooms** downloads `<map name>-rooms.md` with one level-1 heading per
+  named room and its notes. The file can be imported again. Use level-2 or lower
+  headings inside notes, because level-1 headings would split rooms on import.
+
+Unnamed areas are not listed or exported.
+
+## Scrying Glass setup lookup
+
+If the server is configured with a [Scrying Glass](../technical/configuration.md#scrying_glass)
+connection, selecting a named room checks whether that campaign in Scrying
+Glass has a battle setup with the room's name. Matching setups appear in a green
+panel, with an exact match labelled as such. A setup matches when its name is
+the room name in slug form (lowercase, hyphens instead of spaces and symbols),
+or that slug followed by a hyphen and a suffix: room "04 - Silent room" matches
+setups `04-silent-room` and `04-silent-room-5-players`. The campaign is matched
+by its exact display name. The lookup only reads; it never loads or changes a
+setup.
+
+## Searching notes
+
+[Search campaign](campaign-tools.md#search) finds text in room names, notes and
+the imported library.
