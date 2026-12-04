@@ -36,6 +36,12 @@ sudo journalctl -u looking-glass.service -f              # follow
 For a container: `podman logs looking-glass`. Successful HTTP requests are not
 logged unless `server.access_log_success` is on.
 
+Each line has the time, the level, the source and the message, for example
+`2026-12-04 10:20:02,012 INFO    uvicorn: Started server process [640]`. The
+sources are `looking_glass` (the application), `uvicorn` (the web server's
+start-up, shutdown and connection messages, once per portal) and
+`uvicorn.access` (HTTP requests). Problems are logged at WARNING or ERROR.
+
 ## Starting, stopping, restarting
 
 ```bash

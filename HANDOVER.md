@@ -168,3 +168,5 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [CI: browser and live jobs in the Playwright container image (2026-11-23)](docs/handover/106-ci-playwright-container-2026-11-23.md)
 - [I4: Room notes List rooms and Export rooms (2026-11-29)](docs/handover/107-room-list-and-export-2026-11-29.md)
 - [Versioning directive (2026-11-29)](docs/handover/108-versioning-directive-2026-11-29.md)
+- [Wiki: user and technical documentation (2026-12-04)](docs/handover/110-wiki-documentation-2026-12-04.md)
+- [Bug 32: Uvicorn INFO messages labelled uvicorn.error, version 2.0.1 (2026-12-04)](docs/handover/111-bug-32-uvicorn-log-name-2026-12-04.md)
