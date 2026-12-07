@@ -11,7 +11,7 @@ async function fixture(){
     setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this[k];},
     addEventListener(k,fn){this.events[k]=fn;}});return nodes.get(id);};
   const context={window:{},document:{getElementById:node},
-    LGApi:{get(url){return new Promise((resolve,reject)=>pending.push({url,resolve,reject}));}}};
+    LGApi:{post(url){return new Promise((resolve,reject)=>pending.push({url,resolve,reject}));}}};
   vm.runInNewContext(source,context);
   const overlay=new context.window.LGRoomNameOverlay(1,(...args)=>errors.push(args));
   overlay.mapChanged(state(3));

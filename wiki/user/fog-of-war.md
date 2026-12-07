@@ -1,0 +1,109 @@
+# Fog of war
+
+The fog editor is the admin page of a map. The map fills the middle; the left
+sidebar holds the control panels and **? Help**; the right panel holds
+[room notes](room-notes.md).
+
+## Areas
+
+Looking Glass divides the map into areas using the walls (see [Walls](walls.md)).
+A click reveals or hides one whole area. The walls around a revealed area are
+revealed with it, so players see the room's edges. Each wall is shown only on
+the side of the room it belongs to: a revealed room does not expose a sliver of
+the hidden room behind a shared wall or doorway.
+
+## Revealing and hiding
+
+In the **Fog** panel choose a mode:
+
+- **Reveal area** (shortcut R): a left click reveals the area under the pointer.
+- **Hide area** (shortcut H): a left click hides it.
+
+A stationary right-click does the opposite of the selected mode for that one
+click, without changing the mode. Right-drag pans instead.
+
+A single left click waits 400 ms before it acts, so that a double-click can be
+recognised: a double-click on a revealed area zooms the player screens to it
+instead ([The player screen](player-screen.md#dm-controlled-zoom)). Right-clicks
+act immediately.
+
+Clicking an already revealed room in Reveal mode does not change the fog; it
+selects the room so its notes show in the right panel.
+
+Other fog controls:
+
+| Control | Effect |
+|---|---|
+| **Undo** (Ctrl+Z) | Undoes the last fog action (reveal, hide, Reveal all, Reset) |
+| **Reveal all** | Reveals the whole map |
+| **Reset** | Hides the whole map (asks for confirmation; can be undone) |
+| **Fog opacity (DM view)** | How dark the fog looks to you; players always get opaque fog |
+| **Player preview (opaque fog)** | Shows your view with fully opaque fog |
+
+If a click reveals more than 60% of the map (configurable), a warning suggests
+that a wall has a gap. Press Ctrl+Z and fix the walls.
+
+The fog is stored as the list of actions you took (each reveal or hide is a
+point), not as a picture. That is why Undo is simple and why fog follows the
+rooms when walls are aligned or edited: the actions are replayed against the
+current walls. It also means that merging two rooms by changing walls can
+reveal more than before.
+
+Fog actions on a map that is not shown to players are saved for that map; the
+editor shows a warning that the players do not see it.
+
+## Showing maps to players
+
+The **Players** panel holds:
+
+- **Show to players**: make this map the campaign's active map.
+- **Blank**: show the players the waiting screen.
+- **Open exact player image**: open, in a new tab, exactly the image the
+  players receive (fog colour, feathering and player arrow settings included).
+- the live viewer count and the [synchronization status](player-screen.md#synchronization-status).
+
+The map dropdown at the top of the editor switches to another map and makes it
+the active map.
+
+Each map remembers the fog it had the last time it was shown. When you show a
+map with saved reveals, you choose:
+
+- **Restore saved reveals**: continue where you left off.
+- **Reset fog and show map**: discard the map's fog history (this cannot be
+  undone with Undo), return door locks and secret doors to their designed state
+  and show the map fully fogged. Map passage session states are not affected.
+- **Cancel**: change nothing.
+
+A map whose history reveals nothing is shown fully fogged without asking.
+Opening an editor directly never changes what the players see.
+
+## The player image
+
+The server builds the player image from the map artwork, the revealed areas,
+the fog colour, a soft fog edge (feathering inward, so it never exposes hidden
+pixels), the door arrows and passage markers that players may see. The image is
+scaled down to at most 4096 pixels on its longest side and sent as WebP (or
+JPEG or PNG, per configuration). Players never receive the artwork, walls,
+notes or anything else.
+
+## Sidebar layout
+
+The sidebar panels **Players**, **Fog**, **Map passages**, **Walls**, **Saved
+wall sources**, **Double reveal** and **Replace map image** start closed and
+behave as an accordion: opening one closes the others. **Wall legend and types**
+starts open and is not part of the accordion. **Alignment** sits inside
+**Walls**. **Map passages** only appears when the campaign has at least two
+maps.
+
+**? Help** contains collapsible topics (Players, Fog and navigation, Door
+arrows, Wall alignment, Wall types, Map passages, Saved wall sources, Replace
+map image). They start closed on each page load and open independently.
+
+If the map metadata fails to load, an error with **Retry loading map** appears;
+the editor also retries on its 15-second poll.
+
+## Multiple DM tabs
+
+The editor polls the server every 15 seconds, so another tab's changes (fog,
+walls, notes) appear without reloading. Unsaved drafts are never overwritten by
+a poll.

@@ -72,6 +72,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 
 - [30. Doorway sliver of hidden-side artwork on the player image](docs/todo/019-acceptance-findings-2026-11-22.md#30-doorway-sliver-of-hidden-side-artwork-on-the-player-image) — closed 2026-11-23; see [accepted closure](docs/handover/103-bugs-30-31-and-i1-implementation-2026-11-23.md)
 - [31. Invalid fog colour crashes startup with a raw traceback](docs/todo/019-acceptance-findings-2026-11-22.md#31-invalid-fog-colour-crashes-startup-with-a-raw-traceback) — closed 2026-11-23; see [accepted closure](docs/handover/103-bugs-30-31-and-i1-implementation-2026-11-23.md)
+- [32. Uvicorn INFO messages are labelled "uvicorn.error"](docs/handover/111-bug-32-uvicorn-log-name-2026-12-04.md) — fixed in 2.0.1, awaiting acceptance
 - [I1. After a forced password change, continue to the map](docs/todo/019-acceptance-findings-2026-11-22.md#i1-after-a-forced-password-change-continue-to-the-map) — closed 2026-11-23; see [accepted closure](docs/handover/103-bugs-30-31-and-i1-implementation-2026-11-23.md)
 
 ## Improvements
@@ -80,6 +81,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I2. Wall editor: move endpoints by left-button drag](docs/todo/020-wall-editor-endpoint-drag-2026-11-22.md) — closed 2026-11-23; see [accepted closure](docs/handover/104-i2-wall-endpoint-drag-2026-11-23.md)
 - [I3. Playwright end-to-end suite (Chromium and Firefox) with committed results](docs/handover/105-e2e-suite-2026-11-23.md) — closed 2026-11-23; 58/58 passed (5ab0340); see [accepted closure](docs/handover/105-e2e-suite-2026-11-23.md)
 - [I4. Room notes: List rooms and Export rooms](docs/handover/107-room-list-and-export-2026-11-29.md) — closed 2026-11-29; see [accepted closure](docs/handover/107-room-list-and-export-2026-11-29.md)
+- [I6. Show named / unnamed areas: battle setups in blue](docs/handover/112-i6-battle-setups-in-name-overlay-2026-12-07.md) — implemented in 2.1.0, awaiting acceptance
 
 ## Preservation
 

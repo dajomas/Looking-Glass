@@ -12,6 +12,15 @@ window.LGRoomNameOverlay = class {
     this.checkbox.addEventListener("change",()=>this.sync());
     this.sync();
   }
+  // Blue only when Scrying Glass answered; green then counts named rooms without a setup.
+  static legendText(result) {
+    const sg=result.scrying_glass||{},battle=sg.verified?(result.battle||0):0;
+    const parts=[];
+    if(sg.verified)parts.push(`Blue: battle setup (${battle})`);
+    parts.push(`Green: named (${result.named-battle})`,`Red: unnamed (${result.unnamed})`);
+    if(sg.enabled&&!sg.verified)parts.push(`Battle setups unavailable${sg.message?`: ${sg.message}`:""}`);
+    return parts.join(" · ");
+  }
   clear() {
     this.generation++;this.loading=false;
     this.image.hidden=true;this.image.removeAttribute("src");this.legend.hidden=true;
@@ -34,10 +43,10 @@ window.LGRoomNameOverlay = class {
     if(!this.enabled||!this.checkbox.checked)return;
     this.clear();const generation=this.generation;this.loading=true;
     try {
-      const result=await LGApi.get(`/api/maps/${this.mapId}/room-name-overlay`);
+      const result=await LGApi.post(`/api/maps/${this.mapId}/room-name-overlay`,{});
       if(generation!==this.generation||!this.enabled||!this.checkbox.checked)return;
       this.image.src=`data:image/png;base64,${result.png}`;this.image.hidden=false;
-      this.legend.textContent=`Green: named (${result.named}) · Red: unnamed (${result.unnamed})`;
+      this.legend.textContent=this.constructor.legendText(result);
       this.legend.hidden=false;
     } catch(error){
       if(generation!==this.generation)return;

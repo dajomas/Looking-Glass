@@ -1,0 +1,108 @@
+# Data model
+
+## Storage
+
+| Location | Content |
+|---|---|
+| `<data_dir>/looking_glass.db` | SQLite database (WAL mode, foreign keys on) |
+| `<data_dir>/maps/` | Map artwork and alternate artwork as PNG files, plus the storage lock file |
+| `<data_dir>/cache/` | Rendered player images, DM overlays and arrow images (disposable) |
+| `<data_dir>/recovery/` | Recovery backups saved before each campaign restore (kept until removed by hand) |
+
+The database schema has 18 steps. The current step is recorded in the
+`schema_version` table; start-up applies any missing steps in order.
+
+Images are stored under generated file names. The `maps/` directory must never
+be served directly: artwork is only delivered through authorised routes.
+
+## Tables
+
+### Accounts
+
+| Table | Content |
+|---|---|
+| `users` | User name, display name, scrypt password hash, role (`superadmin`, `admin`, `viewer`), active flag, must-change-password flag, creator |
+| `sessions` | SHA-256 hash of the session token, user, portal (`admin` or `viewer`), CSRF token, expiry |
+
+### Campaigns
+
+| Table | Content |
+|---|---|
+| `campaigns` | Name, description, owner, active map (null for the blank screen), `session_version` |
+| `campaign_viewers` | Users assigned to a campaign |
+| `campaign_checkpoints` | Named and automatic session checkpoints: name, notes, creator, serialized play state |
+| `wall_sources` | Saved wall files per campaign: file name, SHA-256, raw bytes, scene count |
+
+### Maps
+
+`maps` holds, per map: campaign, name, order, artwork file and size, alignment
+(`wall_offset_x/y`, `wall_scale_x/y`), `doors_block`, the walls source
+description, `walls_version`, `fog_version`, `cache_token` (incarnation and
+artwork identity), arrow colours and visibility flags (admin, viewer, viewer
+portal and secret exceptions), passage marker and label flags, and
+`room_notes_version`.
+
+| Table | Content |
+|---|---|
+| `walls` | Segments in source coordinates: `x1, y1, x2, y2`, `kind`, `blocks`, and `passage` (JSON with the portal or secret-door design) |
+| `map_wall_type_settings` | Wall types disabled for area calculation |
+| `fog_ops` | Ordered fog operations: `reveal`, `hide` (with point), `reveal_all`, `hide_all`; author and time |
+| `map_fog_snapshots` | The operations as they were when the map was last shown, for **Restore saved reveals** |
+| `door_runtime_states` | Current lock state of doors that differ from their design |
+| `passage_runtime_states` | Current state of individual portal entries and discovered secrets |
+
+A `hide_all` operation (fog **Reset**) clears the map's runtime door and
+passage states through triggers.
+
+### Passages between maps
+
+| Table | Content |
+|---|---|
+| `map_transitions` | Endpoints: map, names, type, position, designed and session visibility and availability, destination, arrival policy, notes, revision |
+| `map_transition_travel` | Recent travel requests and results, so a repeated request is not executed twice |
+
+Triggers keep endpoints and destinations inside one campaign.
+
+### Room notes
+
+| Table | Content |
+|---|---|
+| `room_notes` | Saved name and Markdown per room. A room is identified by `area_key`, a fingerprint of its rasterised interior, plus an anchor point; `revision` guards concurrent saves |
+| `imported_room_notes` | The imported note library per map (name, Markdown, digest) |
+| `room_note_archives` | Retained notes: text, origin and the geometry they belonged to |
+
+### Double reveal
+
+| Table | Content |
+|---|---|
+| `double_reveal_maps` | Alternate artwork file per map |
+| `double_reveal_rooms` | Configured rooms: area key, anchor, destination map, whether the true appearance is shown |
+| `double_reveal_history` | Appearance changes for **Undo appearance change** |
+
+### Maintenance
+
+`image_retirements` (created on first use) lists artwork files waiting for
+offline collection ([Operations](operations.md#retired-artwork)).
+
+## Identity and versions
+
+- **walls_version** changes when walls, alignment, enabled types, door settings
+  or runtime door states change.
+- **fog_version** changes with every fog operation and display change.
+- **cache_token** is set when a map is created and when its artwork is
+  replaced. Together with the map id it identifies one *incarnation* of a map.
+- **room_notes_version** changes whenever a note on the map is saved or
+  removed (maintained by triggers).
+- **session_version** on campaigns advances with checkpoint restores.
+
+Clients send these values with requests that depend on them; the server refuses
+stale requests with 409 Conflict.
+
+## Room identity
+
+Notes, double-reveal rooms and retained notes refer to rooms by `area_key`, a
+hash of the room's exact pixel set at work resolution. As long as a room's
+shape is unchanged, wall edits elsewhere keep the link. When the shape changes,
+the link no longer resolves: notes are moved to `room_note_archives` and
+double-reveal configurations are marked inactive. Changing `fog.work_max_dim`,
+`fog.wall_thickness` or the image size changes every key.

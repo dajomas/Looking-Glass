@@ -1,0 +1,103 @@
+# Campaign tools
+
+These tools are available to a campaign's DM and to superadmins. They appear on
+the campaign page and in the header of every campaign page in the admin portal.
+
+## Search
+
+**Search campaign**, or **Ctrl+K** / **⌘+K** when you are not typing in a field,
+opens a search dialog for the current campaign. It searches:
+
+- map names,
+- room names and saved notes,
+- passage names, player labels and DM notes,
+- imported room-note library entries.
+
+Every word of the query must appear (case-insensitive, no wildcards). Exact and
+prefix title matches come first. At most 50 results are shown; queries are
+limited to 200 characters. Use the arrow keys and Enter to open a result, Escape
+to close. **Open full search page** offers the same search without the dialog.
+
+A result opens a read-only **DM inspection** page that shows the stored text
+and highlights the room or passage position on the map. Search and inspection
+never change the player screen, the fog or anything else. Unsaved editor drafts
+stay in their tab, but following a result leaves the current page.
+
+## Readiness check
+
+**Check campaign** runs a check of the whole campaign on request and groups the
+findings into errors, warnings and information:
+
+- map images: file present, inside storage, fully decodable, stored size
+  correct,
+- maps without walls (informational),
+- passage endpoints outside the image or on a wall pixel, missing destinations,
+  destinations in another campaign, links to the same map,
+- room notes whose room no longer matches the current walls,
+- whether the campaign fits within the backup restore limits.
+
+Each finding links to **Inspect map (DM only)**, a read-only page that highlights
+the reported point. **Run checks again** after fixing things. The check never
+repairs or changes anything.
+
+## Session checkpoints
+
+**Session checkpoints** save the play state of the whole campaign under a name,
+for example "Before session 12", with optional notes. A checkpoint holds:
+
+- the active map (or the blank screen),
+- every map's fog history and last-shown fog,
+- door lock and discovery states and portal entry states,
+- passage session states,
+- double-reveal appearances.
+
+It does not hold the maps, walls, notes or settings themselves. Save editor
+drafts first; a checkpoint records what is stored on the server.
+
+To restore, open a checkpoint, review the comparison with the current state, type
+the campaign name and press **Save safety checkpoint and restore**. The current
+state is first saved as an automatic safety checkpoint, so you can go back.
+Connected player screens update straight away.
+
+A checkpoint can only be restored while the campaign has the same maps with the
+same images, walls, alignment, boundary settings and passage design. Renaming
+maps or rooms, editing notes and changing colours do not matter. There is no
+forced restore. A preview expires when the state changes; reload it.
+
+The list shows 50 checkpoints per page, including safety checkpoints. Delete a
+checkpoint by typing its name. Checkpoints are stored in the database (up to
+64 MiB each) and are not included in campaign backups.
+
+## Backup and restore
+
+Under **Settings → Backup / Restore** on the campaign page:
+
+1. **Download campaign backup** saves a ZIP of the campaign: name, description,
+   all maps with artwork and alternate artwork, alignment, walls, door and
+   portal design and state, fog history, passages, room notes, retained notes,
+   the imported library, wall sources and double-reveal state.
+2. To restore, choose a ZIP and press **Inspect campaign backup**. Nothing
+   changes yet. The preview shows the source campaign, maps, contents and sizes,
+   or explains why the file cannot be restored.
+3. Select the same ZIP again, type the current campaign name and press **Save
+   recovery backup and restore**.
+
+Restoring replaces all content of this campaign with the backup. The owner and
+the assigned players stay. Before replacing anything, the server saves a
+**recovery backup** of the current content; download it from the success page
+or from **Retained recovery backups**, and restore it like any backup to go
+back. If the recovery backup cannot be made, the restore does not happen.
+
+A backup from another campaign can be restored into this one. A preview expires
+after 15 minutes, on a server restart, or when the campaign changes. Backups
+and their unpacked contents are limited by the upload limit (150 MB by
+default). Session checkpoints are not part of a backup, and older checkpoints
+usually cannot be restored after a backup restore.
+
+Keep backups private: they contain the whole map and all DM notes, and they are
+not encrypted. A campaign backup does not replace a backup of the whole
+installation ([Operations](../technical/operations.md#backups)).
+
+## Duplication
+
+See [Campaigns and maps](campaigns-and-maps.md#copying-maps-and-campaigns).

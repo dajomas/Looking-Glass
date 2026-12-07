@@ -11,7 +11,7 @@ tools/run_e2e.sh -k wall      # extra arguments go to pytest
 E2E_HEADED=1 tools/run_e2e.sh --no-push
 ```
 
-See [docs/testing.md](../docs/testing.md#end-to-end-suite) for requirements,
+See [testing](../wiki/technical/testing.md#end-to-end-suite) for requirements,
 results and environment variables.
 
 | File | Contents |

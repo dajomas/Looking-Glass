@@ -526,18 +526,27 @@ def delete_imported_room_note(ctx: CtxDep, user: CsrfUserDep, map_id: int, entry
         return {"ok": True, "entries": room_note_import.list_entries(conn, map_id)}
 
 
-@router.get("/maps/{map_id}/room-name-overlay")
-def room_name_overlay(ctx: CtxDep, user: UserDep, map_id: int):
+@router.post("/maps/{map_id}/room-name-overlay")
+def room_name_overlay(ctx: CtxDep, user: CsrfUserDep, map_id: int):
+    """Named / unnamed coverage; POST with CSRF as the battle-setup check may sign in to Scrying Glass."""
     import base64
+    from ...services import room_overview
     with ctx.db.connect() as conn:
-        map_for_manage(conn, user, map_id)
+        _, campaign = map_for_manage(conn, user, map_id)
         spec, segments, _ = fog_inputs(ctx, conn, map_id)
         area = ctx.fog.area_map(spec, segments)
         room_notes.reconcile_map(ctx, conn, map_id)
-        rows = conn.execute("SELECT area_key,x,y,name FROM room_notes WHERE map_id=?", (map_id,)).fetchall()
-        png, named, unnamed = room_notes.name_status_png(area, rows, spec.width, spec.height)
-        return JSONResponse({"ok": True, "png": base64.b64encode(png).decode("ascii"),
-                             "named": named, "unnamed": unnamed}, headers={"Cache-Control": "no-store"})
+        rows = [dict(r) for r in conn.execute("SELECT area_key,x,y,name FROM room_notes WHERE map_id=?", (map_id,))]
+        rooms = room_overview.named_rooms(conn, map_id)
+        campaign_name = campaign["name"]
+    # The DB connection is closed before any outbound request.
+    setups = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms)
+    battle_names = frozenset(r["name"] for r in setups["rooms"] if r.get("setup_names"))
+    png, named, unnamed, battle = room_notes.name_status_png(area, rows, spec.width, spec.height, battle_names)
+    return JSONResponse({"ok": True, "png": base64.b64encode(png).decode("ascii"),
+                         "named": named, "unnamed": unnamed, "battle": battle,
+                         "scrying_glass": {k: setups[k] for k in ("enabled", "verified", "message")}},
+                        headers={"Cache-Control": "no-store"})
 
 
 @router.post("/maps/{map_id}/room-note-library/{entry_id}/unassign")

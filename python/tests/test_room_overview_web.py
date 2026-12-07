@@ -62,3 +62,27 @@ def test_room_export_downloads_reimportable_markdown(env):
     entries = room_note_import.parse(response.content)["entries"]
     assert [(e["name"], e["markdown"]) for e in entries] == [("Crypt - Level *1*", "## Altar\n\nA **cursed** altar.")]
     assert dm.get(f"/api/maps/{mids[0]}").json()["fog_version"] == state["fog_version"]   # read-only
+
+
+def test_name_overlay_marks_rooms_with_battle_setups_blue(env, settings, monkeypatch):
+    import base64, io
+    from PIL import Image
+    ctx, admin, viewer, dm, h, cid, mids = prepare(env)
+    name_room(dm, h, mids[0], "Guard Room", "")
+    path = f"/api/maps/{mids[0]}/room-name-overlay"
+
+    def pixel(result):
+        with Image.open(io.BytesIO(base64.b64decode(result["png"]))) as image:
+            return image.convert("RGBA").getpixel((int(100 * image.width / 400), int(100 * image.height / 200)))
+
+    monkeypatch.setitem(settings.raw, "scrying_glass", {"enabled": False})
+    plain = dm.post(path, headers=h).json()
+    assert (plain["named"], plain["battle"]) == (1, 0) and not plain["scrying_glass"]["enabled"]
+    assert pixel(plain) == (46, 204, 113, 90)
+    catalog = {"campaigns": [{"id": "7", "name": "Travel", "setups": ["guard-room-1-4"]}]}
+    monkeypatch.setattr(scrying_glass_access.cache, "catalog", lambda raw: (catalog, 60))
+    blue = dm.post(path, headers=h).json()
+    assert blue["scrying_glass"] == {"enabled": True, "verified": True, "message": ""}
+    assert (blue["named"], blue["battle"]) == (1, 1) and pixel(blue) == (52, 152, 219, 110)
+    catalog["campaigns"][0]["setups"] = ["crypt"]
+    assert dm.post(path, headers=h).json()["battle"] == 0
