@@ -1,5 +1,31 @@
-"""Suppress successful HTTP access records without hiding server diagnostics."""
+"""Console log format, and suppression of successful HTTP access records."""
 import logging
+
+LOG_FORMAT = "%(asctime)s %(levelname)-7s %(name)s: %(message)s"
+# Uvicorn logs its general messages (startup, shutdown, WebSocket opens) on a logger
+# named "uvicorn.error", whatever their level; show them as "uvicorn" so INFO lines
+# do not read like errors. The level column still shows real warnings and errors.
+DISPLAY_NAMES = {"uvicorn.error": "uvicorn"}
+
+
+class LogFormatter(logging.Formatter):
+    def format(self, record):
+        shown = DISPLAY_NAMES.get(record.name)
+        if shown is None:
+            return super().format(record)
+        original = record.name
+        record.name = shown  # other handlers still see the real logger name afterwards
+        try:
+            return super().format(record)
+        finally:
+            record.name = original
+
+
+def configure_console_logging(level=logging.INFO, stream=None):
+    """Root handler used by the CLI (no-op if the root logger already has handlers)."""
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(LogFormatter(LOG_FORMAT))
+    logging.basicConfig(level=level, handlers=[handler])
 
 
 class AccessStatusFilter(logging.Filter):

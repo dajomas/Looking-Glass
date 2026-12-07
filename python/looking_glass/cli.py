@@ -13,6 +13,7 @@ from contextlib import ExitStack
 import logging
 import sys
 
+from .access_logging import configure_console_logging
 from .config import ConfigError, load_settings
 from .db import Database
 from .rbac import Role
@@ -54,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("list-users", help="List users")
     args = parser.parse_args(argv)
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-7s %(name)s: %(message)s")
+    configure_console_logging()
     try:
         return _run(args)
     except ConfigError as exc:
