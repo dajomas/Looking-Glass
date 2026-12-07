@@ -10,6 +10,23 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.1.0 — 2026-12-07
+
+Minor version: a new, backward-compatible feature.
+
+### Added
+
+- **Show named / unnamed areas** marks named rooms that have a battle setup in
+  Scrying Glass in blue (I6). Green is named without a setup, red unnamed; the
+  legend shows the blue count, or why setups are unavailable when the lookup
+  fails. Matching is the same as **List rooms**.
+
+### Changed
+
+- The overlay route is `POST /api/maps/{id}/room-name-overlay` with CSRF
+  (previously GET), because it may sign in to Scrying Glass. The response adds
+  `battle` and `scrying_glass`.
+
 ## 2.0.1 — 2026-12-04
 
 ### Fixed

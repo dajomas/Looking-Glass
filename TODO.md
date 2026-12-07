@@ -81,6 +81,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I2. Wall editor: move endpoints by left-button drag](docs/todo/020-wall-editor-endpoint-drag-2026-11-22.md) — closed 2026-11-23; see [accepted closure](docs/handover/104-i2-wall-endpoint-drag-2026-11-23.md)
 - [I3. Playwright end-to-end suite (Chromium and Firefox) with committed results](docs/handover/105-e2e-suite-2026-11-23.md) — closed 2026-11-23; 58/58 passed (5ab0340); see [accepted closure](docs/handover/105-e2e-suite-2026-11-23.md)
 - [I4. Room notes: List rooms and Export rooms](docs/handover/107-room-list-and-export-2026-11-29.md) — closed 2026-11-29; see [accepted closure](docs/handover/107-room-list-and-export-2026-11-29.md)
+- [I6. Show named / unnamed areas: battle setups in blue](docs/handover/112-i6-battle-setups-in-name-overlay-2026-12-07.md) — implemented in 2.1.0, awaiting acceptance
 
 ## Preservation
 

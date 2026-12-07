@@ -48,9 +48,22 @@ Fog Undo and Reset never change notes.
 
 ## Named and unnamed areas
 
-With **Select room** ticked, **Show named / unnamed areas** tints every named
-area green and every unnamed area red, with counts. It covers hidden areas too,
-is visible to the DM only and changes nothing.
+With **Select room** ticked, **Show named / unnamed areas** tints the areas of
+the map, hidden ones included:
+
+| Colour | Area |
+|---|---|
+| Blue | Named, with a matching battle setup in Scrying Glass |
+| Green | Named, no battle setup found |
+| Red | Unnamed |
+
+A legend in the top-left corner gives the counts, for example
+"Blue: battle setup (2) · Green: named (5) · Red: unnamed (3)". Blue is only used
+when the [Scrying Glass lookup](#scrying-glass-setup-lookup) is configured and
+answers; setups match room names the same way as in **List rooms**. If the
+lookup is configured but fails, named rooms stay green and the legend says
+"Battle setups unavailable" with the reason. The overlay is visible to the DM
+only and changes nothing, in Looking Glass or in Scrying Glass.
 
 ## How notes stay attached
 

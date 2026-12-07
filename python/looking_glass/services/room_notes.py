@@ -78,11 +78,19 @@ def edit_mask_png(area, label):
     return out.getvalue()
 
 
-def name_status_png(area, rows, width, height):
-    """Color current areas by saved, geometry-matched names, independent of fog."""
+NAME_COLORS = {"unnamed": (231, 76, 60, 90), "named": (46, 204, 113, 90), "battle": (52, 152, 219, 110)}
+
+
+def name_status_png(area, rows, width, height, battle_names=frozenset()):
+    """Color current areas by saved, geometry-matched names, independent of fog.
+
+    Red: unnamed. Green: named. Blue: named with a Scrying Glass battle setup
+    (the room name is in ``battle_names``). Returns (png, named, unnamed, battle);
+    ``named`` counts all named areas, blue ones included.
+    """
     import io
     from PIL import Image
-    named = set()
+    named, battle = set(), set()
     h, w = area.labels.shape
     for row in rows:
         if not row["name"].strip() or not (0 <= row["x"] < width and 0 <= row["y"] < height):
@@ -93,14 +101,16 @@ def name_status_png(area, rows, width, height):
         label = int(area.labels[py, px])
         if label and area_key(area, label, width, height) == row["area_key"]:
             named.add(label)
+            if row["name"] in battle_names:
+                battle.add(label)
     palette = np.zeros((area.count + 1, 4), dtype=np.uint8)
-    palette[1:] = (231, 76, 60, 90)
+    palette[1:] = NAME_COLORS["unnamed"]
     for label in named:
-        palette[label] = (46, 204, 113, 90)
+        palette[label] = NAME_COLORS["battle" if label in battle else "named"]
     rgba = palette[area.labels]
     out = io.BytesIO()
     Image.fromarray(rgba).save(out, "PNG")
-    return out.getvalue(), len(named), area.count - len(named)
+    return out.getvalue(), len(named), area.count - len(named), len(battle)
 
 
 def _begin_note_transaction(conn):

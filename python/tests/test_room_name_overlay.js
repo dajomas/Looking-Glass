@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const nodes={};function node(id){return nodes[id]||={hidden:true,checked:false,textContent:'',attrs:{},events:{},
  setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this[k];},addEventListener(k,fn){this.events[k]=fn;}};}
 const pending=[],errors=[];
-const c={window:{},document:{getElementById:node},LGApi:{get:path=>new Promise((resolve,reject)=>pending.push({path,resolve,reject}))}};
+const c={window:{},document:{getElementById:node},LGApi:{post:path=>new Promise((resolve,reject)=>pending.push({path,resolve,reject}))}};
 vm.runInNewContext(fs.readFileSync('static/js/room_name_overlay.js','utf8'),c);
 (async()=>{
  const overlay=new c.window.LGRoomNameOverlay(1,message=>errors.push(message));

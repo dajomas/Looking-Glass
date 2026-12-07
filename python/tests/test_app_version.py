@@ -17,7 +17,7 @@ def nav(entry, **globals_):
 
 def test_version_is_semantic_and_current():
     assert re.fullmatch(r"\d+\.\d+\.\d+", looking_glass.__version__)
-    assert looking_glass.__version__ == "2.0.1"
+    assert looking_glass.__version__ == "2.1.0"
 
 
 def test_admin_header_shows_version_between_title_and_dm_badge():

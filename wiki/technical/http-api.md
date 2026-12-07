@@ -133,7 +133,7 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 |---|---|
 | `POST /api/maps/{id}/room-at` | The room at a point, with its saved name and notes |
 | `GET /api/maps/{id}/room-notes`, `POST` | List or save room notes |
-| `GET /api/maps/{id}/room-name-overlay` | Named / unnamed area overlay |
+| `POST /api/maps/{id}/room-name-overlay` | Named / unnamed / battle-setup area overlay (PNG and counts) |
 | `POST /api/maps/{id}/room-edit-overlay` | Highlight of the room being edited |
 | `GET /api/maps/{id}/room-note-library` | Imported library with assignment status |
 | `POST /api/maps/{id}/room-note-library/import` | Import a Markdown file |
