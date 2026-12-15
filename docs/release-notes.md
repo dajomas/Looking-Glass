@@ -10,6 +10,18 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.3.6 — 2026-12-15
+
+### Fixed
+
+- Bug 35: backups could not move between a database created by an early
+  version and a fresh one. Early databases keep three unused `maps` columns
+  (`disabled_wall_types`, `viewer_center_enabled`, `viewer_fit_enabled`), and
+  restore demanded an exact column match. Backups now leave these columns out;
+  restore ignores them in older backups and fills them in where the database
+  has them. A wall-type setting kept only in `disabled_wall_types` travels as a
+  wall-type settings row; an invalid one is refused.
+
 ## 2.3.5 — 2026-12-15
 
 ### Changed

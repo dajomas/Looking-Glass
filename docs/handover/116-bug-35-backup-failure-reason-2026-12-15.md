@@ -34,7 +34,29 @@ every table and inspects cleanly there. The difference is in the columns of the
 user's live database. The column check now names the table and the differing
 columns (`_column_mismatch`, five names each way, 300-character message bound).
 
+## Cause and fix (2.3.6)
+
+With 2.3.5 the user's server reported: table maps, only in this server's
+database: `disabled_wall_types`, `viewer_center_enabled`, `viewer_fit_enabled`.
+These are columns of databases created before migration 7 (early builds); the
+migrations keep them intact on upgraded databases and fresh databases never
+get them (`test_locked_doors.py` covers this; `wall_type_settings` already
+treats `disabled_wall_types` as optional). The exact column check made backups
+non-portable between upgraded and fresh databases in both directions.
+
+- `campaign_backup.LEGACY_MAP_COLUMNS` with fill values (`"[]"`, 1, 1).
+- Export drops them; a non-empty legacy `disabled_wall_types` without a
+  `map_wall_type_settings` row becomes such a row (validated against
+  `WALL_TYPES`, else ValueError), because `disabled_for_map` still applies it.
+- Restore (`align_legacy_map_columns`, before the column check): drops legacy
+  columns the database lacks (moving a legacy-only setting the same way) and
+  fills those it has, `disabled_wall_types` from the settings row.
+- Tests: `tests/test_backup_legacy_map_columns.py` (fresh → legacy, legacy →
+  fresh with and without a saved setting, an older-version backup carrying the
+  columns, invalid legacy value). The user's own backup
+  (`campaign-3-backup.zip`) inspects cleanly against a database with the three
+  legacy columns.
+
 ## Status
 
-Reason reporting done. Bug 35 stays open until the user's 2.2.1 backup has been
-inspected again and the reported reason is resolved.
+Fixed in 2.3.6, awaiting the user's acceptance.

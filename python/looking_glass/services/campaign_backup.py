@@ -22,6 +22,55 @@ WALL_TABLES = ("door_runtime_states", "passage_runtime_states")
 TABLES = ("maps", "wall_sources") + MAP_TABLES + WALL_TABLES
 
 
+# Unused maps columns kept on databases created before migration 7; fresh databases never
+# had them. Backups leave them out, so they move between old and fresh databases (bug 35).
+LEGACY_MAP_COLUMNS = {"disabled_wall_types": "[]", "viewer_center_enabled": 1, "viewer_fit_enabled": 1}
+
+
+def _legacy_wall_types(value):
+    """A legacy disabled_wall_types value, validated; None when it disables nothing."""
+    from .wall_type_settings import WALL_TYPES
+    if value in (None, "", "[]"):
+        return None
+    try:
+        kinds = json.loads(value) if isinstance(value, str) else None
+    except ValueError:
+        kinds = None
+    if not isinstance(kinds, list) or any(k not in WALL_TYPES for k in kinds):
+        raise ValueError("Invalid legacy wall-type setting in table maps")
+    return json.dumps(sorted(set(kinds))) if kinds else None
+
+
+def _move_legacy_wall_types(tables):
+    """Carry a legacy-only wall-type setting into map_wall_type_settings (it still applies, see
+    wall_type_settings.disabled_for_map); return {map id: disabled_types}."""
+    settings = tables.get("map_wall_type_settings")
+    if not isinstance(settings, list):
+        return {}
+    known = {r.get("map_id"): r.get("disabled_types") for r in settings if isinstance(r, dict)}
+    for row in tables.get("maps", []):
+        if isinstance(row, dict) and "disabled_wall_types" in row and row.get("id") not in known:
+            value = _legacy_wall_types(row["disabled_wall_types"])
+            if value is not None:
+                settings.append({"map_id": row["id"], "disabled_types": value})
+                known[row["id"]] = value
+    return known
+
+
+def align_legacy_map_columns(conn, tables):
+    """Fit backup map rows to this database's legacy columns before the exact column check."""
+    columns = {r[1] for r in conn.execute("PRAGMA table_info(maps)")}
+    settings = _move_legacy_wall_types(tables)
+    for row in tables.get("maps", []):
+        if not isinstance(row, dict):
+            continue
+        for name, default in LEGACY_MAP_COLUMNS.items():
+            if name in row and name not in columns:
+                del row[name]
+            elif name in columns and name not in row:
+                row[name] = (settings.get(row.get("id")) or default) if name == "disabled_wall_types" else default
+
+
 def campaign_payload(conn, campaign_id):
     """Serialize campaign rows without writes; caller owns the read transaction."""
     campaign = dict(conn.execute("SELECT * FROM campaigns WHERE id=?", (campaign_id,)).fetchone())
@@ -44,6 +93,10 @@ def campaign_payload(conn, campaign_id):
             if "created_by" in row:
                 row["created_by"] = None
         data["tables"][table] = rows
+    _move_legacy_wall_types(data["tables"])
+    for row in data["tables"]["maps"]:
+        for name in LEGACY_MAP_COLUMNS:
+            row.pop(name, None)
     return data
 
 
@@ -87,6 +140,7 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         tables = data["tables"]
         if set(tables) != set(TABLES):
             raise ValueError("Incomplete backup")
+        align_legacy_map_columns(conn, tables)
         for table, rows in tables.items():
             if not isinstance(rows, list) or len(rows) > 1000000:
                 raise ValueError("Invalid backup rows")

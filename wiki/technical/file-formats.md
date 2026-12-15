@@ -107,7 +107,14 @@ campaign's background with the backup's, or removes it when the backup has
 none.
 
 Restore accepts only the exact set of expected entries, allow-listed tables
-and exact column sets, and checks identities and references. No SQL from the
+and exact column sets, and checks identities and references. The one exception
+is three unused `maps` columns that databases created by early versions still
+carry (`disabled_wall_types`, `viewer_center_enabled`, `viewer_fit_enabled`):
+backups never include them, restore ignores them in older backups and fills
+them in on databases that have them. A wall-type setting that only exists in
+`disabled_wall_types` is carried as a wall-type settings row. A failed
+inspection or restore names the reason, for a column mismatch the table and
+columns. No SQL from the
 archive is executed and no path from the archive is extracted. Ids, file names
 and passage destinations are remapped. Backups of the current schema are
 accepted, as are backups from schema steps 15 to 19, which are converted while
