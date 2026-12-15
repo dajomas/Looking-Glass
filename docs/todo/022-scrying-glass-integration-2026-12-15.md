@@ -42,8 +42,17 @@ one server-wide account.
   checkpoints. Store it encrypted at rest with a key from the server
   configuration or environment (for example `scrying_glass.secret_key_env`).
   Without a key, refuse to store tokens rather than storing them in plain text.
-  - Open question: whether a restored backup or a copy should keep the
-    connection without the token (asking for a new token) or drop it.
+- Backups, restores and copies (decided by the user on 2026-12-15): **a new token
+  must be used.**
+  - A restored campaign backup or a campaign copy is not connected, even when
+    the source was. The token never leaves the campaign it was pasted into.
+  - The settings may show which Scrying Glass campaign the source was linked to,
+    as a hint, with **Connect** asking for a new token.
+  - Restoring a backup into a campaign that is connected keeps that campaign's
+    own connection and token; the backup does not replace or remove it.
+  - Reason: a copy is a separate campaign (often for another group), and a
+    backup can travel to another installation. Each must be connected
+    deliberately, with its own token that can be revoked separately.
 - The Scrying Glass server address:
   - The operator configures the allowed Scrying Glass origins in `config.yaml`,
     usually one, and a campaign may only connect to one of them.
@@ -124,6 +133,11 @@ one server-wide account.
   end time, rounds, outcome (cleared, ended, in progress) and the foes defeated
   (with XP when available).
 - Read-only, DM-only. **Export rooms** can include it.
+
+## Decisions
+
+- 2026-12-15: backups, restores and campaign copies never carry a token; a new
+  token must be used (see I14).
 
 ## Open questions
 
