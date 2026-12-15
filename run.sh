@@ -14,4 +14,5 @@ else
   done
   if [[ -z "$python" ]]; then echo "Python 3.12+ is required. Set LG_PYTHON." >&2; exit 1; fi
 fi
+[[ -f ./.looking-glass.env ]] && source ./.looking-glass.env
 exec "$python" python/launcher.py "$@"
