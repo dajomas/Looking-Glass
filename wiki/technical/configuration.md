@@ -117,12 +117,26 @@ ways to connect, which can be combined:
 - **One server-wide account** (`enabled`, `base_url`, `username`, password),
   used for campaigns without a token. Campaigns are then matched by exact name.
 
+`enabled` only switches the server-wide account on. For per-campaign
+connections alone, leave `enabled: false` and set `connection_origins` and the
+key:
+
+```yaml
+scrying_glass:
+  enabled: false
+  connection_origins:
+    - "http://localhost:3000"
+```
+
+With `enabled: true`, `base_url`, `username` and a password are required;
+otherwise start-up stops with a configuration error that says so.
+
 When a campaign has a token, its connection is used and the server-wide account
 is ignored for that campaign.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `enabled` | `false` | Turn the lookup on |
+| `enabled` | `false` | Turn the server-wide account on (not needed for per-campaign connections) |
 | `base_url` | `""` | Scrying Glass admin origin, such as `https://scrying.example.net:8443` (no path, query or credentials) |
 | `username` | `""` | Scrying Glass account: an admin assigned to the matching campaigns (preferred) or a superadmin |
 | `password` | `""` | Password; prefer the environment variable |
@@ -133,12 +147,16 @@ is ignored for that campaign.
 
 `connection_origins` is always validated; an invalid entry stops start-up. The
 key must be a random string of at least 32 characters (for example the output
-of `openssl rand -base64 48`). It is never stored by Looking Glass. Without it,
+of `openssl rand -base64 48`). It is never stored by Looking Glass. See
+[Scrying Glass connections](deployment.md#scrying-glass-connections) for how to
+provide it with systemd, the launcher scripts, Windows and Podman. Without it,
 campaigns cannot be connected. If it changes, stored tokens can no longer be
 decrypted: each campaign shows the error and must be connected again with a new
 token.
 
-When enabled, an invalid server-wide account configuration stops start-up. TLS certificates are
+When enabled, an invalid server-wide account configuration stops start-up.
+All Scrying Glass configuration errors are reported in one line, without a
+traceback, before anything is written. TLS certificates are
 always verified, redirects and environment proxies are not used, and catalog
 responses are limited to 2 MiB. Plain HTTP sends the password unencrypted and
 is only suitable on a trusted network. The browser never receives the

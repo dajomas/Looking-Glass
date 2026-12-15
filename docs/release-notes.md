@@ -10,6 +10,20 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.3.1 — 2026-12-15
+
+### Fixed
+
+- **Scrying Glass configuration errors** stop start-up with a one-line
+  `Configuration error: … scrying_glass: …` message instead of a Python
+  traceback (bug 33). `enabled: true` without `base_url` now explains that
+  `enabled` is only for the server-wide account and that per-campaign
+  connections work with `enabled: false`.
+- **Python version checks agree** (bug 34): `run.sh`, `run.ps1`, `run.bat` and the
+  launcher required Python 3.12 while `python/main.py` refuses anything older
+  than 3.14. All now require 3.14 and say so before creating the virtual
+  environment.
+
 ## 2.3.0 — 2026-12-15
 
 Minor version: a new, backward-compatible feature.

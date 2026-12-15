@@ -28,7 +28,7 @@ DM's notes never reach the players' browsers.
 ```
 
 The launcher creates a virtual environment, installs the requirements and
-starts the server. Or manually, with Python 3.12 or newer (3.14 is tested):
+starts the server. Or manually, with Python 3.14 or newer:
 
 ```bash
 python3.14 -m venv .venv

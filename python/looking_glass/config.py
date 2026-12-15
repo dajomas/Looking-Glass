@@ -199,11 +199,13 @@ def load_settings(path: str | os.PathLike | None = None, overrides: Mapping | No
     if overrides is not None:
         raw = _deep_merge(raw, overrides)
     _validate_values(raw, f"Configuration file {cfg_path}" if cfg_path is not None else "Configuration")
-    from .services.scrying_glass import connection_settings, options
-    options(raw["scrying_glass"])
     from .services.scrying_glass import LookupError as ScryingGlassSettingsError
+    from .services.scrying_glass import connection_settings, options
     try:
+        # Bug 33: both are configuration errors, reported without a traceback.
+        options(raw["scrying_glass"])
         connection_settings(raw["scrying_glass"])
     except ScryingGlassSettingsError as exc:
-        raise ConfigError(f"{cfg_path if cfg_path is not None else 'Configuration'}: {exc}") from None
+        source = f"Configuration file {cfg_path}" if cfg_path is not None else "Configuration"
+        raise ConfigError(f"{source}: scrying_glass: {exc}") from None
     return Settings(raw=raw, config_path=cfg_path)
