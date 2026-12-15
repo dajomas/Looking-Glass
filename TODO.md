@@ -75,7 +75,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [32. Uvicorn INFO messages are labelled "uvicorn.error"](docs/handover/111-bug-32-uvicorn-log-name-2026-12-04.md) — closed 2026-12-15; fixed in 2.0.1, accepted by the user
 - [33. Scrying Glass configuration errors end in a traceback](docs/handover/115-bugs-33-34-config-errors-python-version-2026-12-15.md#bug-33-traceback-for-scrying-glass-configuration-errors) — fixed in 2.3.1, awaiting acceptance
 - [34. Launchers accept Python 3.12 while main.py requires 3.14](docs/handover/115-bugs-33-34-config-errors-python-version-2026-12-15.md#bug-34-launcher-accepts-python-312-mainpy-requires-314) — fixed in 2.3.1, awaiting acceptance
-- [35. Backups fail between early-version and fresh databases (and the error did not say why)](docs/handover/116-bug-35-backup-failure-reason-2026-12-15.md) — fixed in 2.3.6 (legacy maps columns), awaiting acceptance
+- [35. Backups fail between early-version and fresh databases (and the error did not say why)](docs/handover/116-bug-35-backup-failure-reason-2026-12-15.md) — closed; fixed in 2.3.6, accepted 2026-12-15
 - [I1. After a forced password change, continue to the map](docs/todo/019-acceptance-findings-2026-11-22.md#i1-after-a-forced-password-change-continue-to-the-map) — closed 2026-11-23; see [accepted closure](docs/handover/103-bugs-30-31-and-i1-implementation-2026-11-23.md)
 
 ## Improvements

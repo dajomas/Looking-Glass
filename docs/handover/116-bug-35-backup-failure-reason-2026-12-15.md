@@ -59,4 +59,5 @@ non-portable between upgraded and fresh databases in both directions.
 
 ## Status
 
-Fixed in 2.3.6, awaiting the user's acceptance.
+Fixed in 2.3.6 (CI run 49645134767 green). Accepted by the user on 2026-12-15: the
+2.2.1 backup restores. Closed.
