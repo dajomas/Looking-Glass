@@ -42,9 +42,11 @@ A campaign can be connected to one campaign in
 [Scrying Glass](room-notes.md#scrying-glass-setup-lookup), the encounter
 manager, so that rooms find their battle setups there.
 
-1. In Scrying Glass, the owner of the campaign creates a **campaign token** for
-   it, with read permission (and write permission for features that create
-   things in Scrying Glass).
+1. In Scrying Glass, the owner of the campaign (or a superadmin) opens
+   **Campaign Setup → Integration tokens (Looking Glass)**, gives the token a
+   name, chooses **Read only** or **Read and write** (needed for features that
+   create things in Scrying Glass), optionally an expiry, and presses **Create
+   token**. Copy it: Scrying Glass shows it only once.
 2. In Looking Glass, open **Settings → Scrying Glass connection** on the
    campaign page, choose the Scrying Glass server, paste the token and press
    **Connect**.
@@ -65,6 +67,10 @@ A restored backup or a campaign copy is therefore not connected: the section
 shows which Scrying Glass campaign the original was linked to, and you connect
 it with a new token. Restoring a backup into a campaign that is already
 connected keeps its connection.
+
+Messages from Scrying Glass, for example about a revoked or expired token, are
+shown as Scrying Glass wrote them. Changing a campaign's owner in Scrying Glass
+revokes its tokens; connect again with a token from the new owner.
 
 The section is available to the campaign's DM and superadmins. Connecting needs
 the server operator to allow the Scrying Glass address and to provide an

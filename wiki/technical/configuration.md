@@ -112,8 +112,8 @@ ways to connect, which can be combined:
   created in Scrying Glass into the campaign settings
   ([Campaigns and maps](../user/campaigns-and-maps.md#scrying-glass-connection)).
   The operator allows the server addresses (`connection_origins`) and provides
-  the encryption key. This needs a Scrying Glass version with campaign tokens
-  (integration API v1).
+  the encryption key. This needs a Scrying Glass version with integration
+  tokens (integration API v1); use its admin address (port 3000 by default).
 - **One server-wide account** (`enabled`, `base_url`, `username`, password),
   used for campaigns without a token. Campaigns are then matched by exact name.
 

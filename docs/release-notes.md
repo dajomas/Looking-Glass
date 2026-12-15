@@ -10,6 +10,16 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.3.3 — 2026-12-15
+
+### Changed
+
+- The Scrying Glass campaign connection now follows the published integration
+  API v1 (no longer provisional). Scrying Glass's own error messages (for
+  example a revoked or expired token, or a token of a campaign whose owner
+  changed) are shown to the DM, bounded to one line and never containing a
+  token; unusable error bodies fall back to Looking Glass's text.
+
 ## 2.3.2 — 2026-12-15
 
 ### Changed

@@ -373,3 +373,45 @@ def test_startup_log_reports_availability_without_the_key(settings, monkeypatch,
     record = caplog.records[-1]
     assert record.levelname == "WARNING" and "not available" in record.getMessage()
     assert "LG_TEST_KEY is not set" in record.getMessage() and "restarts it" in record.getMessage()
+
+
+class ErrorFactory:
+    def __init__(self, status, body):
+        self.status, self.body = status, body
+
+    def __call__(self, *handlers):
+        outer = self
+
+        class Opener:
+            def open(self, request, timeout):
+                raise HTTPError(request.full_url, outer.status, "x", {}, io.BytesIO(outer.body))
+        return Opener()
+
+
+@pytest.mark.parametrize("status,code,label", [(401, "token_invalid", "rejected"), (409, "campaign_not_active", "error"),
+                                               (403, "scope_missing", "forbidden"), (429, "rate_limited", "unreachable")])
+def test_scrying_glass_error_messages_are_shown_with_their_code(status, code, label):
+    body = json.dumps({"error": code, "message": "Checkpoints only work in\nthe active campaign."}).encode()
+    with pytest.raises(sgc.ConnectionError_) as exc:
+        sgc.whoami(sgc.Token(ORIGIN, TOKEN), ErrorFactory(status, body))
+    assert str(exc.value) == "Scrying Glass: Checkpoints only work in the active campaign."
+    assert (exc.value.status, exc.value.code) == (label, code)
+
+
+@pytest.mark.parametrize("body", [json.dumps({"error": "x", "message": f"bad {TOKEN}"}).encode(),
+                                  json.dumps({"error": "x", "message": "has sgc_abc"}).encode(),
+                                  json.dumps({"message": ""}).encode(), b"x" * 5000, b"<html>secret</html>"])
+def test_unusable_error_bodies_fall_back_to_our_own_text(body):
+    with pytest.raises(sgc.ConnectionError_) as exc:
+        sgc.whoami(sgc.Token(ORIGIN, TOKEN), ErrorFactory(401, body))
+    assert str(exc.value).startswith("Scrying Glass rejected the token") and TOKEN not in str(exc.value)
+
+
+def test_published_v1_answers_parse():
+    who = {"api_version": "v1", "token": {"id": "3", "name": "LG – Thu", "scopes": ["read", "write"], "expires_at": None},
+           "campaign": {"id": "2", "name": "Curse of Strahd"}}
+    assert sgc.whoami(sgc.Token(ORIGIN, TOKEN), factory("ok", [], who)) == \
+        sgc.Identity("2", "Curse of Strahd", "LG – Thu", ("read", "write"), None)
+    campaign = {"id": "2", "name": "Curse of Strahd", "active": True, "active_setup": "04-silent-room",
+                "battle_running": False, "revision": "9f2c", "setups": [{"id": "7", "name": "04-silent-room"}]}
+    assert sgc.campaign_setups(sgc.Token(ORIGIN, TOKEN), "2", factory("ok", [], campaign)) == ["04-silent-room"]

@@ -71,8 +71,19 @@ the Scrying Glass project publishes its summary, align `parse_identity`,
 - Run 49628515660 (7fd9434, 2.3.0): all five jobs green, including the
   container build with `cryptography`.
 
+## Aligned with the published API (2.3.3)
+
+The Scrying Glass project published API v1 on 2026-12-15
+(`docs/todo/024-scrying-glass-integration-api-2026-12-15.md`). `whoami` and
+`campaigns/{id}` match what was built (setups as `{"id", "name"}` objects were
+already accepted). Added: Scrying Glass JSON errors (`{"error", "message"}`)
+are shown to the DM with their code kept on the exception (`code`) for later
+items (`campaign_not_active`, `stale_revision`, `cursor_expired`), bounded to 4
+KiB / 300 characters, single line, and dropped when they contain `sgc_` or the
+token. Tests: error messages with codes, fallbacks, published v1 answers.
+
 ## Status
 
-Groundwork done; I14 stays open until the Scrying Glass API exists and the
-client is aligned with it. I8 is covered by the same work (link by ID) and stays
+Aligned with Scrying Glass API v1 in 2.3.3; I14 stays open until the user has
+connected a live campaign. I8 is covered by the same work (link by ID) and stays
 open with I14.

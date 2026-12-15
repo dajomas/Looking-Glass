@@ -6,14 +6,14 @@ token, encrypted, with that campaign's stable ID. The token is never sent to a
 browser, logged, or copied into backups, campaign copies or checkpoints; those
 keep only a *hint* (origin, campaign ID and name) and need a new token.
 
-The Scrying Glass integration API is being built in the Scrying Glass project.
-The calls below follow the proposed contract
-(``docs/todo/023-scrying-glass-integration-prompt-2026-12-15.md``) and are
-provisional until that project publishes its summary:
+Scrying Glass integration API v1, as published by the Scrying Glass project
+(``docs/todo/024-scrying-glass-integration-api-2026-12-15.md``):
 
 * ``GET /api/integration/v1/whoami`` →
-  ``{"api_version", "token": {"name", "scopes", "expires_at"}, "campaign": {"id", "name"}}``
-* ``GET /api/integration/v1/campaigns/{id}`` → ``{"id", "name", "setups": [...]}``
+  ``{"api_version": "v1", "token": {"id", "name", "scopes", "expires_at"}, "campaign": {"id", "name"}}``
+* ``GET /api/integration/v1/campaigns/{id}`` →
+  ``{"id", "name", "active", "active_setup", "battle_running", "revision", "setups": [{"id", "name"}]}``
+* Errors: ``{"error": code, "message": text}``; the message is written for the DM.
 """
 import hashlib
 import json
@@ -46,11 +46,34 @@ STATUS_LABELS = {
 
 
 class ConnectionError_(Exception):
-    """Safe message for the admin UI; ``status`` is one of STATUS_LABELS."""
+    """Safe message for the admin UI; ``status`` is one of STATUS_LABELS, ``code`` Scrying Glass's error code."""
 
-    def __init__(self, message, status="error"):
+    def __init__(self, message, status="error", code=""):
         super().__init__(message)
         self.status = status
+        self.code = code
+
+
+_STATUS_BY_CODE = {401: "rejected", 403: "forbidden", 429: "unreachable"}
+_MAX_ERROR_BODY = 4096
+
+
+def _error_body(exc, token):
+    """(code, message) from a Scrying Glass JSON error, or None. Bounded, single line, never echoing the token."""
+    try:
+        raw = exc.read(_MAX_ERROR_BODY + 1)
+        if len(raw) > _MAX_ERROR_BODY:
+            return None
+        body = json.loads(raw)
+    except (OSError, ValueError, UnicodeError, AttributeError):
+        return None
+    if not isinstance(body, dict) or not isinstance(body.get("message"), str):
+        return None
+    message = " ".join(body["message"].split())[:300]
+    code = body.get("error") if isinstance(body.get("error"), str) else ""
+    if not message or token.value in message or "sgc_" in message:
+        return None
+    return re.sub(r"[^a-z0-9_]", "", code.lower())[:60], message
 
 
 @dataclass(frozen=True)
@@ -135,7 +158,12 @@ def _request(token, path, opener_factory=build_opener):
             raw = response.read(sg.MAX_RESPONSE + 1)
     except HTTPError as exc:
         code = exc.code
+        upstream = _error_body(exc, token)
         exc.close()
+        if upstream is not None:
+            # Scrying Glass writes these messages for the DM: {"error": code, "message": text}.
+            raise ConnectionError_(f"Scrying Glass: {upstream[1]}", _STATUS_BY_CODE.get(code, "error"),
+                                   upstream[0]) from None
         if code == 401:
             raise ConnectionError_("Scrying Glass rejected the token: it was revoked, expired or mistyped. "
                                    "Create a new campaign token in Scrying Glass and connect again.", "rejected") from None

@@ -4,7 +4,11 @@
   the same day). Not bugs.
 - Dependency: every item needs the Scrying Glass integration API described in
   [the Scrying Glass prompt](023-scrying-glass-integration-prompt-2026-12-15.md).
-  The Looking Glass work starts once that API is available. I14 and I8 come
+  The Scrying Glass project published it on 2026-12-15:
+  [API v1 summary](024-scrying-glass-integration-api-2026-12-15.md). Notes for
+  the items: setups have IDs; checkpoints keep the 50 newest (a pairing can
+  disappear, 404); battles have outcomes `cleared`, `ended`, `interrupted`,
+  `running` and may be `estimated`; captured and turned foes count as overcome. I14 and I8 come
   first, together, because the other items build on them.
 - Rejected by the user on 2026-12-15:
   - selecting a battle setup automatically when a room is revealed,
