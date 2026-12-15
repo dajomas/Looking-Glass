@@ -45,4 +45,4 @@ Item number I6 is used because I5 is the battle screen on
 
 ## Status
 
-Open until accepted by the user.
+Accepted and closed by the user on 2026-12-15.

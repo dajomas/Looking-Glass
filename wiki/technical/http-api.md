@@ -33,7 +33,8 @@ General rules:
 |---|---|
 | `GET /` | Campaign picker; redirects when there is only one campaign (`?pick=1` always lists) |
 | `GET /c/{campaign_id}` | Player display page |
-| `GET /api/c/{campaign_id}/state` | Active map name, size, version, revealed bounds, image URL, or no map |
+| `GET /api/c/{campaign_id}/state` | Active map name, size, version, revealed bounds, image URL; or, with no map, `"map": null` and `"blank": {"version", "background_url"}` |
+| `GET /api/c/{campaign_id}/background?v=` | The campaign background for the blank screen, scaled and encoded like the player image (400 for a stale `v`, 404 when none is set) |
 | `GET /api/c/{campaign_id}/image?v=` | The fogged player image for that version |
 | `GET /api/c/{campaign_id}/area-bounds?x=&y=&v=` | Bounds of the revealed area at a point (for room zoom), or none |
 | `WS /ws/c/{campaign_id}` | Live updates |
@@ -52,6 +53,8 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `POST /campaigns` | Create a campaign |
 | `GET /campaigns/{id}` | Campaign page |
 | `POST /campaigns/{id}/update`, `/delete` | Settings, deletion (name confirmation) |
+| `POST /campaigns/{id}/background`, `/background/delete` | Upload or replace (`image`), remove the blank screen background |
+| `GET /campaigns/{id}/background` | DM preview of the background exactly as players receive it |
 | `POST /campaigns/{id}/active` | Show a map (`map_id`, `fog_action` restore or reset) or blank |
 | `POST /campaigns/{id}/viewers/add`, `/viewers/create`, `/viewers/{user_id}/remove` | Viewer assignment |
 | `POST /campaigns/{id}/maps` | Import a map (image, optional walls, name) |

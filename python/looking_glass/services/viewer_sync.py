@@ -79,5 +79,5 @@ class ViewerSync:
                          "last_report_seconds":age, "connected":row["closed"] is None})
         return {"viewers":rows, "counts":{s:sum(r["status"]==s for r in rows)
                 for s in ("connected","loading","up-to-date","failed","reconnecting")},
-                "blank":expected=="blank", "stale_after_seconds":self.STALE_SECONDS,
+                "blank":expected.startswith("blank"), "stale_after_seconds":self.STALE_SECONDS,
                 "retained_for_seconds":self.RETAIN_SECONDS}

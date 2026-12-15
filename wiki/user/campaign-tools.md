@@ -34,6 +34,8 @@ findings into errors, warnings and information:
 - passage endpoints outside the image or on a wall pixel, missing destinations,
   destinations in another campaign, links to the same map,
 - room notes whose room no longer matches the current walls,
+- the blank screen background, if set: file present, inside storage and
+  decodable,
 - whether the campaign fits within the backup restore limits.
 
 Each finding links to **Inspect map (DM only)**, a read-only page that highlights
@@ -73,7 +75,7 @@ checkpoint by typing its name. Checkpoints are stored in the database (up to
 Under **Settings → Backup / Restore** on the campaign page:
 
 1. **Download campaign backup** saves a ZIP of the campaign: name, description,
-   all maps with artwork and alternate artwork, alignment, walls, door and
+   blank screen background, all maps with artwork and alternate artwork, alignment, walls, door and
    portal design and state, fog history, passages, room notes, retained notes,
    the imported library, wall sources and double-reveal state.
 2. To restore, choose a ZIP and press **Inspect campaign backup**. Nothing

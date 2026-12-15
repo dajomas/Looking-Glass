@@ -10,6 +10,40 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.2.1 — 2026-12-15
+
+### Fixed
+
+- After uploading or removing a blank screen background, the confirmation
+  message is shown: the redirect put the message after the `#campaign-background`
+  fragment, where the browser does not send it.
+- Campaigns without a background no longer register an empty retirement step
+  when they are deleted or restored.
+
+## 2.2.0 — 2026-12-15
+
+Minor version: a new, backward-compatible feature.
+
+### Added
+
+- **Blank screen background (I7).** Campaign page → Settings → **Blank screen
+  background**: upload a PNG, JPEG or WebP image that the player screen shows
+  while no map is shown, instead of the campaign name and waiting text. The
+  whole image is fitted inside the screen on black. **Remove background**
+  restores the default waiting screen. Player screens update live; the
+  synchronization panel reports them up to date only once the current
+  background is displayed.
+- The background is included in campaign backups and campaign copies, retired
+  (not deleted) when replaced, removed or its campaign deleted, and checked by
+  **Check campaign**.
+
+### Upgrade notes
+
+- Database schema step 19 adds four `campaigns` columns; it runs automatically.
+- Campaign backups from this version have schema 19 and an optional
+  `background.png` entry. Backups from schema 15 to 18 still restore (without a
+  background). Older versions cannot restore schema 19 backups.
+
 ## 2.1.0 — 2026-12-07
 
 Minor version: a new, backward-compatible feature.

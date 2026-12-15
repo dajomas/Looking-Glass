@@ -110,6 +110,22 @@ def check_campaign(conn, campaign, maps_dir, fog, upload_limit):
                 add("error", "destination_missing", f'Passage "{title}" has lost its configured destination.', m,x,y)
             else:
                 add("info", "destination_unset", f'Passage "{title}" has no outgoing destination. This can be intentional for an arrival-only endpoint.', m,x,y)
+    if campaign["background_file"]:
+        try:
+            path = image_path(maps_dir, campaign["background_file"])
+            image_bytes += path.stat().st_size
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(path) as image:
+                    image.verify()
+                with Image.open(path) as image:
+                    image.load()
+        except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
+            size_complete = False
+            findings.append({"severity": "error", "code": "background_unreadable",
+                             "message": "The blank-screen background image is missing, unreadable, unsafe or outside "
+                                        "map storage. Upload it again or remove it.",
+                             "map_id": None, "map_name": "Campaign", "url": f"/campaigns/{cid}#campaign-background"})
     expanded = None
     try:
         payload = campaign_payload(conn,cid)

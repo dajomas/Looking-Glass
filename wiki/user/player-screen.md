@@ -8,7 +8,9 @@ on any device.
 ## What is shown
 
 - While no map is shown, a waiting screen with the campaign name: "The Dungeon
-  Master is preparing the scene…".
+  Master is preparing the scene…", or the campaign's
+  [background image](campaigns-and-maps.md#blank-screen-background) when the DM has set one. The background
+  is fitted inside the screen without cropping.
 - Otherwise the fogged image of the active map, rendered by the server: the
   revealed rooms, fog everywhere else, and, if the DM allows them, door arrows
   and passage markers with labels.
@@ -59,7 +61,7 @@ screens, refreshed about every five seconds:
 |---|---|
 | Connected | The screen is connected but has not reported a displayed image yet |
 | Loading | The screen is loading the current image, or still shows an older one |
-| Up to date | The screen reports that it shows the current image (or the waiting screen) |
+| Up to date | The screen reports that it shows the current image (or the waiting screen with the current background) |
 | Display failed | Loading or decoding the image failed; the previous image may still be visible |
 | Disconnected / reconnecting | No contact for more than 65 seconds, or the connection closed |
 

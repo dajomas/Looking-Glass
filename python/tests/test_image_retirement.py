@@ -34,7 +34,8 @@ def store(tmp_path):
     db = SQLiteFixture(tmp_path / 'test.db')
     with db.connect() as conn:
         conn.executescript('CREATE TABLE maps(id INTEGER PRIMARY KEY,image_file TEXT); '
-                           'CREATE TABLE double_reveal_maps(map_id INTEGER,image_file TEXT);')
+                           'CREATE TABLE double_reveal_maps(map_id INTEGER,image_file TEXT); '
+                           'CREATE TABLE campaigns(id INTEGER PRIMARY KEY,background_file TEXT);')
     return db, root
 
 
@@ -223,3 +224,16 @@ def test_collection_commit_failure_retry(store):
     assert not (root / 'old.png').exists() and pending(db) == {'old.png'}
     assert retirement.collect(db, root)['missing'] == 1
     assert not pending(db)
+
+
+def test_campaign_background_is_referenced_until_removed(store):
+    db, root = store
+    (root / 'background.png').write_bytes(b'bg')
+    with db.connect() as conn:
+        conn.execute("INSERT INTO campaigns VALUES(1,'background.png')")
+    queue(db, 'background.png')
+    assert retirement.collect(db, root) == dict(removed=0, missing=0, referenced=1, blocked=0)
+    assert (root / 'background.png').exists()
+    with db.connect() as conn:
+        conn.execute("UPDATE campaigns SET background_file=NULL")
+    assert retirement.collect(db, root)['removed'] == 1 and not (root / 'background.png').exists()

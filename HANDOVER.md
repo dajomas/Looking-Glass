@@ -171,3 +171,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [Wiki: user and technical documentation (2026-12-04)](docs/handover/110-wiki-documentation-2026-12-04.md)
 - [Bug 32: Uvicorn INFO messages labelled uvicorn.error, version 2.0.1 (2026-12-04)](docs/handover/111-bug-32-uvicorn-log-name-2026-12-04.md)
 - [I6: battle setups in blue in Show named / unnamed areas, version 2.1.0 (2026-12-07)](docs/handover/112-i6-battle-setups-in-name-overlay-2026-12-07.md)
+- [I7: blank screen background, version 2.2.0 (2026-12-15)](docs/handover/113-i7-blank-screen-background-2026-12-15.md)

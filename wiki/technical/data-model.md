@@ -5,11 +5,11 @@
 | Location | Content |
 |---|---|
 | `<data_dir>/looking_glass.db` | SQLite database (WAL mode, foreign keys on) |
-| `<data_dir>/maps/` | Map artwork and alternate artwork as PNG files, plus the storage lock file |
+| `<data_dir>/maps/` | Map artwork, alternate artwork and campaign backgrounds as PNG files, plus the storage lock file |
 | `<data_dir>/cache/` | Rendered player images, DM overlays and arrow images (disposable) |
 | `<data_dir>/recovery/` | Recovery backups saved before each campaign restore (kept until removed by hand) |
 
-The database schema has 18 steps. The current step is recorded in the
+The database schema has 19 steps. The current step is recorded in the
 `schema_version` table; start-up applies any missing steps in order.
 
 Images are stored under generated file names. The `maps/` directory must never
@@ -28,7 +28,7 @@ be served directly: artwork is only delivered through authorised routes.
 
 | Table | Content |
 |---|---|
-| `campaigns` | Name, description, owner, active map (null for the blank screen), `session_version` |
+| `campaigns` | Name, description, owner, active map (null for the blank screen), `session_version`, and the blank screen background: `background_file`, `background_width`, `background_height`, `background_version` |
 | `campaign_viewers` | Users assigned to a campaign |
 | `campaign_checkpoints` | Named and automatic session checkpoints: name, notes, creator, serialized play state |
 | `wall_sources` | Saved wall files per campaign: file name, SHA-256, raw bytes, scene count |
@@ -94,6 +94,9 @@ offline collection ([Operations](operations.md#retired-artwork)).
 - **room_notes_version** changes whenever a note on the map is saved or
   removed (maintained by triggers).
 - **session_version** on campaigns advances with checkpoint restores.
+- **background_version** on campaigns changes whenever the background is set,
+  replaced or removed. The blank screen's display version is `blank` without a
+  background and `blank:<background_version>` with one.
 
 Clients send these values with requests that depend on them; the server refuses
 stale requests with 409 Conflict.

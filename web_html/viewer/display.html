@@ -3,11 +3,12 @@
 {% block body_class %}display-page{% endblock %}
 {% block header %}{% endblock %}
 {% block main_class %}display{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/viewer.css">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/viewer.css?v=campaign-background-1">{% endblock %}
 {% block content %}
 <div class="display-viewport" id="viewport" title="Double-click a revealed area to focus it; double-click again to show all revealed areas.">
   <div class="display-stage" id="stage"><img id="map" alt="" draggable="false"></div>
   <div class="waiting" id="waiting">
+    <img id="waiting-background" class="waiting-background" alt="" draggable="false" hidden>
     <img src="/static/img/favicon.svg" alt="" width="72" height="72">
     <h1>{{ campaign.name }}</h1>
     <p id="waiting-text">The Dungeon Master is preparing the scene&hellip;</p>
@@ -26,5 +27,5 @@
 <script>window.LG_CAMPAIGN = {{ campaign.id | tojson }};</script>
 <script src="/static/js/pan_zoom.js"></script>
 <script src="/static/js/viewer_area_zoom.js?v=reveal-overview-1"></script>
-<script src="/static/js/viewer_display.js?v=viewer-state-recovery-1"></script>
+<script src="/static/js/viewer_display.js?v=campaign-background-1"></script>
 {% endblock %}

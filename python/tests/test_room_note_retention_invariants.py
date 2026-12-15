@@ -76,6 +76,9 @@ def test_upgrade_preserves_every_existing_column_and_is_idempotent(schema17):
         assert generations(conn) == [0, 0]
         for row in after['maps']:
             row.pop('room_notes_version')
+        for row in after['campaigns']:  # schema step 19 (I7): no background on upgraded campaigns
+            assert [row.pop(k) for k in ('background_file', 'background_width', 'background_height',
+                                         'background_version')] == [None, None, None, 0]
         assert after == before
         assert conn.execute('SELECT COUNT(*) FROM room_note_archives').fetchone()[0] == 0
         assert conn.execute('PRAGMA foreign_key_check').fetchall() == []

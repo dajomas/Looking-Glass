@@ -84,22 +84,49 @@
       try {ws.send(JSON.stringify({type:"viewer-status",state,version:displayed}));} catch (_) {}
     }
   }
+  // Blank screen with an optional campaign background (I7): swap in only a decoded image.
+  const waitingBackground = $("waiting-background");
+  let backgroundUrl = null;
+  function clearBackground() {
+    if (backgroundUrl === null) return;   // nothing is shown
+    backgroundUrl = null;
+    if (waitingBackground) {waitingBackground.hidden = true; waitingBackground.removeAttribute("src");}
+    waiting.classList.remove("with-background");
+  }
+  async function showBlank(blank, generation) {
+    const url = blank.background_url || null, shown = blank.version || "blank";
+    if (!url || !waitingBackground) {clearBackground(); reportSync("ready",shown); return;}
+    if (url === backgroundUrl && !waitingBackground.hidden) {reportSync("ready",shown); return;}
+    reportSync("loading",shown);
+    const next = new Image();
+    next.src = url;
+    try {await next.decode();}
+    catch (_) {
+      if (generation === refreshGeneration) {clearBackground(); reportSync("failed",shown);}
+      return;
+    }
+    if (generation !== refreshGeneration) return;
+    waitingBackground.src = next.src; waitingBackground.hidden = false;
+    waiting.classList.add("with-background"); backgroundUrl = url;
+    reportSync("ready",shown);
+  }
   async function refresh() {
     const generation = ++refreshGeneration;
     try {
     const resp = await fetch(`/api/c/${CID}/state`, { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
     if (generation !== refreshGeneration) return;
     if (resp.status === 401) { reportSync("failed",syncVersion); location.href = "/login?next=" + encodeURIComponent(location.pathname); return; }
-    if (!resp.ok) { reportSync("failed",syncVersion); cancelLookup(true); stage.hidden = true; waiting.hidden = false; $("waiting-text").textContent = "This campaign is no longer available."; return; }
+    if (!resp.ok) { reportSync("failed",syncVersion); cancelLookup(true); clearBackground(); stage.hidden = true; waiting.hidden = false; $("waiting-text").textContent = "This campaign is no longer available."; return; }
     const s = await resp.json();
     if (generation !== refreshGeneration) return;
     if (!s.map) {
       cancelLookup(true); version = null; currentMap = revealBounds = null;
       stage.hidden = true; waiting.hidden = false; nameEl.textContent = "";
       $("waiting-text").textContent = "The Dungeon Master is preparing the scene…";
-      reportSync("ready","blank");
+      await showBlank(s.blank || {version:"blank", background_url:null}, generation);
       return;
     }
+    clearBackground();
     // A matching version is ready only while its decoded image is still displayed.
     if (s.map.version === version && !stage.hidden) {reportSync("ready",version); return;}
     reportSync("loading",s.map.version);
