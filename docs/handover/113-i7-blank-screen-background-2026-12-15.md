@@ -83,6 +83,12 @@ defaults (the user can change them):
   `retire_campaign_backgrounds` skips empty lists.
 - Run 49562538048 (e1bd720, 2.2.1): all five jobs green.
 
+## End-to-end
+
+- `e2e-results/20261215T143532Z` (commit 6af197c, user run 2026-12-15): 60/60
+  passed, 30 Chromium and 30 Firefox, including
+  `test_blank_screen_shows_the_campaign_background` in both browsers.
+
 ## Status
 
 Open until accepted by the user.
