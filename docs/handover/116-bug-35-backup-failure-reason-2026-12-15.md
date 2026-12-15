@@ -25,6 +25,15 @@ the user's file or the server's state, and the message hid it.
   traceback (`looking_glass.web.admin.campaigns`).
 - Test: `tests/test_backup_failure_reason.py`.
 
+## Follow-up (2.3.5)
+
+With 2.3.4 the user's backup reported "Backup columns do not match this
+version". The file (`campaign-3-backup.zip`, schema 19, one map, 99 walls, 28
+room notes, 4 retained notes) matches a fresh 2.3.5 database in every row of
+every table and inspects cleanly there. The difference is in the columns of the
+user's live database. The column check now names the table and the differing
+columns (`_column_mismatch`, five names each way, 300-character message bound).
+
 ## Status
 
 Reason reporting done. Bug 35 stays open until the user's 2.2.1 backup has been

@@ -92,8 +92,10 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
                 raise ValueError("Invalid backup rows")
             columns = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
             for row in rows:
-                if not isinstance(row, dict) or set(row) != columns:
-                    raise ValueError("Backup columns do not match this version")
+                if not isinstance(row, dict):
+                    raise ValueError(f"Invalid backup row in table {table}")
+                if set(row) != columns:
+                    raise ValueError(_column_mismatch(table, set(row), columns))
         validate_room_note_rows(tables)
         for table, rows in tables.items():
             ids = [r["id"] for r in rows if "id" in r]
@@ -229,8 +231,21 @@ def verify_preview(conn, campaign_id, user_id, raw, token):
         raise ValueError("Invalid preview") from exc
 
 
+def _column_mismatch(table, backup, database):
+    """Name the table and up to five differing columns each way (names only, bounded)."""
+    def names(cols):
+        cols = sorted(str(c)[:40] for c in cols)
+        return ", ".join(cols[:5]) + (f" and {len(cols) - 5} more" if len(cols) > 5 else "")
+    parts = []
+    if backup - database:
+        parts.append(f"only in the backup: {names(backup - database)}")
+    if database - backup:
+        parts.append(f"only in this server's database: {names(database - backup)}")
+    return f"Backup columns do not match this version in table {table} ({'; '.join(parts)})"
+
+
 def failure_reason(exc):
-    """One-line, bounded reason for a failed inspection or restore, safe to show to the DM.
+    """One-line, bounded (300 characters) reason for a failed inspection or restore, safe to show to the DM.
 
     Messages of our own checks and of SQLite constraints are shown; file-system errors
     only by type, so no server paths leak.
@@ -249,7 +264,7 @@ def failure_reason(exc):
     else:
         text = str(exc) or type(exc).__name__
     text = " ".join(text.split())
-    return text[:200] + ("…" if len(text) > 200 else "")
+    return text[:300] + ("…" if len(text) > 300 else "")
 
 
 def inspect_campaign(conn, campaign_id, raw, limit):

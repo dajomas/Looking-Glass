@@ -29,4 +29,13 @@ def test_file_errors_never_show_paths_and_text_is_one_bounded_line():
     assert failure_reason(FileNotFoundError(2, "No such file", "/srv/looking-glass/data/x")) == \
         "file error (FileNotFoundError)"
     reason = failure_reason(ValueError("a\nb " + "x" * 400))
-    assert "\n" not in reason and len(reason) == 201 and reason.startswith("a b x")
+    assert "\n" not in reason and len(reason) == 301 and reason.startswith("a b x")
+
+
+def test_column_mismatch_names_table_and_columns():
+    from looking_glass.services.campaign_backup import _column_mismatch
+    assert _column_mismatch("walls", {"id", "x", "legacy"}, {"id", "x", "kind"}) == (
+        "Backup columns do not match this version in table walls "
+        "(only in the backup: legacy; only in this server's database: kind)")
+    many = _column_mismatch("maps", {f"c{i}" for i in range(7)}, set())
+    assert many.endswith("c0, c1, c2, c3, c4 and 2 more)")

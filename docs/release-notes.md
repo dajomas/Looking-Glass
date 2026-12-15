@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.3.5 — 2026-12-15
+
+### Changed
+
+- Bug 35: when a backup's columns do not match, the message names the table
+  and the columns found only in the backup or only in this server's database
+  (at most five each way).
+
 ## 2.3.4 — 2026-12-15
 
 ### Fixed
