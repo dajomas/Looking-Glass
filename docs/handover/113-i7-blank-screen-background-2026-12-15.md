@@ -81,6 +81,7 @@ defaults (the user can change them):
   second, empty `retire_paths` call for campaigns without a background. Fixed in
   2.2.1: `_back()` puts the query before a fragment, and
   `retire_campaign_backgrounds` skips empty lists.
+- Run 49562538048 (e1bd720, 2.2.1): all five jobs green.
 
 ## Status
 
