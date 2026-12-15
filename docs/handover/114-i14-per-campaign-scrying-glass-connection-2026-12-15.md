@@ -84,6 +84,8 @@ token. Tests: error messages with codes, fallbacks, published v1 answers.
 
 ## Status
 
-Aligned with Scrying Glass API v1 in 2.3.3; I14 stays open until the user has
-connected a live campaign. I8 is covered by the same work (link by ID) and stays
+Aligned with Scrying Glass API v1 in 2.3.3. Accepted by the user on 2026-12-15:
+a live campaign connected to a local Scrying Glass (http://localhost:3000) with
+a read-and-write token; I14 and I8 closed. I9–I13 can now be built on the
+connection. I8 is covered by the same work (link by ID) and stays
 open with I14.
