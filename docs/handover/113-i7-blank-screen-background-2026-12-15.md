@@ -91,4 +91,4 @@ defaults (the user can change them):
 
 ## Status
 
-Open until accepted by the user.
+Accepted and closed by the user on 2026-12-15 after a live test.

@@ -1,6 +1,6 @@
 # I7. Campaign background image for the blank player screen (2026-12-12)
 
-- Status: implemented in 2.2.0 on 2026-12-15, awaiting acceptance; see handover record 113. Requested by the user on 2026-12-12. Not a bug.
+- Status: closed 2026-12-15 (accepted by the user after a live test); implemented in 2.2.0, see handover record 113. Requested by the user on 2026-12-12. Not a bug.
 - Request: in the campaign definition, add an option to upload a background
   image that is shown when the players are shown a blank screen.
 
