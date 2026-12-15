@@ -83,6 +83,12 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I4. Room notes: List rooms and Export rooms](docs/handover/107-room-list-and-export-2026-11-29.md) — closed 2026-11-29; see [accepted closure](docs/handover/107-room-list-and-export-2026-11-29.md)
 - [I6. Show named / unnamed areas: battle setups in blue](docs/handover/112-i6-battle-setups-in-name-overlay-2026-12-07.md) — closed 2026-12-15; implemented in 2.1.0, accepted by the user
 - [I7. Campaign background image for the blank player screen](docs/todo/021-campaign-blank-screen-background-2026-12-12.md) — closed 2026-12-15; implemented in 2.2.0 (2.2.1 fixes), accepted by the user; see [handover 113](docs/handover/113-i7-blank-screen-background-2026-12-15.md)
+- [I8. Scrying Glass: link campaigns by ID](docs/todo/022-scrying-glass-integration-2026-12-15.md#i8-link-campaigns-by-id) — open; waits for the Scrying Glass integration API ([prompt](docs/todo/023-scrying-glass-integration-prompt-2026-12-15.md)); do first
+- [I9. Scrying Glass: create setup from room](docs/todo/022-scrying-glass-integration-2026-12-15.md#i9-create-setup-from-room) — open; needs I8
+- [I10. Scrying Glass: monsters in the room panel](docs/todo/022-scrying-glass-integration-2026-12-15.md#i10-monsters-in-the-room-panel) — open; needs I8
+- [I11. Scrying Glass: paired checkpoints](docs/todo/022-scrying-glass-integration-2026-12-15.md#i11-paired-checkpoints) — open; needs I8
+- [I12. Scrying Glass: cleared rooms](docs/todo/022-scrying-glass-integration-2026-12-15.md#i12-cleared-rooms) — open; needs I8
+- [I13. Scrying Glass: encounter history per room](docs/todo/022-scrying-glass-integration-2026-12-15.md#i13-encounter-history-per-room) — open; needs I8
 
 ## Preservation
 
