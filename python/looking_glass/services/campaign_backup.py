@@ -26,7 +26,8 @@ def campaign_payload(conn, campaign_id):
     """Serialize campaign rows without writes; caller owns the read transaction."""
     campaign = dict(conn.execute("SELECT * FROM campaigns WHERE id=?", (campaign_id,)).fetchone())
     data = {"format": "looking-glass-campaign", "version": 1, "schema": len(MIGRATIONS),
-            "campaign": {k: campaign[k] for k in ("name", "description", "active_map_id")}, "tables": {}}
+            "campaign": {**{k: campaign[k] for k in ("name", "description", "active_map_id")},
+                         "background": bool(campaign["background_file"])}, "tables": {}}
     for table in TABLES:
         if table in ("maps", "wall_sources"):
             where = "campaign_id=?"
@@ -60,6 +61,12 @@ def export_campaign(conn, campaign_id, maps_dir):
             if maps_dir.resolve() not in path.parents:
                 raise ValueError("Invalid alternate image path")
             archive.write(path, f'alternate/{row["map_id"]}.png')
+        if data["campaign"]["background"]:
+            background = conn.execute("SELECT background_file FROM campaigns WHERE id=?", (campaign_id,)).fetchone()[0]
+            path = (maps_dir / background).resolve()
+            if maps_dir.resolve() not in path.parents:
+                raise ValueError("Invalid background image path")
+            archive.write(path, "background.png")
         archive.writestr("campaign.json", json.dumps(data, allow_nan=False))
     return out.getvalue()
 
@@ -93,6 +100,8 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         map_ids = {r["id"] for r in tables["maps"]}
         expected = {"campaign.json"} | {f"images/{mid}.png" for mid in map_ids}
         expected |= {f"alternate/{r['map_id']}.png" for r in tables["double_reveal_maps"]}
+        if data["campaign"]["background"]:
+            expected.add("background.png")
         if {e.filename for e in entries} != expected:
             raise ValueError("Missing or unexpected archive entries")
         wall_ids = {r["id"] for r in tables["walls"]}
@@ -173,6 +182,16 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         if not isinstance(campaign["name"], str) or not 1 <= len(campaign["name"]) <= 120 or not isinstance(campaign["description"], str) or len(campaign["description"]) > 2000:
             raise ValueError("Invalid campaign details")
         conn.execute("UPDATE campaigns SET name=?,description=?,active_map_id=? WHERE id=?", (campaign["name"], campaign["description"], mapping.get(active), campaign_id))
+        # The caller retires the previous background file; this only replaces the reference.
+        if campaign["background"]:
+            stored = images.store_map_image(archive.read("background.png"), maps_dir, campaign_id)
+            created_files.append(stored.relative_path)
+            conn.execute("UPDATE campaigns SET background_file=?,background_width=?,background_height=?,"
+                         "background_version=background_version+1 WHERE id=?",
+                         (stored.relative_path, stored.width, stored.height, campaign_id))
+        else:
+            conn.execute("UPDATE campaigns SET background_file=NULL,background_width=NULL,background_height=NULL,"
+                         "background_version=background_version+1 WHERE id=?", (campaign_id,))
 
 
 # A restart deliberately invalidates outstanding previews.

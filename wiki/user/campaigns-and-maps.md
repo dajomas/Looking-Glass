@@ -28,12 +28,33 @@ Open a campaign to see:
 - **Map passage connections**: every cross-map passage endpoint, its direction,
   state and any broken links ([Map passages](map-passages.md)).
 - **Settings**: campaign name, description and (for superadmins) owner;
-  **Duplicate campaign**; **Backup / Restore**; **Delete campaign**.
+  **Blank screen background**; **Duplicate campaign**; **Backup / Restore**;
+  **Delete campaign**.
 - Links to **Check campaign**, **Search campaign** and **Session checkpoints**
   ([Campaign tools](campaign-tools.md)).
 
 Deleting a campaign requires typing its name and removes all its maps, notes,
-checkpoints and saved wall sources.
+checkpoints, saved wall sources and its background image.
+
+## Blank screen background
+
+While no map is shown (after **Blank**, or before the first map), players see a
+waiting screen. By default it shows the campaign name and "The Dungeon Master is
+preparing the scene…". A campaign can have its own background image instead:
+
+1. On the campaign page open **Settings → Blank screen background**.
+2. Choose a PNG, JPEG or WebP image and press **Upload background** (or
+   **Replace background**).
+
+Connected player screens update straight away. The whole image is fitted inside
+the screen on black, without cropping, and the campaign name and waiting text
+are not shown over it. Players receive it scaled and encoded like a map image
+(at most 4,096 pixels on the longest side by default). The panel shows a
+preview of exactly that image; click it to open it full size.
+
+**Remove background** returns to the default waiting screen. The image is part
+of campaign backups and campaign copies, and the readiness check reports it if
+its file is missing or unreadable.
 
 ## Importing a map
 
@@ -107,7 +128,8 @@ wrong place.
 A clean copy keeps the artwork (as separate files), alignment, walls, door and
 portal design, passage endpoints, appearance settings, boundary settings,
 room names and notes, retained notes and the imported note library. A campaign
-copy also keeps the map order, description and saved wall sources.
+copy also keeps the map order, description, saved wall sources and the
+blank screen background.
 
 A copy starts fully fogged, with no reveal history, no runtime door or passage
 state, no checkpoints and no active map. A campaign copy has no viewers.

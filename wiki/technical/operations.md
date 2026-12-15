@@ -134,8 +134,9 @@ database at the wrong path: stop it and check the paths and any `LG_DATA_DIR` or
 
 ## Retired artwork
 
-Deleting a map or campaign, restoring a campaign backup and replacing map or
-alternate artwork do not delete the old image files at once. The files are
+Deleting a map or campaign, restoring a campaign backup, replacing map or
+alternate artwork and replacing or removing a campaign background do not
+delete the old image files at once. The files are
 registered as retired, so requests that are still reading them keep working.
 They are removed by an explicit offline collection:
 

@@ -356,6 +356,30 @@ class FogEngine:
         self.door_arrow_overlay(spec, segments, ops).save(buf, "PNG")
         return buf.getvalue()
 
+    def background_bytes(self, campaign_id: int, version: str, source: Path) -> bytes:
+        """Campaign blank-screen background scaled and encoded like the player image."""
+        safe = "".join(ch for ch in version if ch.isalnum() or ch in "-_") or "0"
+        key = -int(campaign_id)  # own lock namespace, never a map id
+        with self._lock(key):
+            out = self.cache_dir / f"background_{int(campaign_id)}_{safe}.{self.viewer_ext}"
+            if out.exists():
+                return out.read_bytes()
+            with Image.open(source) as opened:
+                image = opened.convert("RGB")
+            image.thumbnail((self.viewer_max_dim, self.viewer_max_dim), Image.Resampling.LANCZOS)
+            for old in self.cache_dir.glob(f"background_{int(campaign_id)}_*"):
+                old.unlink(missing_ok=True)
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            tmp = out.with_suffix(".tmp")
+            params: dict[str, Any] = {}
+            if self.viewer_ext == "webp":
+                params = {"quality": self.viewer_quality, "method": 2}
+            elif self.viewer_ext == "jpg":
+                params = {"quality": self.viewer_quality, "optimize": True}
+            image.save(tmp, {"jpg": "JPEG", "png": "PNG"}.get(self.viewer_ext, "WEBP"), **params)
+            tmp.replace(out)
+            return out.read_bytes()
+
     def viewer_bytes(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> bytes:
         """Capture a composite before managed cache cleanup can remove its file."""
         with self._lock(spec.id):

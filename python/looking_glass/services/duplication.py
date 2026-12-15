@@ -29,6 +29,14 @@ def duplicate(conn, source_id, maps_dir, created_files, name, owner_id, map_id=N
     if map_id is not None and not selected:
         raise ValueError("Map does not belong to campaign")
     target = source_id if map_id is not None else campaigns.create(conn, name, source["description"], owner_id)
+    if map_id is None and source["background_file"]:
+        path = (maps_dir / source["background_file"]).resolve()
+        if maps_dir.resolve() not in path.parents:
+            raise ValueError("Invalid stored background path")
+        stored = images.store_map_image(path.read_bytes(), maps_dir, target)
+        created_files.append(stored.relative_path)
+        conn.execute("UPDATE campaigns SET background_file=?,background_width=?,background_height=?,"
+                     "background_version=1 WHERE id=?", (stored.relative_path, stored.width, stored.height, target))
     mapping = {}
     endpoints = []
     double_links = []

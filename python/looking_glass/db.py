@@ -409,6 +409,13 @@ MIGRATIONS: list[str] = [
         WHERE id = OLD.map_id;
     END;
     """,
+    # 19: campaign background image for the blank player screen (I7).
+    """
+    ALTER TABLE campaigns ADD COLUMN background_file TEXT;
+    ALTER TABLE campaigns ADD COLUMN background_width INTEGER;
+    ALTER TABLE campaigns ADD COLUMN background_height INTEGER;
+    ALTER TABLE campaigns ADD COLUMN background_version INTEGER NOT NULL DEFAULT 0;
+    """,
 ]
 
 

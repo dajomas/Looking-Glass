@@ -51,6 +51,7 @@ database connections, no FastAPI), which keeps them easy to test.
 | `services/room_notes.py`, `room_note_import.py`, `room_note_recovery.py`, `room_overview.py` | Room notes, Markdown import, retained notes, list and export |
 | `services/double_reveal.py` | Alternate artwork per room |
 | `services/campaign_backup.py`, `backup_room_notes.py`, `duplication.py` | Campaign ZIP backup and restore, clean copies |
+| `services/campaign_background.py` | Blank screen background: set, remove, display version |
 | `services/session_checkpoints.py` | Named play-state checkpoints |
 | `services/campaign_readiness.py`, `campaign_search.py` | Readiness check, search |
 | `services/viewer_area.py`, `reveal_bounds.py`, `revealed_regions.py` | Room bounds for player camera framing and zoom |
@@ -127,7 +128,7 @@ publishes `{"type": "refresh"}` to the campaign's WebSocket subscribers via the
 A player screen:
 
 1. fetches `GET /api/c/{id}/state` (map name, size, version, revealed bounds,
-   image URL, or no map),
+   image URL; or no map, with the blank screen's version and background URL),
 2. downloads the versioned image URL and decodes it,
 3. frames the revealed bounds,
 4. reports what it displays over the WebSocket (for the
