@@ -1,9 +1,8 @@
 # Installation and deployment
 
 Looking Glass is one Python process that serves the admin portal (port 5000)
-and the viewer portal (port 5100). It needs Python 3.12 or newer (3.14 is the
-tested version), stores its data in SQLite and in image files, and needs no
-other services.
+and the viewer portal (port 5100). It needs Python 3.14 or newer, stores its
+data in SQLite and in image files, and needs no other services.
 
 Run exactly one server process per data directory. Never run two installations
 (for example a native one and a container) against the same data.

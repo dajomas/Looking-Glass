@@ -11,7 +11,7 @@ if exist ".venv\Scripts\python.exe" (
 )
 where py >nul 2>nul
 if not errorlevel 1 (
-  py -3 python\launcher.py %*
+  py -3.14 python\launcher.py %*
   exit /b
 )
 where python >nul 2>nul
@@ -19,5 +19,5 @@ if not errorlevel 1 (
   python python\launcher.py %*
   exit /b
 )
-echo Python 3.12+ is required. Install Python or set LG_PYTHON. 1>&2
+echo Python 3.14+ is required. Install Python or set LG_PYTHON. 1>&2
 exit /b 1

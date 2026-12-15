@@ -173,3 +173,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [I6: battle setups in blue in Show named / unnamed areas, version 2.1.0 (2026-12-07)](docs/handover/112-i6-battle-setups-in-name-overlay-2026-12-07.md)
 - [I7: blank screen background, version 2.2.0 (2026-12-15)](docs/handover/113-i7-blank-screen-background-2026-12-15.md)
 - [I14: per-campaign Scrying Glass connection (Looking Glass side), version 2.3.0 (2026-12-15)](docs/handover/114-i14-per-campaign-scrying-glass-connection-2026-12-15.md)
+- [Bugs 33 and 34: Scrying Glass config traceback, Python version mismatch, version 2.3.1 (2026-12-15)](docs/handover/115-bugs-33-34-config-errors-python-version-2026-12-15.md)

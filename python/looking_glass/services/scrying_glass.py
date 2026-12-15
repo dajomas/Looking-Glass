@@ -80,6 +80,10 @@ def options(raw):
     base = raw.get("base_url", "")
     if not isinstance(base, str):
         raise LookupError("Scrying Glass base_url must be an HTTP(S) origin.")
+    if not base.strip():
+        raise LookupError("'enabled: true' turns on the server-wide Scrying Glass account, which needs base_url, "
+                          "username and a password. For per-campaign connections with campaign tokens only, "
+                          "set 'enabled: false' (connection_origins works without it).")
     try:
         parsed = urlsplit(base)
         port = parsed.port
