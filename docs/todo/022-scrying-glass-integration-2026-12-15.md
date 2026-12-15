@@ -1,10 +1,11 @@
-# I8–I13. Scrying Glass integration (2026-12-15)
+# I8–I14. Scrying Glass integration (2026-12-15)
 
-- Status: open improvements, requested by the user on 2026-12-15. Not bugs.
+- Status: open improvements, requested by the user on 2026-12-15 (I14 added
+  the same day). Not bugs.
 - Dependency: every item needs the Scrying Glass integration API described in
   [the Scrying Glass prompt](023-scrying-glass-integration-prompt-2026-12-15.md).
-  The Looking Glass work starts once that API is available, and I8 comes
-  first because the other items build on it.
+  The Looking Glass work starts once that API is available. I14 and I8 come
+  first, together, because the other items build on them.
 - Rejected by the user on 2026-12-15:
   - selecting a battle setup automatically when a room is revealed,
   - highlighting a room when its setup is loaded in Scrying Glass,
@@ -22,19 +23,56 @@
   and as blue areas in **Show named / unnamed areas**. Looking Glass never
   writes anything to Scrying Glass.
 
+## I14. Per-campaign connection by token
+
+The connection to Scrying Glass is set **per Looking Glass campaign** instead of
+one server-wide account.
+
+- In Scrying Glass, the campaign owner creates a **campaign token** for one
+  Scrying Glass campaign (read, or read and write).
+- In Looking Glass, campaign page → Settings → **Scrying Glass connection**: the
+  DM pastes that token and presses **Connect**.
+  - Looking Glass calls the token's `whoami` and shows the connected Scrying
+    Glass campaign (name, ID), the scopes and the expiry.
+  - It stores the token and the campaign ID with the Looking Glass campaign.
+  - **Test connection**, **Replace token** and **Disconnect** are also
+    available.
+- The token is write-only in the UI: after saving it is never shown again, sent
+  to a browser, written to logs, or included in campaign backups, copies or
+  checkpoints. Store it encrypted at rest with a key from the server
+  configuration or environment (for example `scrying_glass.secret_key_env`).
+  Without a key, refuse to store tokens rather than storing them in plain text.
+  - Open question: whether a restored backup or a copy should keep the
+    connection without the token (asking for a new token) or drop it.
+- The Scrying Glass server address:
+  - The operator configures the allowed Scrying Glass origins in `config.yaml`,
+    usually one, and a campaign may only connect to one of them.
+  - A DM must not be able to make the Looking Glass server contact arbitrary
+    addresses.
+  - The existing TLS verification, no redirects, no proxies, timeouts and
+    response size limits apply.
+- Rights: only users who may manage the Looking Glass campaign (its DM, or a
+  superadmin) can connect, replace or disconnect it.
+- Errors from Scrying Glass (401 revoked or expired, 403 missing scope, 409
+  campaign not active) are shown to the DM in plain words. A connection whose
+  token stopped working is marked broken in the settings and in **Check
+  campaign**.
+- Compatibility: the existing server-wide `scrying_glass` account
+  (username/password) and name matching stay as a fallback for campaigns
+  without a token. When both exist, the campaign token wins.
+- I8 (link by ID) follows directly from this: the token determines the
+  linked campaign.
+
 ## I8. Link campaigns by ID
 
-- A Looking Glass campaign setting selects the Scrying Glass campaign from the
-  campaigns the integration account may use. The link is stored by Scrying
-  Glass campaign ID. Renaming either campaign keeps the link.
+- The link is made through the campaign's token (I14): the token belongs to
+  one Scrying Glass campaign, and Looking Glass stores that campaign's ID.
+  Renaming either campaign keeps the link.
 - While a campaign has no link, the exact-name match stays as a fallback. The
   setting shows which campaign the fallback found, and a broken link (deleted
   campaign, lost access) is shown and reported by **Check campaign**.
-- Authentication moves to a Scrying Glass integration token
-  (`scrying_glass.token` / `token_env`). The username and password mode stays
-  only for the existing read-only lookup.
-- Campaign backups and copies: decide whether they keep the link. The expected
-  answer: backups do, copies ask.
+- Room matching (green panel, **List rooms**, blue overlay) uses the linked
+  campaign's setups when a token is connected.
 
 ## I9. Create setup from room
 
@@ -77,8 +115,8 @@
   areas**.
 - The marker follows the latest battle of the room's setups. A later battle
   that does not end cleared removes it, and the DM can clear the marker by hand.
-- Updates arrive through the Scrying Glass event feed (polling, no inbound
-  connection to Looking Glass required).
+- Updates arrive through the Scrying Glass event feed of the campaign's
+  connection (polling, no inbound connection to Looking Glass required).
 
 ## I13. Encounter history per room
 

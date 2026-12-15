@@ -8,7 +8,8 @@ Paste everything below the line into the Scrying Glass project.
 
 Add an **integration API** to Scrying Glass so that Looking Glass (my
 fog-of-war tool, a separate application on its own server) can work with
-Scrying Glass campaigns. Looking Glass will use it for six features. The work
+Scrying Glass campaigns, connected **per campaign with a token**. Looking Glass will
+use it for six features. The work
 in this project is only the Scrying Glass side: the API, its authentication,
 the token management UI, tests and documentation. Looking Glass is changed
 separately.
@@ -46,9 +47,14 @@ ownership rules.
 
 ## Features Looking Glass will build on this API
 
-1. **Link campaigns by ID.** A Looking Glass campaign stores the Scrying Glass
-   campaign ID instead of relying on the name. It needs a stable ID that
-   survives renames, the name, and whether the account may use the campaign.
+1. **Per-campaign connection by token (links campaigns by ID).** The DM
+   connects one Looking Glass campaign to one Scrying Glass campaign by pasting
+   a **campaign token** created in Scrying Glass into the Looking Glass campaign
+   settings. The token itself identifies the Scrying Glass campaign, so
+   Looking Glass stores that campaign's stable ID (which survives renames) and
+   no longer matches by name. Each campaign has its own connection: different
+   DMs, different Scrying Glass owners and different permissions per campaign,
+   with no shared account password on the Looking Glass server.
 2. **Create setup from room.** A button in Looking Glass creates an **empty**
    battle setup with a given name in a given campaign.
 3. **Monsters in the room panel.** Looking Glass shows, read-only, the monsters
@@ -89,37 +95,58 @@ loaded in Scrying Glass. Do not build anything for those.
   end a battle, or change the Client Display or the statblock viewer, except
   checkpoint restore (see below), and only when explicitly requested.
 
-### Authentication: integration tokens
+### Authentication: campaign tokens
 
-- An admin creates integration tokens on their own account page, or a
-  superadmin does so for an admin. Each token has a name and is shown exactly
-  once when it is created; only a hash is stored. The page lists name, creation
-  time, last use and the scopes, and can revoke a token.
-- Requests carry the token as `Authorization: Bearer <token>`.
-- A token acts as its admin: it can only see and change campaigns that admin
-  owns (or has been granted, following the existing ownership rules). Decide
-  and document whether superadmin tokens are allowed; I would prefer not.
-- Scopes: `read` (campaigns, setups, monsters, history, events) and `write`
+The connection is **per campaign**. A token belongs to exactly one Scrying
+Glass campaign and gives access to that campaign only.
+
+- The owner of a campaign creates its tokens in that campaign's settings (for
+  example a **Connections** or **Integration tokens** section in Campaign
+  Setup). Superadmins may list and revoke them but should not need to create
+  them. Each token has a name (for example "Looking Glass – Thursday group"),
+  scopes, an optional expiry, and is shown **exactly once** when it is created.
+  Only a hash is stored.
+- The section lists each token's name, scopes, creation time, creator, last use
+  (time and remote address) and expiry, and can revoke it. A token can be
+  replaced ("rotate") without changing the others.
+- Requests carry the token as `Authorization: Bearer <token>`. Make the token
+  format recognisable (for example a `sgc_` prefix) so it can be found by
+  secret scanners, and long enough to be unguessable.
+- Scopes: `read` (campaign, setups, monsters, history, events) and `write`
   (create setups, create and restore checkpoints). A read-only token gets 403
   on write calls.
-- Disabling or deleting the user, or revoking the token, stops it at once.
-- Rate-limit failed authentication. Never log token values.
+- The token acts within its campaign with the rights of the campaign owner,
+  but only through the integration API: it can never sign in to the Admin, the
+  Client Display or the statblock viewer, see other campaigns, or manage users.
+- A token stops working at once when it is revoked or expires, when its
+  campaign is deleted, and when the campaign's owner is disabled or deleted.
+  Decide and document what happens when the campaign is transferred to another
+  owner; I would prefer that its tokens are revoked and the new owner creates
+  new ones.
+- Campaign tokens are never part of campaign bundles, backups exported for
+  sharing, or campaign copies.
+- Rate-limit failed authentication. Never log token values; log the token's
+  name and ID.
 - Tokens are sent over the network: document that HTTPS (or a trusted LAN)
   is required.
 
 ### Endpoints (proposal, adjust names to the code base)
 
-1. `GET /api/integration/v1/whoami`: the API version, the user name and the
-   token's scopes. Looking Glass uses it to test the configuration.
-2. `GET /api/integration/v1/campaigns`: the campaigns the token may use, each
-   with `id` (stable, never reused, unchanged by renames), `name`, `active`
+Every path below contains `{campaign_id}`. A request whose `campaign_id` is
+not the token's campaign answers 404, exactly as for a campaign that does not
+exist, so a token cannot probe other campaigns.
+
+1. `GET /api/integration/v1/whoami`: the API version, the token's name, scopes
+   and expiry, and its campaign's `id` and `name`. Looking Glass calls it when
+   the DM pastes a token, to learn which campaign the token connects to and to
+   test the connection.
+2. `GET /api/integration/v1/campaigns/{campaign_id}`: the token's campaign with
+   `id` (stable, never reused, unchanged by renames), `name`, `active`
    (whether it is the server's active campaign), `active_setup` (the setup name
    loaded in the working encounter when active, else `null`), `battle_running`,
    a `revision` that changes when the campaign or its setup list changes, and
    `setups`: names, plus a stable setup identity if setups have one.
-3. `GET /api/integration/v1/campaigns/{campaign_id}`: one campaign, same
-   fields.
-4. `POST /api/integration/v1/campaigns/{campaign_id}/setups` with
+3. `POST /api/integration/v1/campaigns/{campaign_id}/setups` with
    `{"name": "...", "if_absent": true}` (write): create an **empty** saved setup,
    with no monsters and default display settings, using the normal slug rules.
    - Respond 201 with the stored name when it was created. When `if_absent` is
@@ -129,7 +156,7 @@ loaded in Scrying Glass. Do not build anything for those.
      never touch the working encounter, the active campaign or the display.
    - If creating a setup normally requires the campaign to be active, explain
      the options before building.
-5. `GET /api/integration/v1/campaigns/{campaign_id}/setups/{name}/monsters`
+4. `GET /api/integration/v1/campaigns/{campaign_id}/setups/{name}/monsters`
    (read): the monsters of a saved setup. Per monster: `id`, `name`, `species`,
    `ac`, `hp`, `max_hp`, `temp_hp`, `alive` / `defeated`, `ally` (true for allied
    monsters), and whether it has a statblock.
@@ -138,7 +165,7 @@ loaded in Scrying Glass. Do not build anything for those.
      `"live": false`.
    - Characters (the party) are not needed. Never include hidden player-facing
      flags as if they were player data: this is GM-only data for the DM.
-6. Checkpoints (write):
+5. Checkpoints (write):
    - `POST /api/integration/v1/campaigns/{campaign_id}/checkpoints` with
      `{"label": "...", "note": "...", "request_id": "<uuid>"}`: create a
      checkpoint of the working encounter, exactly like the existing checkpoint
@@ -157,7 +184,7 @@ loaded in Scrying Glass. Do not build anything for those.
    - Make sure checkpoints created this way appear in the normal Admin
      checkpoint list, labelled as created by Looking Glass (or by the token
      name), and are cleaned up like other checkpoints.
-7. Battle history (read):
+6. Battle history (read):
    `GET /api/integration/v1/campaigns/{campaign_id}/battles?setup=<name>&limit=&cursor=`
    returns battles, newest first. Per battle:
    - `battle_id` (stable) and the `setup` name at the time,
@@ -175,7 +202,7 @@ loaded in Scrying Glass. Do not build anything for those.
      response instead of inventing data.
    - Handle setups that were renamed, by reporting the name at battle time
      and, if available, the current name.
-8. Event feed (read):
+7. Event feed (read):
    `GET /api/integration/v1/campaigns/{campaign_id}/events?after=<cursor>`
    returns events after a cursor, oldest first, with a `next` cursor. Looking
    Glass polls it, about every 15 seconds while a DM has that campaign open, so
@@ -189,9 +216,9 @@ loaded in Scrying Glass. Do not build anything for those.
 
 ### Compatibility, data and safety
 
-- Use database migrations for any new tables (tokens, events, checkpoint
-  request IDs); include them in backups and campaign bundles only where that
-  makes sense. Tokens should **not** travel in campaign bundles.
+- Use database migrations for any new tables (campaign tokens, events,
+  checkpoint request IDs); include them in backups and campaign bundles only
+  where that makes sense. Tokens must **not** travel in campaign bundles.
 - Existing behaviour must not change for users who never create a token.
 - Concurrency: the API runs alongside the Admin UI and its WebSockets. Use the
   same locks and revision checks as the Admin routes, so an integration call
@@ -204,8 +231,10 @@ loaded in Scrying Glass. Do not build anything for those.
 ## Tests and documentation
 
 - Unit and HTTP tests for every endpoint, including:
-  - authentication failures, revoked tokens and disabled users,
-  - scope checks, other owners' campaigns (403/404 without revealing them),
+  - authentication failures, revoked and expired tokens, disabled or deleted
+    owners, deleted and transferred campaigns,
+  - a token of campaign A used on campaign B (404, nothing revealed), scope
+    checks, and proof that a token cannot sign in to any web page,
   - inactive campaigns (409), idempotent retries, stale revisions,
   - `if_absent`, rename and delete events, cursor expiry,
   - the "cleared" rules (allies, fled monsters, undo, reset),
@@ -214,17 +243,17 @@ loaded in Scrying Glass. Do not build anything for those.
     encounter or the display.
 - A test that the existing `POST /login` + `GET /api/campaigns` flow used by
   Looking Glass still works unchanged.
-- End-to-end journeys for creating, using and revoking a token in the UI, if
-  this repository has an e2e suite.
-- Wiki: the integration page (setup, scopes, security, every endpoint with
-  examples), HTTP API page, account page documentation. Release notes and
+- End-to-end journeys for creating, using, rotating and revoking a campaign
+  token in the UI, if this repository has an e2e suite.
+- Wiki: the integration page (connecting a campaign, scopes, security, every
+  endpoint with examples), HTTP API page, campaign setup documentation. Release notes and
   version as this repository requires.
 
 ## When you are done
 
 Give me:
-- a short summary for the Looking Glass side: base path, authentication
-  header, every endpoint with one example request and response, error codes,
+- a short summary for the Looking Glass side: base path, the campaign token
+  format and how a DM creates one, authentication header, every endpoint with one example request and response, error codes,
   limits, polling advice and the exact "cleared" definition,
 - anything you decided differently from this prompt, and why.
 
