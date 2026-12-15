@@ -10,6 +10,23 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.3.2 — 2026-12-15
+
+### Changed
+
+- Start-up logs whether Scrying Glass campaign connections are available when
+  `scrying_glass.connection_origins` is set: `INFO … available for <origins>`, or
+  a WARNING with the reason (for example that the server process does not see
+  `LG_SECRET_KEY`). The key itself is never logged.
+- The campaign page's "not available" message says that the variable must be
+  set in the environment of the running server and that the server must be
+  restarted.
+
+### Fixed
+
+- The launcher's check of the virtual environment still accepted Python 3.12
+  (rest of bug 34); it now requires 3.14 like everything else.
+
 ## 2.3.1 — 2026-12-15
 
 ### Fixed

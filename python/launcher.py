@@ -25,7 +25,7 @@ def main():
         if offline:
             raise SystemExit("No .venv found. Run without --no-install to create it.")
         venv.EnvBuilder(with_pip=True).create(env_dir)
-    subprocess.run([str(python), "-c", "import sys; sys.exit(0 if sys.version_info >= (3,12) else 1)"], check=True)
+    subprocess.run([str(python), "-c", "import sys; sys.exit(0 if sys.version_info >= (3,14) else 1)"], check=True)
     requirements = ROOT / "requirements.txt"
     digest = hashlib.sha256(requirements.read_bytes()).hexdigest()
     stamp = env_dir / ".looking-glass-requirements.sha256"

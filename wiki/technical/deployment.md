@@ -230,6 +230,12 @@ stored tokens can no longer be decrypted.
 
 ### Check and keep it
 
+- Look at the start-up log. With `connection_origins` set, it shows either
+  `Scrying Glass campaign connections: available for …` or a warning with the
+  reason. The server reads its environment only when it starts: after setting
+  or changing the key, restart it from a shell (or service) that has the
+  variable. `export` matters: a plain `LG_SECRET_KEY=…` line without `export`
+  is not passed on to the server.
 - Open a campaign page, **Settings → Scrying Glass connection**. It shows the
   connect form when both settings are in place; otherwise it says what is
   missing (no allowed address, no key, or a key that is too short).

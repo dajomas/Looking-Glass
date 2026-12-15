@@ -86,8 +86,10 @@ def availability(raw):
     except secret_box.SecretBoxError as exc:
         return False, f"The server's token encryption key is invalid ({conf.secret_key_env}): {exc}"
     if box is None:
-        return False, (f"The server has no token encryption key. The server operator sets the environment "
-                       f"variable {conf.secret_key_env} (at least {secret_box.MIN_KEY_LENGTH} characters).")
+        return False, (f"The server process has no token encryption key: the environment variable "
+                       f"{conf.secret_key_env} is not set (or empty) for the running server. The server operator "
+                       f"sets it, at least {secret_box.MIN_KEY_LENGTH} characters, in the environment that starts "
+                       f"Looking Glass (exported in that shell, or the service's environment file) and restarts it.")
     return True, ""
 
 

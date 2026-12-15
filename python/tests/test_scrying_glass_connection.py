@@ -353,3 +353,23 @@ def test_readiness_warns_about_a_broken_or_expired_connection(env):
     assert found[0]["url"] == "/campaigns/1#scrying-glass-connection"
     connect(db, identity=sgc.Identity("7", "Crypt", "LG", ("read",), "2001-01-01T00:00:00Z"))
     assert "expired" in codes()[0]["message"]
+
+
+def test_startup_log_reports_availability_without_the_key(settings, monkeypatch, caplog):
+    import logging
+    pytest.importorskip("fastapi")
+    from looking_glass import server
+    caplog.set_level(logging.INFO, logger="looking_glass")
+    monkeypatch.setitem(settings.raw["scrying_glass"], "connection_origins", [])
+    server._log_scrying_glass_connections(settings)
+    assert "Scrying Glass" not in caplog.text                       # not configured: silent
+    monkeypatch.setitem(settings.raw["scrying_glass"], "connection_origins", [ORIGIN])
+    monkeypatch.setitem(settings.raw["scrying_glass"], "secret_key_env", "LG_TEST_KEY")
+    server._log_scrying_glass_connections(settings)
+    assert f"Scrying Glass campaign connections: available for {ORIGIN}" in caplog.text and KEY not in caplog.text
+    caplog.clear()
+    monkeypatch.delenv("LG_TEST_KEY")
+    server._log_scrying_glass_connections(settings)
+    record = caplog.records[-1]
+    assert record.levelname == "WARNING" and "not available" in record.getMessage()
+    assert "LG_TEST_KEY is not set" in record.getMessage() and "restarts it" in record.getMessage()

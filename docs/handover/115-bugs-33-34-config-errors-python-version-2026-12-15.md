@@ -37,6 +37,18 @@ Found while checking the wiki for bug 33: `run.sh` (candidates
 3.12 or 3.13 the launcher would build `.venv` and then fail. All now require
 3.14 (`py -3.14` on Windows). README and wiki say 3.14.
 
+2.3.2: the launcher's virtual-environment check (`sys.version_info >= (3,12)`)
+was missed and now also requires 3.14.
+
+## Follow-up 2.3.2: diagnosing a missing key
+
+The user exported `LG_SECRET_KEY` but the campaign page still reported no key:
+the running server did not have the variable (it reads its environment once,
+at start). Start-up now logs `Scrying Glass campaign connections: available for …`
+or a WARNING with the reason, and the campaign page message says the variable
+must be in the running server's environment and the server restarted. Test:
+`test_startup_log_reports_availability_without_the_key`.
+
 ## Tests
 
 - `python/tests/test_scrying_glass_config_errors.py`: four configuration errors
