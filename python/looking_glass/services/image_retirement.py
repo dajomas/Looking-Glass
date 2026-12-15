@@ -44,6 +44,15 @@ def retire_paths(conn, paths):
                      ((path,) for path in set(paths)))
 
 
+def retire_campaign_backgrounds(conn, campaign_ids):
+    """Queue the blank-screen background files of these campaigns (caller's transaction)."""
+    paths = []
+    for cid in campaign_ids:
+        paths.extend(row[0] for row in conn.execute(
+            "SELECT background_file FROM campaigns WHERE id=? AND background_file IS NOT NULL", (cid,)))
+    retire_paths(conn, paths)
+
+
 def retire_maps(conn, map_ids):
     paths = []
     for mid in map_ids:
@@ -86,8 +95,9 @@ def collect(db, maps_dir):
                 return counts
             rows = conn.execute("SELECT image_file FROM image_retirements ORDER BY image_file").fetchall()
             for (relative,) in rows:
-                if conn.execute("SELECT 1 FROM maps WHERE image_file=? UNION ALL SELECT 1 FROM double_reveal_maps WHERE image_file=? LIMIT 1",
-                                (relative, relative)).fetchone():
+                if conn.execute("SELECT 1 FROM maps WHERE image_file=? UNION ALL SELECT 1 FROM double_reveal_maps WHERE image_file=? "
+                                "UNION ALL SELECT 1 FROM campaigns WHERE background_file=? LIMIT 1",
+                                (relative, relative, relative)).fetchone():
                     counts['referenced'] += 1
                     continue
                 try:

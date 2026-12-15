@@ -4,7 +4,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from support import BLACK, BLUE, RED, Admin, Table, login, unique
+from support import BLACK, BLUE, RED, Admin, Table, login, map_png, unique
 
 pytestmark = pytest.mark.e2e
 
@@ -151,3 +151,35 @@ def test_player_image_formats_with_default_feathering(format_server, actors):
     table.player.expect_pixels(table.map_name, [((100, 100), RED), ((300, 100), BLACK)], tolerance=16)
     kind = table.player.page.evaluate("fetch(document.querySelector('#map').src).then(r => r.headers.get('content-type'))")
     assert kind.startswith(f"image/{image_format}"), kind
+
+
+def test_blank_screen_shows_the_campaign_background(table):
+    """I7: a campaign background replaces the waiting screen while no map is shown."""
+    dm, player = table.dm, table.player
+    dm.page.goto(f"{table.server.admin}/campaigns/{table.cid}")
+    dm.page.locator("#campaign-background summary").click()
+    form = dm.page.locator(f'form[action="/campaigns/{table.cid}/background"]')
+    form.locator('input[name="image"]').set_input_files(
+        {"name": "background.png", "mimeType": "image/png", "buffer": map_png(BLUE)})
+    form.locator('button[type="submit"]').click()
+    expect(dm.page.locator(".flash-ok")).to_contain_text("Background image saved")
+    expect(dm.page.locator(".campaign-background-preview")).to_be_visible()
+    player.expect_pixels(table.map_name, [((100, 100), BLACK)])        # a shown map is unaffected
+    dm.page.locator(f'form[action="/campaigns/{table.cid}/active"] button', has_text="Blank viewer screen").click()
+    expect(dm.page.locator(".flash-ok")).to_contain_text("Viewer screen blanked")
+    player.page.wait_for_function("""() => {
+      const waiting = document.querySelector('#waiting'), image = document.querySelector('#waiting-background');
+      if (waiting.hidden || image.hidden || !waiting.classList.contains('with-background') || !image.complete || !image.naturalWidth) return false;
+      const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const context = canvas.getContext('2d'); context.drawImage(image, 0, 0);
+      const [r, g, b] = context.getImageData(10, 10, 1, 1).data;
+      return r < 80 && g < 100 && b > 150;   // BLUE (30, 60, 200)
+    }""", timeout=15_000)
+    expect(player.page.locator("#waiting h1")).to_be_hidden()
+    expect(player.page.locator("#sync-status")).to_have_text("Up to date")
+    dm.page.locator(f'form[action="/campaigns/{table.cid}/background/delete"] button').click()
+    expect(dm.page.locator(".flash-ok")).to_contain_text("Background image removed")
+    expect(player.page.locator("#waiting-background")).to_be_hidden(timeout=15_000)
+    expect(player.page.locator("#waiting h1")).to_be_visible()
+    dm.show_map(table.cid, table.mid)            # fully fogged map: no Restore/Reset question
+    player.expect_pixels(table.map_name, [((100, 100), BLACK)])

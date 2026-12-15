@@ -171,6 +171,27 @@
     {% endif %}
     <button class="primary" type="submit">Save</button>
   </form>
+  <details id="campaign-background"{{ ' open' if campaign.background_file }}>
+    <summary>Blank screen background</summary>
+    <p class="muted">Shown on the player screen while no map is shown (Blank, or before the first map). The whole image is fitted inside the screen on black; the campaign name and waiting text are not shown over it. PNG, JPEG or WebP.</p>
+    {% if campaign.background_file %}
+    <p><a href="/campaigns/{{ campaign.id }}/background" target="_blank" rel="noopener"><img class="campaign-background-preview" src="/campaigns/{{ campaign.id }}/background?v={{ campaign.background_version }}" alt="Current blank screen background" loading="lazy"></a></p>
+    <p class="muted">{{ campaign.background_width }} × {{ campaign.background_height }} pixels. Players receive it scaled like the map image.</p>
+    {% else %}
+    <p>No background image: players see the campaign name and "The Dungeon Master is preparing the scene…".</p>
+    {% endif %}
+    <form method="post" action="/campaigns/{{ campaign.id }}/background" enctype="multipart/form-data" class="stack">
+      {% include "partials/_csrf.html" %}
+      <label>Background image <input type="file" name="image" accept="image/png,image/jpeg,image/webp" required></label>
+      <button type="submit">{{ 'Replace background' if campaign.background_file else 'Upload background' }}</button>
+    </form>
+    {% if campaign.background_file %}
+    <form method="post" action="/campaigns/{{ campaign.id }}/background/delete" class="stack">
+      {% include "partials/_csrf.html" %}
+      <button type="submit">Remove background</button>
+    </form>
+    {% endif %}
+  </details>
   <details id="campaign-duplicate">
     <summary>Duplicate campaign</summary>
     <p>Copy authored maps, walls, notes, sources and internal connections. New campaign belongs to you, has no viewers or active map, and starts fully fogged. Runtime states, checkpoints and travel history are not copied.</p>

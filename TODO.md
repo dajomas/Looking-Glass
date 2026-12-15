@@ -82,7 +82,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I3. Playwright end-to-end suite (Chromium and Firefox) with committed results](docs/handover/105-e2e-suite-2026-11-23.md) — closed 2026-11-23; 58/58 passed (5ab0340); see [accepted closure](docs/handover/105-e2e-suite-2026-11-23.md)
 - [I4. Room notes: List rooms and Export rooms](docs/handover/107-room-list-and-export-2026-11-29.md) — closed 2026-11-29; see [accepted closure](docs/handover/107-room-list-and-export-2026-11-29.md)
 - [I6. Show named / unnamed areas: battle setups in blue](docs/handover/112-i6-battle-setups-in-name-overlay-2026-12-07.md) — closed 2026-12-15; implemented in 2.1.0, accepted by the user
-- [I7. Campaign background image for the blank player screen](docs/todo/021-campaign-blank-screen-background-2026-12-12.md) — open
+- [I7. Campaign background image for the blank player screen](docs/todo/021-campaign-blank-screen-background-2026-12-12.md) — implemented in 2.2.0, awaiting acceptance; see [handover 113](docs/handover/113-i7-blank-screen-background-2026-12-15.md)
 
 ## Preservation
 

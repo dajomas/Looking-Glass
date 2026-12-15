@@ -12,6 +12,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from fastapi.responses import Response, JSONResponse
 
 from ...services.viewer_sync import display_version
+from ...services.campaign_background import background_url, blank_version, source_path
 from ...services.reveal_bounds import revealed_bounds
 from ...services.revealed_regions import revealed_area_signatures
 from ...services.viewer_area import revealed_area_bounds
@@ -39,7 +40,9 @@ def state(ctx: CtxDep, user: UserDep, campaign_id: int):
         m = maps_repo.get(conn, c["active_map_id"]) if c["active_map_id"] else None
         if m is not None: spec, segments, ops = fog_inputs(ctx, conn, m["id"])
     if m is None:
-        return {"ok": True, "campaign": c["name"], "map": None}
+        # Blank screen: optional campaign background (I7); no map data at all.
+        return {"ok": True, "campaign": c["name"], "map": None,
+                "blank": {"version": blank_version(c), "background_url": background_url(c)}}
     bounds = revealed_bounds(ctx.fog.mask(spec, segments, ops), m["width"], m["height"])
     signatures = revealed_area_signatures(ctx.fog, spec, segments, ops)
     version = _version(m)
@@ -68,6 +71,24 @@ async def image(ctx: CtxDep, user: UserDep, campaign_id: int, v: str | None = No
             raise BadRequest("Map display changed during rendering; refresh the campaign state.")
     return Response(content, media_type=ctx.fog.viewer_media_type,
                         headers={"Cache-Control": "no-store"})
+
+
+@router.get("/api/c/{campaign_id}/background")
+async def background(ctx: CtxDep, user: UserDep, campaign_id: int, v: str | None = None):
+    """Campaign background for the blank screen, scaled like the player image."""
+    with ctx.db.connect() as conn:
+        c = campaign_for_view(conn, user, campaign_id)
+    if not c["background_file"]:
+        raise NotFound("No background image is set.")
+    expected = blank_version(c)
+    if v is not None and v != expected:
+        raise BadRequest("Background changed; refresh the campaign state.")
+    try:
+        content = await asyncio.to_thread(ctx.fog.background_bytes, campaign_id, expected,
+                                          source_path(ctx.settings.maps_dir, c["background_file"]))
+    except (OSError, ValueError) as exc:
+        raise NotFound("The background image is unavailable.") from exc
+    return Response(content, media_type=ctx.fog.viewer_media_type, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/api/c/{campaign_id}/area-bounds")

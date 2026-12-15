@@ -17,12 +17,12 @@ from ...repositories import maps as maps_repo
 from ...repositories import users as users_repo
 from ...repositories import walls as walls_repo
 from ...repositories import wall_sources as sources_repo
-from ...services import images, campaign_backup, image_retirement
+from ...services import images, campaign_backup, campaign_background, image_retirement
 from ...services.map_display import activate
 from ...services.foundry_import import WallImportError, parse_wall_file
 from ..access import campaign_for_manage, map_for_manage
 from ..context import AppContext
-from ..deps import BadRequest, CsrfUserDep, CtxDep, Forbidden, UserDep
+from ..deps import BadRequest, CsrfUserDep, CtxDep, Forbidden, NotFound, UserDep
 from ..templating import render
 from . import notify
 
@@ -132,6 +132,59 @@ async def update_campaign(ctx: CtxDep, user: CsrfUserDep, campaign_id: int,
     return _back(f"/campaigns/{campaign_id}", ok="Campaign saved")
 
 
+@router.post("/campaigns/{campaign_id}/background")
+async def upload_background(ctx: CtxDep, user: CsrfUserDep, campaign_id: int,
+                            image: Annotated[UploadFile, File()]):
+    """Background shown on the player screen while no map is shown (I7)."""
+    with ctx.db.connect() as conn:
+        campaign_for_manage(conn, user, campaign_id)
+    raw = await _read_upload(ctx, image)
+    back = f"/campaigns/{campaign_id}#campaign-background"
+    try:
+        stored = await asyncio.to_thread(images.store_map_image, raw, ctx.settings.maps_dir, campaign_id)
+    except images.ImageImportError as exc:
+        return _back(back, err=str(exc))
+    try:
+        with ctx.db.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            campaign_for_manage(conn, user, campaign_id)
+            campaign_background.set_background(conn, campaign_id, stored)
+    except BaseException:
+        # The transaction rolled back, so nothing references the new file.
+        images.delete_map_image(ctx.settings.maps_dir, stored.relative_path)
+        raise
+    await notify.campaign_changed(ctx, campaign_id, "background")
+    return _back(back, ok="Background image saved")
+
+
+@router.post("/campaigns/{campaign_id}/background/delete")
+async def delete_background(ctx: CtxDep, user: CsrfUserDep, campaign_id: int):
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        campaign_for_manage(conn, user, campaign_id)
+        removed = campaign_background.clear_background(conn, campaign_id)
+    if removed:
+        await notify.campaign_changed(ctx, campaign_id, "background")
+    back = f"/campaigns/{campaign_id}#campaign-background"
+    return _back(back, ok="Background image removed" if removed else "No background image was set")
+
+
+@router.get("/campaigns/{campaign_id}/background")
+async def preview_background(ctx: CtxDep, user: UserDep, campaign_id: int):
+    """DM preview: exactly the image the player screen receives."""
+    with ctx.db.connect() as conn:
+        c = campaign_for_manage(conn, user, campaign_id)
+    if not c["background_file"]:
+        raise NotFound("No background image is set.")
+    try:
+        content = await asyncio.to_thread(
+            ctx.fog.background_bytes, campaign_id, campaign_background.blank_version(c),
+            campaign_background.source_path(ctx.settings.maps_dir, c["background_file"]))
+    except (OSError, ValueError) as exc:
+        raise NotFound("The background image file is missing or unreadable.") from exc
+    return Response(content, media_type=ctx.fog.viewer_media_type, headers={"Cache-Control": "no-store"})
+
+
 @router.post("/campaigns/{campaign_id}/delete")
 async def delete_campaign(ctx: CtxDep, user: CsrfUserDep, campaign_id: int,
                           confirm: Annotated[str, Form()] = ""):
@@ -142,6 +195,7 @@ async def delete_campaign(ctx: CtxDep, user: CsrfUserDep, campaign_id: int,
             return _back(f"/campaigns/{campaign_id}", err="Type the campaign name to confirm deletion")
         maps = maps_repo.list_for_campaign(conn, campaign_id)
         image_retirement.retire_maps(conn, (m["id"] for m in maps))
+        image_retirement.retire_campaign_backgrounds(conn, [campaign_id])
         campaigns_repo.delete(conn, campaign_id)
     for m in maps:
         ctx.fog.invalidate(m["id"])
@@ -379,6 +433,7 @@ async def restore_campaign(request: Request, ctx: CtxDep, user: CsrfUserDep, cam
             recovery = campaign_backup.save_recovery(conn, campaign_id, ctx.settings.maps_dir,
                                                      ctx.settings.data_dir / "recovery", limit)
             image_retirement.retire_maps(conn, (m["id"] for m in old_maps))
+            image_retirement.retire_campaign_backgrounds(conn, [campaign_id])
             campaign_backup.restore_campaign(conn, campaign_id, ctx.settings.maps_dir, raw, limit, created_files)
             conn.execute("UPDATE campaigns SET session_version=session_version+1 WHERE id=?", (campaign_id,))
             if conn.execute("PRAGMA foreign_key_check").fetchone():

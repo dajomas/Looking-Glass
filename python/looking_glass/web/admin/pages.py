@@ -140,5 +140,7 @@ async def viewer_status(ctx: CtxDep, user: UserDep, campaign_id: int):
         conn.execute("BEGIN")
         campaign = campaign_for_manage(conn,user,campaign_id)
         m = maps_repo.get(conn,campaign["active_map_id"]) if campaign["active_map_id"] else None
-    return JSONResponse(ctx.hub.sync.snapshot(campaign_id,display_version(m)),
+    from ...services.campaign_background import blank_version
+    expected = display_version(m) if m is not None else blank_version(campaign)
+    return JSONResponse(ctx.hub.sync.snapshot(campaign_id,expected),
                         headers={"Cache-Control":"no-store"})
