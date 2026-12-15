@@ -59,3 +59,16 @@ must be in the running server's environment and the server restarted. Test:
 ## Status
 
 Open until accepted by the user.
+
+## Acceptance (2026-12-15)
+
+The user verified both live:
+
+- Bug 33: `enabled: true` without `base_url` stops with the one-line
+  configuration error advising `enabled: false`, no traceback.
+- Bug 34: `LG_PYTHON` set to Python 3.12 makes `run.sh` refuse with "Looking
+  Glass requires Python 3.14 or newer".
+- 2.3.2 start-up log: "Scrying Glass campaign connections: available for
+  http://localhost:3000".
+
+Bugs 33 and 34 closed.
