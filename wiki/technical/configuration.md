@@ -133,7 +133,9 @@ is ignored for that campaign.
 
 `connection_origins` is always validated; an invalid entry stops start-up. The
 key must be a random string of at least 32 characters (for example the output
-of `openssl rand -base64 48`). It is never stored by Looking Glass. Without it,
+of `openssl rand -base64 48`). It is never stored by Looking Glass. See
+[Scrying Glass connections](deployment.md#scrying-glass-connections) for how to
+provide it with systemd, the launcher scripts, Windows and Podman. Without it,
 campaigns cannot be connected. If it changes, stored tokens can no longer be
 decrypted: each campaign shows the error and must be connected again with a new
 token.
