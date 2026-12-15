@@ -73,6 +73,15 @@ defaults (the user can change them):
 - e2e journey `test_blank_screen_shows_the_campaign_background`
   (`e2e/test_campaign_features.py`), for the next `tools/run_e2e.sh` run.
 
+## CI
+
+- Run 49561176084 (12a9f44, 2.2.0): Python/HTTP failed 3 tests, the other four
+  jobs passed. `_back()` appended `?ok=` after the `#campaign-background`
+  fragment (the confirmation was never shown), and the retirement test saw a
+  second, empty `retire_paths` call for campaigns without a background. Fixed in
+  2.2.1: `_back()` puts the query before a fragment, and
+  `retire_campaign_backgrounds` skips empty lists.
+
 ## Status
 
 Open until accepted by the user.

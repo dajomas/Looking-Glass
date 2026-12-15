@@ -31,11 +31,12 @@ router = APIRouter()
 
 
 def _back(path: str, ok: str | None = None, err: str | None = None) -> RedirectResponse:
+    path, hash_mark, fragment = path.partition("#")  # the query must precede a fragment
     if ok:
         path += f"?ok={quote_plus(ok)}"
     elif err:
         path += f"?err={quote_plus(err)}"
-    return RedirectResponse(path, status_code=303)
+    return RedirectResponse(path + hash_mark + fragment, status_code=303)
 
 
 @contextmanager

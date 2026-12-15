@@ -50,7 +50,8 @@ def retire_campaign_backgrounds(conn, campaign_ids):
     for cid in campaign_ids:
         paths.extend(row[0] for row in conn.execute(
             "SELECT background_file FROM campaigns WHERE id=? AND background_file IS NOT NULL", (cid,)))
-    retire_paths(conn, paths)
+    if paths:  # most campaigns have no background; nothing to register
+        retire_paths(conn, paths)
 
 
 def retire_maps(conn, map_ids):

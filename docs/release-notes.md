@@ -10,6 +10,16 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.2.1 — 2026-12-15
+
+### Fixed
+
+- After uploading or removing a blank screen background, the confirmation
+  message is shown: the redirect put the message after the `#campaign-background`
+  fragment, where the browser does not send it.
+- Campaigns without a background no longer register an empty retirement step
+  when they are deleted or restored.
+
 ## 2.2.0 — 2026-12-15
 
 Minor version: a new, backward-compatible feature.

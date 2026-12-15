@@ -49,8 +49,7 @@ def test_upload_shows_on_the_blank_player_screen(flow):
     state = alice.get(f"/api/c/{cid}/state").json()
     assert state["map"] is not None and "blank" not in state      # a shown map is unaffected
     response = upload(dm, cid, png((3000, 1500), kind="JPEG"), "bg.jpg")
-    assert response.status_code == 303 and "ok=Background" in response.headers["location"]
-    assert response.headers["location"].endswith("#campaign-background")
+    assert response.headers["location"] == f"/campaigns/{cid}?ok=Background+image+saved#campaign-background"
     assert (cid, {"type": "refresh", "reason": "background"}) in published
     saved = row(ctx, cid)
     assert (saved["background_width"], saved["background_height"], saved["background_version"]) == (3000, 1500, 1)
