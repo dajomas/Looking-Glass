@@ -66,6 +66,11 @@ the Scrying Glass project publishes its summary, align `parse_identity`,
 - Updated: schema 20 in the archive portability and upgrade-invariant tests.
 - No e2e journey yet: it needs a Scrying Glass server with campaign tokens.
 
+## CI
+
+- Run 49628515660 (7fd9434, 2.3.0): all five jobs green, including the
+  container build with `cryptography`.
+
 ## Status
 
 Groundwork done; I14 stays open until the Scrying Glass API exists and the
