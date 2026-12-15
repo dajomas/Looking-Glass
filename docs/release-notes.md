@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.3.4 — 2026-12-15
+
+### Fixed
+
+- Bug 35: a failed backup inspection or restore only said "invalid,
+  incompatible or oversized backup". The message now names the reason (one
+  bounded line; file-system errors only by type, never a server path), and the
+  server log records it with the traceback at WARNING level.
+
 ## 2.3.3 — 2026-12-15
 
 ### Changed

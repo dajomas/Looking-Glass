@@ -468,8 +468,10 @@ async def inspect_backup(request: Request, ctx: CtxDep, user: CsrfUserDep, campa
             conn.execute("BEGIN")
             report = campaign_backup.inspect_campaign(conn, campaign_id, raw, limit)
             token = campaign_backup.preview_token(conn, campaign_id, user["id"], raw)
-        except (ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError, zipfile.BadZipFile, RuntimeError, OverflowError):
-            return _back(f"/campaigns/{campaign_id}", err="Inspection failed: invalid, incompatible or oversized backup; nothing changed")
+        except (ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError, zipfile.BadZipFile, RuntimeError, OverflowError) as exc:
+            reason = campaign_backup.failure_reason(exc)
+            log.warning("Backup inspection for campaign %s failed: %s", campaign_id, reason, exc_info=True)
+            return _back(f"/campaigns/{campaign_id}", err=f"Inspection failed: {reason}. Nothing changed")
     response = render(request, "admin/backup_inspect.html", campaign=campaign, report=report, preview=token)
     response.headers["Cache-Control"] = "no-store"
     return response
@@ -517,10 +519,12 @@ async def restore_campaign(request: Request, ctx: CtxDep, user: CsrfUserDep, cam
             conn.execute("UPDATE campaigns SET session_version=session_version+1 WHERE id=?", (campaign_id,))
             if conn.execute("PRAGMA foreign_key_check").fetchone():
                 raise ValueError("Invalid restored references")
-    except (ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError, zipfile.BadZipFile, RuntimeError, OverflowError):
+    except (ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError, zipfile.BadZipFile, RuntimeError, OverflowError) as exc:
         for path in created_files:
             images.delete_map_image(ctx.settings.maps_dir, path)
-        return _back(f"/campaigns/{campaign_id}", err="Restore blocked: inspect the same ZIP again, check its compatibility and limits, and ensure recovery storage is writable")
+        reason = campaign_backup.failure_reason(exc)
+        log.warning("Backup restore for campaign %s failed: %s", campaign_id, reason, exc_info=True)
+        return _back(f"/campaigns/{campaign_id}", err=f"Restore blocked: {reason}. Nothing changed; inspect the same ZIP again and ensure recovery storage is writable")
     except BaseException:
         for path in created_files:
             images.delete_map_image(ctx.settings.maps_dir, path)

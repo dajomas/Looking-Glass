@@ -174,3 +174,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [I7: blank screen background, version 2.2.0 (2026-12-15)](docs/handover/113-i7-blank-screen-background-2026-12-15.md)
 - [I14: per-campaign Scrying Glass connection (Looking Glass side), version 2.3.0 (2026-12-15)](docs/handover/114-i14-per-campaign-scrying-glass-connection-2026-12-15.md)
 - [Bugs 33 and 34: Scrying Glass config traceback, Python version mismatch, version 2.3.1 (2026-12-15)](docs/handover/115-bugs-33-34-config-errors-python-version-2026-12-15.md)
+- [Bug 35: failed backup inspection does not say why, version 2.3.4 (2026-12-15)](docs/handover/116-bug-35-backup-failure-reason-2026-12-15.md)

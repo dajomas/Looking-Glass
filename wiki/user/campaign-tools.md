@@ -82,7 +82,9 @@ Under **Settings → Backup / Restore** on the campaign page:
    the imported library, wall sources and double-reveal state.
 2. To restore, choose a ZIP and press **Inspect campaign backup**. Nothing
    changes yet. The preview shows the source campaign, maps, contents and sizes,
-   or explains why the file cannot be restored.
+   or names why the file cannot be restored (for example "Backup columns do not
+   match this version" or "the file is not a valid ZIP archive"). The server log
+   records the same reason with details.
 3. Select the same ZIP again, type the current campaign name and press **Save
    recovery backup and restore**.
 

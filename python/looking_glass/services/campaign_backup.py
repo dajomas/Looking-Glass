@@ -229,6 +229,29 @@ def verify_preview(conn, campaign_id, user_id, raw, token):
         raise ValueError("Invalid preview") from exc
 
 
+def failure_reason(exc):
+    """One-line, bounded reason for a failed inspection or restore, safe to show to the DM.
+
+    Messages of our own checks and of SQLite constraints are shown; file-system errors
+    only by type, so no server paths leak.
+    """
+    import sqlite3
+    if isinstance(exc, zipfile.BadZipFile):
+        text = "the file is not a valid ZIP archive"
+    elif isinstance(exc, json.JSONDecodeError):
+        text = "campaign.json is not valid JSON"
+    elif isinstance(exc, KeyError):
+        text = f"missing entry or field {exc.args[0]!r}" if exc.args else "missing entry or field"
+    elif isinstance(exc, OSError):
+        text = f"file error ({type(exc).__name__})"
+    elif isinstance(exc, sqlite3.DatabaseError):
+        text = f"database check failed: {exc}"
+    else:
+        text = str(exc) or type(exc).__name__
+    text = " ".join(text.split())
+    return text[:200] + ("…" if len(text) > 200 else "")
+
+
 def inspect_campaign(conn, campaign_id, raw, limit):
     """Trial-import into a private snapshot; never change application rows/files."""
     with tempfile.TemporaryDirectory(prefix="lg-backup-inspect-") as work:
