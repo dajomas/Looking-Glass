@@ -1,0 +1,388 @@
+"""Per-campaign Scrying Glass connections with campaign tokens (I14).
+
+A DM pastes a campaign token created in Scrying Glass. Looking Glass asks
+Scrying Glass which campaign the token belongs to (``whoami``) and stores the
+token, encrypted, with that campaign's stable ID. The token is never sent to a
+browser, logged, or copied into backups, campaign copies or checkpoints; those
+keep only a *hint* (origin, campaign ID and name) and need a new token.
+
+The Scrying Glass integration API is being built in the Scrying Glass project.
+The calls below follow the proposed contract
+(``docs/todo/023-scrying-glass-integration-prompt-2026-12-15.md``) and are
+provisional until that project publishes its summary:
+
+* ``GET /api/integration/v1/whoami`` →
+  ``{"api_version", "token": {"name", "scopes", "expires_at"}, "campaign": {"id", "name"}}``
+* ``GET /api/integration/v1/campaigns/{id}`` → ``{"id", "name", "setups": [...]}``
+"""
+import hashlib
+import json
+import math
+import re
+import socket
+import threading
+import time
+from dataclasses import dataclass, field
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, build_opener, ProxyHandler
+
+from . import scrying_glass as sg, secret_box
+
+API = "/api/integration/v1"
+MAX_TOKEN_LENGTH = 512
+SCOPES = ("read", "write")
+SUCCESS_TTL = 60
+FAILURE_TTL = 30
+MAX_ENTRIES = 64
+
+STATUS_LABELS = {
+    "ok": "Connected",
+    "rejected": "Token rejected",
+    "forbidden": "Permission missing",
+    "unreachable": "Scrying Glass unreachable",
+    "error": "Connection error",
+}
+
+
+class ConnectionError_(Exception):
+    """Safe message for the admin UI; ``status`` is one of STATUS_LABELS."""
+
+    def __init__(self, message, status="error"):
+        super().__init__(message)
+        self.status = status
+
+
+@dataclass(frozen=True)
+class Token:
+    origin: str
+    value: str = field(repr=False)
+    timeout: float = 5.0
+
+
+@dataclass(frozen=True)
+class Identity:
+    campaign_id: str
+    campaign_name: str
+    token_name: str
+    scopes: tuple
+    expires_at: str | None
+
+
+# --------------------------------------------------------------- configuration
+
+def settings(raw):
+    return sg.connection_settings(raw)
+
+
+def availability(raw):
+    """(available, reason). Connecting needs allowed origins and an encryption key."""
+    conf = settings(raw)
+    if not conf.origins:
+        return False, ("No Scrying Glass address is allowed for campaign connections. The server operator "
+                       "lists them in scrying_glass.connection_origins in config.yaml.")
+    try:
+        box = secret_box.from_environment(conf.secret_key_env)
+    except secret_box.SecretBoxError as exc:
+        return False, f"The server's token encryption key is invalid ({conf.secret_key_env}): {exc}"
+    if box is None:
+        return False, (f"The server has no token encryption key. The server operator sets the environment "
+                       f"variable {conf.secret_key_env} (at least {secret_box.MIN_KEY_LENGTH} characters).")
+    return True, ""
+
+
+def _box(raw):
+    conf = settings(raw)
+    box = secret_box.from_environment(conf.secret_key_env)
+    if box is None:
+        raise ConnectionError_(f"The server has no token encryption key ({conf.secret_key_env}).")
+    return box
+
+
+def check_token_text(value):
+    if not isinstance(value, str):
+        raise ConnectionError_("Paste the campaign token created in Scrying Glass.")
+    value = value.strip()
+    if not value or len(value) > MAX_TOKEN_LENGTH or not re.fullmatch(r"[\x21-\x7e]+", value):
+        raise ConnectionError_("That does not look like a Scrying Glass campaign token. Paste it again, "
+                               "without spaces or line breaks.")
+    return value
+
+
+def allowed_origin(raw, origin):
+    conf = settings(raw)
+    try:
+        canonical = sg.normalize_origin(origin)
+    except sg.LookupError as exc:
+        raise ConnectionError_(str(exc)) from None
+    if canonical not in conf.origins:
+        raise ConnectionError_("This Scrying Glass address is not allowed by the server configuration.")
+    return canonical
+
+
+# ---------------------------------------------------------------------- client
+
+def _request(token, path, opener_factory=build_opener):
+    # No environment proxies and no redirects (urllib only follows 3xx through
+    # HTTPRedirectHandler, which NoRedirects disables); TLS verification stays on.
+    opener = opener_factory(ProxyHandler({}), sg.NoRedirects())
+    request = Request(token.origin + path, headers={"Accept": "application/json",
+                                                     "Authorization": f"Bearer {token.value}"})
+    try:
+        with opener.open(request, timeout=token.timeout) as response:
+            raw = response.read(sg.MAX_RESPONSE + 1)
+    except HTTPError as exc:
+        code = exc.code
+        exc.close()
+        if code == 401:
+            raise ConnectionError_("Scrying Glass rejected the token: it was revoked, expired or mistyped. "
+                                   "Create a new campaign token in Scrying Glass and connect again.", "rejected") from None
+        if code == 403:
+            raise ConnectionError_("The campaign token does not allow this. Check its permissions in Scrying Glass.",
+                                   "forbidden") from None
+        if code == 404:
+            raise ConnectionError_("Scrying Glass does not know this campaign (any more), or it does not offer "
+                                   "the integration API yet.", "error") from None
+        if code == 429:
+            raise ConnectionError_("Scrying Glass is limiting requests. Try again in a moment.", "unreachable") from None
+        if 300 <= code < 400:
+            raise ConnectionError_("Scrying Glass answered with a redirect. Check the address (http or https, port).",
+                                   "error") from None
+        raise ConnectionError_(f"Scrying Glass returned HTTP {code}.", "error") from None
+    except (URLError, TimeoutError, socket.timeout, OSError):
+        raise ConnectionError_("Cannot reach Scrying Glass. Check the address, port, TLS and that the server runs.",
+                               "unreachable") from None
+    if len(raw) > sg.MAX_RESPONSE:
+        raise ConnectionError_("Scrying Glass sent more than the 2 MiB safety limit.", "error")
+    try:
+        return json.loads(raw)
+    except (ValueError, UnicodeError):
+        raise ConnectionError_("Scrying Glass returned an invalid answer.", "error") from None
+
+
+def _text(value, limit=200):
+    if isinstance(value, (int,)) and not isinstance(value, bool):
+        value = str(value)
+    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+        raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
+    return value.strip()
+
+
+def parse_identity(payload):
+    if not isinstance(payload, dict) or not isinstance(payload.get("campaign"), dict):
+        raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
+    campaign = payload["campaign"]
+    token = payload.get("token") if isinstance(payload.get("token"), dict) else {}
+    scopes = token.get("scopes", payload.get("scopes", []))
+    if not isinstance(scopes, list) or any(not isinstance(s, str) for s in scopes):
+        raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
+    expires = token.get("expires_at")
+    if expires is not None and (not isinstance(expires, str) or len(expires) > 64):
+        raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
+    name = token.get("name", "")
+    if not isinstance(name, str):
+        raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
+    return Identity(_text(campaign.get("id"), 100), _text(campaign.get("name")), name.strip()[:200],
+                    tuple(sorted({s for s in scopes if s in SCOPES})), expires)
+
+
+def parse_setups(payload):
+    if not isinstance(payload, dict) or not isinstance(payload.get("setups"), list):
+        raise ConnectionError_("Scrying Glass returned an invalid campaign.", "error")
+    names = []
+    for item in payload["setups"]:
+        name = item.get("name") if isinstance(item, dict) else item
+        if not isinstance(name, str):
+            raise ConnectionError_("Scrying Glass returned an invalid campaign.", "error")
+        names.append(name)
+    return names
+
+
+def whoami(token, opener_factory=build_opener):
+    identity = parse_identity(_request(token, f"{API}/whoami", opener_factory))
+    if "read" not in identity.scopes:
+        raise ConnectionError_("The campaign token has no read permission.", "forbidden")
+    return identity
+
+
+def campaign_setups(token, sg_campaign_id, opener_factory=build_opener):
+    return parse_setups(_request(token, f"{API}/campaigns/{quote(sg_campaign_id, safe='')}", opener_factory))
+
+
+# --------------------------------------------------------------------- storage
+
+def get(conn, campaign_id):
+    return conn.execute("SELECT * FROM scrying_glass_connections WHERE campaign_id=?", (campaign_id,)).fetchone()
+
+
+def public(row):
+    """Connection details safe for templates: never the token or its ciphertext."""
+    if row is None:
+        return None
+    return {"origin": row["origin"], "campaign_id": row["sg_campaign_id"], "campaign_name": row["sg_campaign_name"],
+            "token_name": row["token_name"], "scopes": json.loads(row["scopes"]), "expires_at": row["expires_at"],
+            "connected_at": row["connected_at"], "checked_at": row["checked_at"], "status": row["status"],
+            "status_label": STATUS_LABELS.get(row["status"], row["status"]), "message": row["message"]}
+
+
+def save(conn, raw, campaign_id, origin, token_value, identity, user_id):
+    """Store (or replace) the connection; caller owns the write transaction."""
+    cipher = _box(raw).encrypt(token_value)
+    conn.execute(
+        "INSERT INTO scrying_glass_connections(campaign_id,origin,token_cipher,sg_campaign_id,sg_campaign_name,"
+        "token_name,scopes,expires_at,connected_by,connected_at,checked_at,status,message) "
+        "VALUES(?,?,?,?,?,?,?,?,?,datetime('now'),datetime('now'),'ok','') "
+        "ON CONFLICT(campaign_id) DO UPDATE SET origin=excluded.origin,token_cipher=excluded.token_cipher,"
+        "sg_campaign_id=excluded.sg_campaign_id,sg_campaign_name=excluded.sg_campaign_name,"
+        "token_name=excluded.token_name,scopes=excluded.scopes,expires_at=excluded.expires_at,"
+        "connected_by=excluded.connected_by,connected_at=excluded.connected_at,checked_at=excluded.checked_at,"
+        "status='ok',message=''",
+        (campaign_id, origin, cipher, identity.campaign_id, identity.campaign_name, identity.token_name,
+         json.dumps(list(identity.scopes)), identity.expires_at, user_id))
+    conn.execute("UPDATE campaigns SET scrying_glass_hint=NULL WHERE id=?", (campaign_id,))
+    cache.forget(campaign_id)
+
+
+def record_check(conn, campaign_id, status, message="", identity=None):
+    if identity is not None:
+        conn.execute("UPDATE scrying_glass_connections SET checked_at=datetime('now'),status=?,message=?,"
+                     "sg_campaign_name=?,token_name=?,scopes=?,expires_at=? WHERE campaign_id=?",
+                     (status, message[:500], identity.campaign_name, identity.token_name,
+                      json.dumps(list(identity.scopes)), identity.expires_at, campaign_id))
+    else:
+        conn.execute("UPDATE scrying_glass_connections SET checked_at=datetime('now'),status=?,message=? "
+                     "WHERE campaign_id=?", (status, message[:500], campaign_id))
+
+
+def delete(conn, campaign_id):
+    removed = conn.execute("DELETE FROM scrying_glass_connections WHERE campaign_id=?", (campaign_id,)).rowcount
+    cache.forget(campaign_id)
+    return bool(removed)
+
+
+def token_for(conn, raw, campaign_id):
+    """Decrypted Token for an outbound call, or None when the campaign is not connected."""
+    row = get(conn, campaign_id)
+    if row is None:
+        return None, None
+    try:
+        value = _box(raw).decrypt(row["token_cipher"])
+    except secret_box.SecretBoxError as exc:
+        raise ConnectionError_(str(exc), "error") from None
+    return Token(row["origin"], value, settings(raw).timeout), row
+
+
+# ---------------------------------------------------------------------- hints
+
+def hint_of(conn, campaign_id):
+    """What a backup or copy may carry instead of the token: origin, ID and name only."""
+    row = get(conn, campaign_id)
+    if row is not None:
+        return {"origin": row["origin"], "campaign_id": row["sg_campaign_id"], "campaign_name": row["sg_campaign_name"]}
+    campaign = conn.execute("SELECT scrying_glass_hint FROM campaigns WHERE id=?", (campaign_id,)).fetchone()
+    if campaign is None or not campaign[0]:
+        return None
+    try:
+        return validate_hint(json.loads(campaign[0]))
+    except (ValueError, ConnectionError_):
+        return None
+
+
+def validate_hint(value):
+    if value is None:
+        return None
+    if not isinstance(value, dict) or set(value) != {"origin", "campaign_id", "campaign_name"}:
+        raise ValueError("Invalid Scrying Glass connection hint")
+    try:
+        origin = sg.normalize_origin(value["origin"])
+        return {"origin": origin, "campaign_id": _text(value["campaign_id"], 100),
+                "campaign_name": _text(value["campaign_name"])}
+    except (sg.LookupError, ConnectionError_):
+        raise ValueError("Invalid Scrying Glass connection hint") from None
+
+
+def set_hint(conn, campaign_id, hint):
+    """Store a hint for a campaign that is not connected (restored backups, copies)."""
+    if get(conn, campaign_id) is not None:
+        return  # a connected campaign keeps its own connection
+    conn.execute("UPDATE campaigns SET scrying_glass_hint=? WHERE id=?",
+                 (json.dumps(hint) if hint else None, campaign_id))
+
+
+def hint(conn, campaign_id):
+    campaign = conn.execute("SELECT scrying_glass_hint FROM campaigns WHERE id=?", (campaign_id,)).fetchone()
+    if campaign is None or not campaign[0]:
+        return None
+    try:
+        return validate_hint(json.loads(campaign[0]))
+    except ValueError:
+        return None
+
+
+# ------------------------------------------------------------- catalog adapter
+
+class CampaignCache:
+    """Bounded per-campaign cache of the linked campaign's setup names."""
+
+    def __init__(self, clock=time.monotonic):
+        self.clock = clock
+        self.lock = threading.Lock()
+        self.entries = {}
+
+    def forget(self, campaign_id):
+        with self.lock:
+            self.entries = {k: v for k, v in self.entries.items() if k[0] != campaign_id}
+
+    def setups(self, campaign_id, token, sg_campaign_id, fetch=None):
+        key = (campaign_id, hashlib.sha256(json.dumps([token.origin, token.value, sg_campaign_id]).encode()).hexdigest())
+        with self.lock:
+            now = self.clock()
+            self.entries = {k: v for k, v in self.entries.items() if v[0] > now}
+            entry = self.entries.get(key)
+            if entry is None:
+                try:
+                    entry = (self.clock() + SUCCESS_TTL, (fetch or campaign_setups)(token, sg_campaign_id), None, "")
+                except ConnectionError_ as exc:
+                    entry = (self.clock() + FAILURE_TTL, None, str(exc), exc.status)
+                if len(self.entries) >= MAX_ENTRIES:
+                    del self.entries[next(iter(self.entries))]
+                self.entries[key] = entry
+            if entry[2] is not None:
+                raise ConnectionError_(entry[2], entry[3])
+            return entry[1], max(1, math.ceil(entry[0] - self.clock()))
+
+
+cache = CampaignCache()
+
+
+def catalog(token, row, campaign_name, fetch=None):
+    """(payload, ttl) in the shape of the account catalog, so the existing matchers apply unchanged.
+
+    The linked campaign is presented under the Looking Glass campaign's name: the
+    link is by ID, so renaming either campaign does not break matching.
+    """
+    try:
+        names, ttl = cache.setups(row["campaign_id"], token, row["sg_campaign_id"], fetch)
+    except ConnectionError_ as exc:
+        raise sg.LookupError(str(exc)) from None
+    return {"campaigns": [{"id": row["sg_campaign_id"], "name": campaign_name, "setups": names}]}, ttl
+
+
+def source_for(conn, raw, campaign_id, campaign_name):
+    """Catalog function for a connected campaign (call it after closing ``conn``), or None.
+
+    Reads and decrypts inside the caller's connection; the network call happens
+    only when the returned function is called.
+    """
+    try:
+        token, row = token_for(conn, raw, campaign_id)
+    except ConnectionError_ as exc:
+        message = str(exc)
+
+        def broken():
+            raise sg.LookupError(message)
+        return broken
+    if token is None:
+        return None
+    row = dict(row)
+    return lambda: catalog(token, row, campaign_name)

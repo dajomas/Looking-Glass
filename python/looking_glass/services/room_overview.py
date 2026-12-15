@@ -13,11 +13,15 @@ def named_rooms(conn, map_id):
                   key=lambda room: (room["name"].casefold(), room["name"]))
 
 
-def with_setups(raw, campaign_name, rooms):
-    """Add battle-setup status to each room from one cached catalog fetch."""
+def with_setups(raw, campaign_name, rooms, source=None):
+    """Add battle-setup status to each room from one cached catalog fetch.
+
+    ``source``: the campaign connection's catalog function (I14), used instead of
+    the server-wide account when the campaign is connected with a token.
+    """
     base = [{"name": r["name"], "has_notes": bool(r["markdown"].strip())} for r in rooms]
     try:
-        payload, _ = scrying_glass_access.cache.catalog(raw)
+        payload, _ = source() if source is not None else scrying_glass_access.cache.catalog(raw)
     except sg.LookupError as exc:
         return {"enabled": True, "verified": False, "message": str(exc), "rooms": base}
     if payload is None:

@@ -10,6 +10,44 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.3.0 — 2026-12-15
+
+Minor version: a new, backward-compatible feature.
+
+### Added
+
+- **Per-campaign Scrying Glass connection (I14, Looking Glass side).** Campaign
+  page → Settings → **Scrying Glass connection**: paste a Scrying Glass campaign
+  token and press **Connect**; **Test connection**, **Replace token** and
+  **Disconnect**. The campaigns are then linked by the Scrying Glass campaign
+  ID (I8), and room matching (green panel, **List rooms**, blue areas) uses the
+  linked campaign. The server-wide account remains the fallback.
+- Tokens are stored encrypted (Fernet, key derived from `LG_SECRET_KEY`), never
+  sent to a browser or logged, and never copied into backups, campaign copies or
+  checkpoints. A restored or copied campaign shows where the original was
+  linked and needs a new token; a connected campaign keeps its connection when a
+  backup is restored into it.
+- **Check campaign** warns about a failed or expired connection.
+
+### Provisional
+
+- The Scrying Glass calls follow the proposed integration API
+  (`GET /api/integration/v1/whoami`, `GET /api/integration/v1/campaigns/{id}`).
+  They will be aligned with the Scrying Glass project's published API; until a
+  Scrying Glass version with campaign tokens exists, **Connect** reports that
+  Scrying Glass does not offer the integration API yet.
+
+### Upgrade notes
+
+- New requirement: `cryptography` (installed by `pip install -r requirements.txt`;
+  the container image includes it).
+- New settings `scrying_glass.connection_origins` (default empty: connecting is
+  off) and `scrying_glass.secret_key_env` (default `LG_SECRET_KEY`). Provide the
+  key through the service environment and back it up separately.
+- Database schema step 20 adds `scrying_glass_connections` and
+  `campaigns.scrying_glass_hint`. Campaign backups are schema 20 with an
+  optional `scrying_glass_link`; schema 15 to 19 backups still restore.
+
 ## 2.2.1 — 2026-12-15
 
 ### Fixed

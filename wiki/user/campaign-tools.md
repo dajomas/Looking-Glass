@@ -36,6 +36,8 @@ findings into errors, warnings and information:
 - room notes whose room no longer matches the current walls,
 - the blank screen background, if set: file present, inside storage and
   decodable,
+- the [Scrying Glass connection](campaigns-and-maps.md#scrying-glass-connection),
+  if any: a failed last check or an expired token,
 - whether the campaign fits within the backup restore limits.
 
 Each finding links to **Inspect map (DM only)**, a read-only page that highlights

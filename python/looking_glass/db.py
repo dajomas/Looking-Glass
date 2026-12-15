@@ -416,6 +416,25 @@ MIGRATIONS: list[str] = [
     ALTER TABLE campaigns ADD COLUMN background_height INTEGER;
     ALTER TABLE campaigns ADD COLUMN background_version INTEGER NOT NULL DEFAULT 0;
     """,
+    # 20: per-campaign Scrying Glass connections with encrypted campaign tokens (I14).
+    """
+    CREATE TABLE scrying_glass_connections (
+        campaign_id   INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE,
+        origin        TEXT NOT NULL,
+        token_cipher  TEXT NOT NULL,
+        sg_campaign_id   TEXT NOT NULL,
+        sg_campaign_name TEXT NOT NULL,
+        token_name    TEXT NOT NULL DEFAULT '',
+        scopes        TEXT NOT NULL DEFAULT '[]',
+        expires_at    TEXT,
+        connected_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        connected_at  TEXT NOT NULL DEFAULT (datetime('now')),
+        checked_at    TEXT NOT NULL DEFAULT (datetime('now')),
+        status        TEXT NOT NULL DEFAULT 'ok' CHECK (status IN ('ok','rejected','forbidden','unreachable','error')),
+        message       TEXT NOT NULL DEFAULT ''
+    );
+    ALTER TABLE campaigns ADD COLUMN scrying_glass_hint TEXT;
+    """,
 ]
 
 

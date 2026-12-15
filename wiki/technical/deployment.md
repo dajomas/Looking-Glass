@@ -90,6 +90,20 @@ security:
 The server does not look in `/etc` by itself: pass `--config` or set
 `LG_CONFIG`. See [Configuration](configuration.md) for all keys.
 
+To let DMs connect campaigns to Scrying Glass, list the Scrying Glass address in
+`scrying_glass.connection_origins` and give the service an encryption key in an
+environment file that only root can read:
+
+```bash
+sudo install -o root -g root -m 0600 /dev/null /etc/looking-glass/secrets.env
+echo "LG_SECRET_KEY=$(openssl rand -base64 48)" | sudo tee /etc/looking-glass/secrets.env >/dev/null
+sudo systemctl edit looking-glass.service     # add: [Service] EnvironmentFile=/etc/looking-glass/secrets.env
+```
+
+Keep a copy of the key with your backups: without it, stored campaign tokens
+cannot be decrypted and every campaign must be connected again. For a
+container, pass it with `--env-file` or a Podman secret.
+
 ### Run as a service
 
 ```bash

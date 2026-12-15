@@ -58,7 +58,8 @@ database connections, no FastAPI), which keeps them easy to test.
 | `services/viewer_sync.py` | Player screen synchronization status |
 | `services/events.py` | In-process WebSocket publish/subscribe hub |
 | `services/images.py`, `image_retirement.py` | Image validation and storage; retired artwork collection |
-| `services/scrying_glass*.py` | Scrying Glass client and name matching |
+| `services/scrying_glass*.py` | Scrying Glass clients (server-wide account, per-campaign tokens), caches and name matching |
+| `services/secret_box.py` | Encryption of stored campaign tokens |
 | `web/app_factory.py` | Builds the admin and viewer applications |
 | `web/context.py` | `AppContext` |
 | `web/deps.py`, `access.py`, `login_origin.py` | Session and CSRF dependencies, load-and-authorise helpers, login origin check |

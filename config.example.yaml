@@ -46,3 +46,8 @@ scrying_glass:
   password: ""       # prefer the environment variable below over a YAML secret
   password_env: LG_SCRYING_GLASS_PASSWORD
   timeout_seconds: 5 # 1..30 seconds per upstream request; TLS verification stays on
+  # Per-campaign connections (campaign tokens created in Scrying Glass). A campaign
+  # can only connect to an origin listed here; tokens are stored encrypted with the
+  # key in the environment variable below (at least 32 characters, keep it secret).
+  connection_origins: []   # e.g. ["https://scrying.example.net:8443"]
+  secret_key_env: LG_SECRET_KEY

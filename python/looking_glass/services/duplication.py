@@ -1,6 +1,6 @@
 """Clean authored-content copies. Caller owns transaction and file rollback."""
 import uuid
-from . import images
+from . import images, scrying_glass_connection
 from ..repositories import campaigns
 
 AUTHORED = ("walls", "map_wall_type_settings", "room_notes", "imported_room_notes", "room_note_archives", "map_transitions", "double_reveal_maps", "double_reveal_rooms")
@@ -29,6 +29,8 @@ def duplicate(conn, source_id, maps_dir, created_files, name, owner_id, map_id=N
     if map_id is not None and not selected:
         raise ValueError("Map does not belong to campaign")
     target = source_id if map_id is not None else campaigns.create(conn, name, source["description"], owner_id)
+    if map_id is None:  # a copy is never connected; it may show where the source was linked (I14)
+        scrying_glass_connection.set_hint(conn, target, scrying_glass_connection.hint_of(conn, source_id))
     if map_id is None and source["background_file"]:
         path = (maps_dir / source["background_file"]).resolve()
         if maps_dir.resolve() not in path.parents:

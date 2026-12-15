@@ -22,6 +22,56 @@ class Options:
     password: str = field(repr=False)
     timeout: float = 5.0
 
+def normalize_origin(value):
+    """Canonical http(s) origin (lower-case scheme and host, no default port, no slash), or LookupError."""
+    if not isinstance(value, str) or not value or any(c.isspace() for c in value):
+        raise LookupError("A Scrying Glass address must be an HTTP(S) origin such as https://scrying.example.net:8443.")
+    try:
+        parsed = urlsplit(value)
+        port = parsed.port
+    except ValueError:
+        raise LookupError("Invalid Scrying Glass address.") from None
+    if (parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username is not None
+            or parsed.password is not None or parsed.path not in {"", "/"} or parsed.query or parsed.fragment):
+        raise LookupError("A Scrying Glass address must be an HTTP(S) origin without credentials, path, query or fragment.")
+    host = parsed.hostname.lower()
+    if ":" in host:
+        host = f"[{host}]"
+    default = {"http": 80, "https": 443}[parsed.scheme]
+    return f"{parsed.scheme}://{host}" + (f":{port}" if port not in (None, default) else "")
+
+
+@dataclass(frozen=True)
+class ConnectionSettings:
+    origins: tuple
+    secret_key_env: str
+    timeout: float = 5.0
+
+
+def connection_settings(raw):
+    """Validated settings for per-campaign connections (I14); always checked, even when unused."""
+    if not isinstance(raw, dict):
+        raise LookupError("Invalid Scrying Glass settings.")
+    origins = raw.get("connection_origins", [])
+    if not isinstance(origins, list):
+        raise LookupError("scrying_glass.connection_origins must be a list of HTTP(S) origins.")
+    normalized = []
+    for origin in origins:
+        canonical = normalize_origin(origin)
+        if canonical not in normalized:
+            normalized.append(canonical)
+    env = raw.get("secret_key_env", "LG_SECRET_KEY")
+    if not isinstance(env, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,99}", env):
+        raise LookupError("scrying_glass.secret_key_env must be an environment variable name.")
+    try:
+        timeout = float(raw.get("timeout_seconds", 5))
+    except (TypeError, ValueError):
+        raise LookupError("Scrying Glass timeout_seconds must be between 1 and 30.") from None
+    if not math.isfinite(timeout) or not 1 <= timeout <= 30:
+        raise LookupError("Scrying Glass timeout_seconds must be between 1 and 30.")
+    return ConnectionSettings(tuple(normalized), env, timeout)
+
+
 def options(raw):
     if not isinstance(raw, dict) or type(raw.get("enabled", False)) is not bool:
         raise LookupError("Invalid Scrying Glass enabled setting.")

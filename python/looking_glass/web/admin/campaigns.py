@@ -18,6 +18,7 @@ from ...repositories import users as users_repo
 from ...repositories import walls as walls_repo
 from ...repositories import wall_sources as sources_repo
 from ...services import images, campaign_backup, campaign_background, image_retirement
+from ...services import scrying_glass_connection as sgc
 from ...services.map_display import activate
 from ...services.foundry_import import WallImportError, parse_wall_file
 from ..access import campaign_for_manage, map_for_manage
@@ -184,6 +185,83 @@ async def preview_background(ctx: CtxDep, user: UserDep, campaign_id: int):
     except (OSError, ValueError) as exc:
         raise NotFound("The background image file is missing or unreadable.") from exc
     return Response(content, media_type=ctx.fog.viewer_media_type, headers={"Cache-Control": "no-store"})
+
+
+SG_BACK = "#scrying-glass-connection"
+
+
+@router.post("/campaigns/{campaign_id}/scrying-glass/connect")
+async def connect_scrying_glass(ctx: CtxDep, user: CsrfUserDep, campaign_id: int,
+                                origin: Annotated[str, Form()] = "", token: Annotated[str, Form()] = ""):
+    """Connect (or reconnect) this campaign with a Scrying Glass campaign token (I14)."""
+    raw = ctx.settings.section("scrying_glass")
+    back = f"/campaigns/{campaign_id}{SG_BACK}"
+    with ctx.db.connect() as conn:
+        campaign_for_manage(conn, user, campaign_id)
+    available, reason = sgc.availability(raw)
+    if not available:
+        return _back(back, err=reason)
+    try:
+        canonical = sgc.allowed_origin(raw, origin)
+        value = sgc.check_token_text(token)
+        identity = await asyncio.to_thread(sgc.whoami, sgc.Token(canonical, value, sgc.settings(raw).timeout))
+    except sgc.ConnectionError_ as exc:
+        return _back(back, err=str(exc))
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        campaign_for_manage(conn, user, campaign_id)
+        sgc.save(conn, raw, campaign_id, canonical, value, identity, user["id"])
+    log.info("Campaign %s connected to Scrying Glass campaign %s at %s by user %s",
+             campaign_id, identity.campaign_id, canonical, user["id"])
+    return _back(back, ok=f"Connected to Scrying Glass campaign {identity.campaign_name}")
+
+
+@router.post("/campaigns/{campaign_id}/scrying-glass/test")
+async def test_scrying_glass(ctx: CtxDep, user: CsrfUserDep, campaign_id: int):
+    raw = ctx.settings.section("scrying_glass")
+    back = f"/campaigns/{campaign_id}{SG_BACK}"
+    with ctx.db.connect() as conn:
+        campaign_for_manage(conn, user, campaign_id)
+        try:
+            token, row = sgc.token_for(conn, raw, campaign_id)
+        except sgc.ConnectionError_ as exc:
+            sgc.record_check(conn, campaign_id, exc.status, str(exc))
+            return _back(back, err=str(exc))
+    if token is None:
+        return _back(back, err="This campaign is not connected to Scrying Glass.")
+    linked = row["sg_campaign_id"]
+    try:
+        identity = await asyncio.to_thread(sgc.whoami, token)
+        if identity.campaign_id != linked:
+            raise sgc.ConnectionError_("The token now belongs to another Scrying Glass campaign. "
+                                       "Connect again with a token of the linked campaign.", "error")
+    except sgc.ConnectionError_ as exc:
+        with ctx.db.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if sgc.get(conn, campaign_id) is not None:
+                sgc.record_check(conn, campaign_id, exc.status, str(exc))
+        sgc.cache.forget(campaign_id)
+        return _back(back, err=str(exc))
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        current = sgc.get(conn, campaign_id)
+        if current is not None and current["sg_campaign_id"] == linked:
+            sgc.record_check(conn, campaign_id, "ok", "", identity)
+    sgc.cache.forget(campaign_id)
+    return _back(back, ok=f"Connection works: Scrying Glass campaign {identity.campaign_name}")
+
+
+@router.post("/campaigns/{campaign_id}/scrying-glass/disconnect")
+async def disconnect_scrying_glass(ctx: CtxDep, user: CsrfUserDep, campaign_id: int):
+    back = f"/campaigns/{campaign_id}{SG_BACK}"
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        campaign_for_manage(conn, user, campaign_id)
+        removed = sgc.delete(conn, campaign_id)
+    if removed:
+        log.info("Campaign %s disconnected from Scrying Glass by user %s", campaign_id, user["id"])
+    return _back(back, ok="Disconnected from Scrying Glass; the token was deleted" if removed
+                 else "This campaign was not connected")
 
 
 @router.post("/campaigns/{campaign_id}/delete")

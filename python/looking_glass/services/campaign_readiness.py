@@ -126,6 +126,23 @@ def check_campaign(conn, campaign, maps_dir, fog, upload_limit):
                              "message": "The blank-screen background image is missing, unreadable, unsafe or outside "
                                         "map storage. Upload it again or remove it.",
                              "map_id": None, "map_name": "Campaign", "url": f"/campaigns/{cid}#campaign-background"})
+    connection = conn.execute("SELECT status,message,expires_at,sg_campaign_name FROM scrying_glass_connections "
+                              "WHERE campaign_id=?", (cid,)).fetchone()
+    if connection is not None:
+        expired = False
+        if connection["expires_at"]:
+            try:
+                moment = datetime.fromisoformat(connection["expires_at"].replace("Z", "+00:00"))
+                moment = moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+                expired = moment <= datetime.now(timezone.utc)
+            except ValueError:
+                pass
+        if expired or connection["status"] != "ok":
+            reason = "its token has expired" if expired else (connection["message"] or "the last check failed")
+            findings.append({"severity": "warning", "code": "scrying_glass_connection",
+                             "message": f"The Scrying Glass connection (campaign {connection['sg_campaign_name']}) "
+                                        f"does not work: {reason.rstrip('.')}. Test it, or connect again with a new token.",
+                             "map_id": None, "map_name": "Campaign", "url": f"/campaigns/{cid}#scrying-glass-connection"})
     expanded = None
     try:
         payload = campaign_payload(conn,cid)

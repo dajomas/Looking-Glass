@@ -1,0 +1,355 @@
+"""I14: per-campaign Scrying Glass connections with encrypted campaign tokens (no HTTP server)."""
+import io
+import json
+import zipfile
+from urllib.error import HTTPError, URLError
+
+import pytest
+from PIL import Image
+
+from looking_glass.config import ConfigError, load_settings
+from looking_glass.db import Database
+from looking_glass.services import scrying_glass as sg, secret_box
+from looking_glass.services import scrying_glass_connection as sgc
+from looking_glass.services import room_overview, scrying_glass_access
+from looking_glass.services.campaign_backup import export_campaign, restore_campaign
+from looking_glass.services.campaign_readiness import check_campaign
+from looking_glass.services.duplication import duplicate
+from looking_glass.services.fog import FogEngine
+
+KEY = "k" * 40
+TOKEN = "sgc_" + "A1b2" * 10
+ORIGIN = "https://sg.example:8443"
+IDENTITY = {"api_version": 1, "token": {"name": "Looking Glass", "scopes": ["read", "write"], "expires_at": None},
+            "campaign": {"id": 7, "name": "Crypt of Bones"}}
+
+
+def raw(origins=(ORIGIN,), **extra):
+    return {"enabled": False, "connection_origins": list(origins), "secret_key_env": "LG_TEST_KEY", "timeout_seconds": 5, **extra}
+
+
+@pytest.fixture(autouse=True)
+def key(monkeypatch):
+    monkeypatch.setenv("LG_TEST_KEY", KEY)
+    sgc.cache.entries.clear()
+
+
+# ------------------------------------------------------------------ secret box
+
+def test_secret_box_round_trip_and_key_rules(monkeypatch):
+    box = secret_box.SecretBox(KEY)
+    cipher = box.encrypt(TOKEN)
+    assert TOKEN not in cipher and box.decrypt(cipher) == TOKEN
+    assert box.encrypt(TOKEN) != cipher  # randomised
+    with pytest.raises(secret_box.SecretBoxError, match="key changed"):
+        secret_box.SecretBox("x" * 40).decrypt(cipher)
+    with pytest.raises(secret_box.SecretBoxError, match="at least 32"):
+        secret_box.SecretBox("short")
+    monkeypatch.delenv("LG_TEST_KEY")
+    assert secret_box.from_environment("LG_TEST_KEY") is None
+
+
+# --------------------------------------------------------------- configuration
+
+def test_connection_settings_normalise_and_validate():
+    conf = sg.connection_settings(raw(["HTTPS://SG.Example:443/", "https://sg.example", "http://10.0.0.5:3000"]))
+    assert conf.origins == ("https://sg.example", "http://10.0.0.5:3000") and conf.secret_key_env == "LG_TEST_KEY"
+    for bad in (["ftp://x"], ["https://u:p@x"], ["https://x/path"], ["https://x?q"], "https://x", [""]):
+        with pytest.raises(sg.LookupError):
+            sg.connection_settings(raw(bad))
+    with pytest.raises(sg.LookupError):
+        sg.connection_settings({**raw(), "secret_key_env": "1 BAD"})
+
+
+def test_invalid_connection_origin_is_a_configuration_error(tmp_path):
+    path = tmp_path / "c.yaml"
+    path.write_text("scrying_glass:\n  connection_origins: ['https://x/admin']\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="origin"):
+        load_settings(path)
+    assert load_settings(overrides={"storage": {"data_dir": str(tmp_path)}}).section("scrying_glass")["connection_origins"] == []
+
+
+def test_availability(monkeypatch):
+    assert sgc.availability(raw()) == (True, "")
+    ok, reason = sgc.availability(raw(()))
+    assert not ok and "connection_origins" in reason
+    monkeypatch.setenv("LG_TEST_KEY", "short")
+    ok, reason = sgc.availability(raw())
+    assert not ok and "LG_TEST_KEY" in reason
+    monkeypatch.delenv("LG_TEST_KEY")
+    ok, reason = sgc.availability(raw())
+    assert not ok and "LG_TEST_KEY" in reason and "32" in reason
+
+
+def test_allowed_origin_and_token_text():
+    assert sgc.allowed_origin(raw(), "https://SG.example:8443/") == ORIGIN
+    with pytest.raises(sgc.ConnectionError_, match="not allowed"):
+        sgc.allowed_origin(raw(), "https://other.example")
+    assert sgc.check_token_text(f"  {TOKEN}\n") == TOKEN
+    for bad in ("", "has space", "x" * 513, None, "tab\there"):
+        with pytest.raises(sgc.ConnectionError_):
+            sgc.check_token_text(bad)
+
+
+# ---------------------------------------------------------------------- client
+
+class Response:
+    def __init__(self, body): self.body = body
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def read(self, n): return self.body[:n]
+
+
+def factory(mode, calls, payload=None):
+    def make(*handlers):
+        calls.append(("handlers", [type(h).__name__ for h in handlers]))
+
+        class Opener:
+            def open(self, request, timeout):
+                calls.append((request.full_url, request.get_method(), request.get_header("Authorization"), timeout))
+                if mode in (301, 401, 403, 404, 429, 500):
+                    raise HTTPError(request.full_url, mode, "upstream secret", {}, io.BytesIO(b"secret body"))
+                if mode == "network":
+                    raise URLError("upstream secret")
+                if mode == "invalid":
+                    return Response(b"<html>")
+                if mode == "large":
+                    return Response(b"x" * (sg.MAX_RESPONSE + 1))
+                return Response(json.dumps(payload if payload is not None else IDENTITY).encode())
+        return Opener()
+    return make
+
+
+def test_whoami_request_and_parse():
+    calls = []
+    identity = sgc.whoami(sgc.Token(ORIGIN, TOKEN, 4.0), factory("ok", calls))
+    assert identity == sgc.Identity("7", "Crypt of Bones", "Looking Glass", ("read", "write"), None)
+    assert calls[0] == ("handlers", ["ProxyHandler", "NoRedirects"])
+    assert calls[1] == (f"{ORIGIN}/api/integration/v1/whoami", "GET", f"Bearer {TOKEN}", 4.0)
+
+
+@pytest.mark.parametrize("mode,status", [(401, "rejected"), (403, "forbidden"), (404, "error"), (429, "unreachable"),
+                                         (301, "error"), (500, "error"), ("network", "unreachable"),
+                                         ("invalid", "error"), ("large", "error")])
+def test_client_errors_are_safe(mode, status):
+    with pytest.raises(sgc.ConnectionError_) as exc:
+        sgc.whoami(sgc.Token(ORIGIN, TOKEN), factory(mode, []))
+    assert exc.value.status == status
+    assert "secret" not in str(exc.value) and TOKEN not in str(exc.value)
+
+
+@pytest.mark.parametrize("payload", [{}, {"campaign": {"id": 7}}, {"campaign": {"id": None, "name": "X"}},
+                                     {"campaign": {"id": 7, "name": "X"}, "token": {"scopes": "read"}},
+                                     {"campaign": {"id": 7, "name": "X"}, "token": {"scopes": ["write"]}}])
+def test_invalid_or_unreadable_identities_are_refused(payload):
+    with pytest.raises(sgc.ConnectionError_):
+        sgc.whoami(sgc.Token(ORIGIN, TOKEN), factory("ok", [], payload))
+
+
+def test_campaign_setups_accepts_names_or_objects():
+    calls = []
+    payload = {"id": "7", "name": "Crypt", "setups": ["crypt-hall", {"name": "crypt-hall-1-4"}]}
+    assert sgc.campaign_setups(sgc.Token(ORIGIN, TOKEN), "7/x", factory("ok", calls, payload)) == ["crypt-hall", "crypt-hall-1-4"]
+    assert calls[1][0] == f"{ORIGIN}/api/integration/v1/campaigns/7%2Fx"
+    with pytest.raises(sgc.ConnectionError_):
+        sgc.campaign_setups(sgc.Token(ORIGIN, TOKEN), "7", factory("ok", [], {"setups": [3]}))
+
+
+# --------------------------------------------------------------------- storage
+
+@pytest.fixture
+def env(settings):
+    settings.maps_dir.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (20, 30)).save(settings.maps_dir / "map.png")
+    db = Database(settings.data_dir / "sg.db")
+    db.migrate()
+    with db.connect() as c:
+        c.execute("INSERT INTO users(id,username,password_hash,role) VALUES(1,'dm','x','admin')")
+        c.execute("INSERT INTO campaigns(id,name,owner_id) VALUES(1,'Adventure',1),(2,'Other',1)")
+        c.execute("INSERT INTO maps(id,campaign_id,name,image_file,width,height) VALUES(1,1,'Map','map.png',20,30)")
+    return db, settings
+
+
+def connect(db, cid=1, identity=None):
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        sgc.save(c, raw(), cid, ORIGIN, TOKEN, identity or sgc.parse_identity(IDENTITY), 1)
+
+
+def test_save_encrypts_and_public_view_has_no_secret(env):
+    db, _ = env
+    connect(db)
+    with db.connect() as c:
+        row = c.execute("SELECT * FROM scrying_glass_connections WHERE campaign_id=1").fetchone()
+        assert TOKEN not in json.dumps(dict(row)) and secret_box.SecretBox(KEY).decrypt(row["token_cipher"]) == TOKEN
+        view = sgc.public(row)
+        assert TOKEN not in json.dumps(view) and "token_cipher" not in view
+        assert (view["campaign_id"], view["campaign_name"], view["scopes"], view["status"]) == ("7", "Crypt of Bones", ["read", "write"], "ok")
+        token, _ = sgc.token_for(c, raw(), 1)
+        assert token == sgc.Token(ORIGIN, TOKEN, 5.0) and sgc.token_for(c, raw(), 2) == (None, None)
+        sgc.record_check(c, 1, "rejected", "Revoked.")
+        assert sgc.public(sgc.get(c, 1))["status_label"] == "Token rejected"
+        assert sgc.delete(c, 1) is True and sgc.delete(c, 1) is False
+
+
+def test_changed_key_is_reported_not_crashing(env, monkeypatch):
+    db, _ = env
+    connect(db)
+    monkeypatch.setenv("LG_TEST_KEY", "z" * 40)
+    with db.connect() as c:
+        with pytest.raises(sgc.ConnectionError_, match="key changed"):
+            sgc.token_for(c, raw(), 1)
+        source = sgc.source_for(c, raw(), 1, "Adventure")
+    with pytest.raises(sg.LookupError, match="key changed"):
+        source()
+
+
+def test_save_without_key_refuses(env, monkeypatch):
+    db, _ = env
+    monkeypatch.delenv("LG_TEST_KEY")
+    with pytest.raises(sgc.ConnectionError_, match="encryption key"):
+        connect(db)
+
+
+def test_room_matching_uses_the_linked_campaign_whatever_its_name(env, monkeypatch):
+    db, _ = env
+    connect(db)
+    fetched = []
+
+    def fetch(token, sg_id, opener_factory=None):
+        fetched.append((token.value, sg_id))
+        return ["guard-room", "guard-room-1-4", "crypt"]
+    monkeypatch.setattr(sgc, "campaign_setups", fetch)
+    with db.connect() as c:
+        source = sgc.source_for(c, raw(), 1, "Adventure")   # LG and SG names differ
+    rooms = [{"name": "Guard Room", "markdown": "x"}, {"name": "Hall", "markdown": ""}]
+    result = room_overview.with_setups({"enabled": False}, "Adventure", rooms, source)
+    assert result["enabled"] and result["verified"]
+    assert result["rooms"][0]["setup_names"] == ["guard-room", "guard-room-1-4"] and result["rooms"][1]["setup_names"] == []
+    assert scrying_glass_access.lookup({"enabled": False}, "Adventure", "Guard Room", source)["exact_match"] is True
+    assert scrying_glass_access.access({"enabled": False}, "Adventure", source)["verified"] is True
+    assert fetched == [(TOKEN, "7")]  # cached for the three calls
+    with db.connect() as c:
+        assert sgc.source_for(c, raw(), 2, "Other") is None
+
+
+def test_failures_are_cached_briefly_and_reported(env):
+    db, _ = env
+    connect(db)
+    calls = []
+
+    def fail(token, sg_id):
+        calls.append(1)
+        raise sgc.ConnectionError_("Scrying Glass rejected the token.", "rejected")
+    with db.connect() as c:
+        token, row = sgc.token_for(c, raw(), 1)
+    for _ in range(2):
+        with pytest.raises(sg.LookupError, match="rejected"):
+            sgc.catalog(token, dict(row), "Adventure", fail)
+    assert calls == [1]
+
+
+# ----------------------------------------------------------- backups and copies
+
+def test_backup_carries_hint_never_token_and_restore_rules(env):
+    db, settings = env
+    connect(db)
+    with db.connect() as c:
+        cipher = c.execute("SELECT token_cipher FROM scrying_glass_connections").fetchone()[0]
+        data = export_campaign(c, 1, settings.maps_dir)
+    assert TOKEN.encode() not in data and cipher.encode() not in data
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        campaign = json.loads(z.read("campaign.json"))["campaign"]
+        assert campaign["scrying_glass_link"] == {"origin": ORIGIN, "campaign_id": "7", "campaign_name": "Crypt of Bones"}
+        assert "scrying_glass_connections" not in json.loads(z.read("campaign.json"))["tables"]
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        restore_campaign(c, 2, settings.maps_dir, data, 10**8, [])
+    with db.connect() as c:
+        assert sgc.get(c, 2) is None                                  # not connected: a new token is needed
+        assert sgc.hint(c, 2) == campaign["scrying_glass_link"]
+        c.execute("BEGIN IMMEDIATE")
+        restore_campaign(c, 1, settings.maps_dir, data, 10**8, [])    # a connected target keeps its connection
+    with db.connect() as c:
+        assert sgc.get(c, 1)["token_cipher"] == cipher and sgc.hint(c, 1) is None
+
+
+@pytest.mark.parametrize("link", [{"origin": "ftp://x", "campaign_id": "1", "campaign_name": "A"},
+                                  {"origin": ORIGIN, "campaign_id": "1"},
+                                  {"origin": ORIGIN, "campaign_id": "1", "campaign_name": "A", "token": TOKEN}, "x"])
+def test_invalid_hints_are_rejected(env, link):
+    db, settings = env
+    with db.connect() as c:
+        data = export_campaign(c, 1, settings.maps_dir)
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for name in src.namelist():
+            body = src.read(name)
+            if name == "campaign.json":
+                doc = json.loads(body); doc["campaign"]["scrying_glass_link"] = link; body = json.dumps(doc).encode()
+            dst.writestr(name, body)
+    with pytest.raises(ValueError):
+        with db.connect() as c:
+            c.execute("BEGIN IMMEDIATE")
+            restore_campaign(c, 2, settings.maps_dir, out.getvalue(), 10**8, [])
+
+
+def test_legacy_backup_without_link_clears_the_hint(env):
+    db, settings = env
+    with db.connect() as c:
+        sgc.set_hint(c, 2, {"origin": ORIGIN, "campaign_id": "9", "campaign_name": "Old"})
+        data = export_campaign(c, 1, settings.maps_dir)
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for name in src.namelist():
+            body = src.read(name)
+            if name == "campaign.json":
+                doc = json.loads(body); doc["schema"] = 19; doc["campaign"].pop("scrying_glass_link"); body = json.dumps(doc).encode()
+            dst.writestr(name, body)
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        restore_campaign(c, 2, settings.maps_dir, out.getvalue(), 10**8, [])
+    with db.connect() as c:
+        assert sgc.hint(c, 2) is None
+
+
+def test_campaign_copy_gets_a_hint_not_the_connection(env):
+    db, settings = env
+    connect(db)
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        target, _ = duplicate(c, 1, settings.maps_dir, [], "Copy", 1)
+    with db.connect() as c:
+        assert sgc.get(c, target) is None
+        assert sgc.hint(c, target) == {"origin": ORIGIN, "campaign_id": "7", "campaign_name": "Crypt of Bones"}
+        assert sgc.get(c, 1) is not None
+        c.execute("DELETE FROM campaigns WHERE id=?", (target,))   # cascade-safe without a connection
+
+
+def test_deleting_a_campaign_deletes_its_connection(env):
+    db, _ = env
+    connect(db, 2)
+    with db.connect() as c:
+        c.execute("DELETE FROM campaigns WHERE id=2")
+        assert c.execute("SELECT COUNT(*) FROM scrying_glass_connections").fetchone()[0] == 0
+
+
+def test_readiness_warns_about_a_broken_or_expired_connection(env):
+    db, settings = env
+    fog = FogEngine(settings.section("fog"), settings.section("viewer"), settings.cache_dir)
+
+    def codes():
+        with db.connect() as c:
+            c.execute("PRAGMA query_only=ON"); c.execute("BEGIN")
+            campaign = c.execute("SELECT * FROM campaigns WHERE id=1").fetchone()
+            return [f for f in check_campaign(c, campaign, settings.maps_dir, fog, 10**8)["findings"]
+                    if f["code"] == "scrying_glass_connection"]
+    connect(db)
+    assert codes() == []
+    with db.connect() as c:
+        sgc.record_check(c, 1, "rejected", "Scrying Glass rejected the token.")
+    found = codes()
+    assert found[0]["severity"] == "warning" and "rejected the token" in found[0]["message"]
+    assert found[0]["url"] == "/campaigns/1#scrying-glass-connection"
+    connect(db, identity=sgc.Identity("7", "Crypt", "LG", ("read",), "2001-01-01T00:00:00Z"))
+    assert "expired" in codes()[0]["message"]

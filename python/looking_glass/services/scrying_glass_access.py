@@ -52,17 +52,21 @@ def _gate(payload, campaign_name, ttl):
     return {"enabled": True, "verified": verified, "status": "verified" if verified else result["status"],
             "retry_after_seconds": ttl, "message": "" if verified else result["message"]}
 
-def access(raw, campaign_name):
-    payload, ttl = cache.catalog(raw)
+def _catalog(raw, source):
+    """``source`` is a campaign connection's catalog function (I14); it wins over the account."""
+    return source() if source is not None else cache.catalog(raw)
+
+def access(raw, campaign_name, source=None):
+    payload, ttl = _catalog(raw, source)
     return _gate(payload, campaign_name, ttl)
 
-def lookup(raw, campaign_name, room_name):
+def lookup(raw, campaign_name, room_name, source=None):
     # Even a direct API request cannot initiate room matching for an unnamed area.
     if not room_name.strip():
-        if sg.options(raw) is None:
+        if source is None and sg.options(raw) is None:
             return {"enabled": False, "verified": False, "matched": False, "status": "disabled", "message": ""}
         return {"matched": False, "status": "unnamed_room", "message": "Save a room name before checking Scrying Glass."}
-    payload, ttl = cache.catalog(raw)
+    payload, ttl = _catalog(raw, source)
     gate = _gate(payload, campaign_name, ttl)
     if not gate["verified"]:
         return {**gate, "matched": False}

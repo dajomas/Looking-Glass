@@ -55,6 +55,8 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `POST /campaigns/{id}/update`, `/delete` | Settings, deletion (name confirmation) |
 | `POST /campaigns/{id}/background`, `/background/delete` | Upload or replace (`image`), remove the blank screen background |
 | `GET /campaigns/{id}/background` | DM preview of the background exactly as players receive it |
+| `POST /campaigns/{id}/scrying-glass/connect` | Connect with a campaign token (`origin`, `token`); also replaces the token |
+| `POST /campaigns/{id}/scrying-glass/test`, `/scrying-glass/disconnect` | Check the stored token; delete it |
 | `POST /campaigns/{id}/active` | Show a map (`map_id`, `fog_action` restore or reset) or blank |
 | `POST /campaigns/{id}/viewers/add`, `/viewers/create`, `/viewers/{user_id}/remove` | Viewer assignment |
 | `POST /campaigns/{id}/maps` | Import a map (image, optional walls, name) |

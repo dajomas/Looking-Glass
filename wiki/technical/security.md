@@ -96,9 +96,22 @@ downloads, which are POST requests. Read-only GET routes do not need it.
 
 ## Scrying Glass credentials
 
-The optional Scrying Glass account is configured on the server. Its password
-should come from an environment variable. The browser never receives it, TLS is
-verified, and redirects and proxy settings from the environment are ignored.
+- **Campaign tokens** are pasted by the DM and stored in the
+  `scrying_glass_connections` table, encrypted with Fernet (AES-128-CBC with
+  HMAC-SHA256). The key is derived with HKDF-SHA256 from the environment
+  variable named by `scrying_glass.secret_key_env`; it is never stored. Without
+  a key nothing is stored. Tokens are never sent to a browser (the form field is
+  write-only), never logged, and never included in backups, copies or
+  checkpoints. Deleting the campaign or disconnecting deletes the token.
+- A campaign can only connect to the origins the operator lists in
+  `scrying_glass.connection_origins`, so a DM cannot make the server contact
+  other addresses.
+- The optional server-wide account's password should come from an environment
+  variable.
+- For both, the browser never receives credentials, TLS certificates are
+  verified, redirects and proxy settings from the environment are ignored,
+  responses are limited to 2 MiB, and error messages never include upstream
+  response bodies.
 
 ## Responses
 

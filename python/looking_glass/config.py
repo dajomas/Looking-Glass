@@ -57,6 +57,9 @@ DEFAULTS: dict[str, Any] = {
         "password": "",
         "password_env": "LG_SCRYING_GLASS_PASSWORD",
         "timeout_seconds": 5,
+        # Per-campaign connections with Scrying Glass campaign tokens (I14).
+        "connection_origins": [],          # Scrying Glass admin origins DMs may connect campaigns to
+        "secret_key_env": "LG_SECRET_KEY",  # environment variable with the token encryption key
     },
     "viewer": {
         "max_image_dim": 4096,     # viewer composite is downscaled to fit this
@@ -196,6 +199,11 @@ def load_settings(path: str | os.PathLike | None = None, overrides: Mapping | No
     if overrides is not None:
         raw = _deep_merge(raw, overrides)
     _validate_values(raw, f"Configuration file {cfg_path}" if cfg_path is not None else "Configuration")
-    from .services.scrying_glass import options
+    from .services.scrying_glass import connection_settings, options
     options(raw["scrying_glass"])
+    from .services.scrying_glass import LookupError as ScryingGlassSettingsError
+    try:
+        connection_settings(raw["scrying_glass"])
+    except ScryingGlassSettingsError as exc:
+        raise ConfigError(f"{cfg_path if cfg_path is not None else 'Configuration'}: {exc}") from None
     return Settings(raw=raw, config_path=cfg_path)

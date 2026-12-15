@@ -171,6 +171,45 @@
     {% endif %}
     <button class="primary" type="submit">Save</button>
   </form>
+  <details id="scrying-glass-connection"{{ ' open' if sg_connection }}>
+    <summary>Scrying Glass connection</summary>
+    <p class="muted">Connect this campaign to one Scrying Glass campaign with a <strong>campaign token</strong>, created by that campaign's owner in Scrying Glass. The token is stored encrypted on the server and is never shown again. Room matching then uses the linked campaign, whatever the campaigns are called.</p>
+    {% if sg_connection %}
+    <table class="table compact">
+      <tr><th scope="row">Status</th><td class="sg-status sg-status-{{ sg_connection.status }}">{{ sg_connection.status_label }}{% if sg_connection.message %}: {{ sg_connection.message }}{% endif %}</td></tr>
+      <tr><th scope="row">Scrying Glass campaign</th><td>{{ sg_connection.campaign_name }} <span class="muted">(ID {{ sg_connection.campaign_id }})</span></td></tr>
+      <tr><th scope="row">Server</th><td>{{ sg_connection.origin }}</td></tr>
+      <tr><th scope="row">Token</th><td>{{ sg_connection.token_name or 'Unnamed token' }}; permissions: {{ sg_connection.scopes | join(', ') or 'none' }}{% if sg_connection.expires_at %}; expires {{ sg_connection.expires_at }}{% endif %}</td></tr>
+      <tr><th scope="row">Connected / last checked</th><td>{{ sg_connection.connected_at }} UTC / {{ sg_connection.checked_at }} UTC</td></tr>
+    </table>
+    <form method="post" action="/campaigns/{{ campaign.id }}/scrying-glass/test" class="inline">
+      {% include "partials/_csrf.html" %}
+      <button type="submit">Test connection</button>
+    </form>
+    <form method="post" action="/campaigns/{{ campaign.id }}/scrying-glass/disconnect" class="inline">
+      {% include "partials/_csrf.html" %}
+      <button type="submit" class="danger">Disconnect</button>
+    </form>
+    {% elif sg_hint %}
+    <p>Not connected. The campaign this one was copied or restored from was linked to Scrying Glass campaign <strong>{{ sg_hint.campaign_name }}</strong> (ID {{ sg_hint.campaign_id }}) at {{ sg_hint.origin }}. Tokens are never copied: connect with a new token.</p>
+    {% else %}
+    <p>Not connected.{% if sg_available %} Without a connection, room matching uses the server-wide Scrying Glass account, if one is configured, and matches campaigns by name.{% endif %}</p>
+    {% endif %}
+    {% if sg_available %}
+    <form method="post" action="/campaigns/{{ campaign.id }}/scrying-glass/connect" class="stack" autocomplete="off">
+      {% include "partials/_csrf.html" %}
+      <label>Scrying Glass server
+        <select name="origin" required>
+          {% for origin in sg_origins %}<option value="{{ origin }}"{{ ' selected' if (sg_connection and sg_connection.origin == origin) or (not sg_connection and sg_hint and sg_hint.origin == origin) }}>{{ origin }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Campaign token <input type="password" name="token" required maxlength="512" autocomplete="off" spellcheck="false"></label>
+      <button type="submit">{{ 'Replace token' if sg_connection else 'Connect' }}</button>
+    </form>
+    {% else %}
+    <p class="muted">Connecting is not available on this server: {{ sg_reason }}</p>
+    {% endif %}
+  </details>
   <details id="campaign-background"{{ ' open' if campaign.background_file }}>
     <summary>Blank screen background</summary>
     <p class="muted">Shown on the player screen while no map is shown (Blank, or before the first map). The whole image is fitted inside the screen on black; the campaign name and waiting text are not shown over it. PNG, JPEG or WebP.</p>

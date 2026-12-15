@@ -146,15 +146,17 @@ Unnamed areas are not listed or exported.
 
 ## Scrying Glass setup lookup
 
-If the server is configured with a [Scrying Glass](../technical/configuration.md#scrying_glass)
-connection, selecting a named room checks whether that campaign in Scrying
-Glass has a battle setup with the room's name. Matching setups appear in a green
+If the campaign is [connected to Scrying Glass](campaigns-and-maps.md#scrying-glass-connection),
+or the server has a [server-wide Scrying Glass account](../technical/configuration.md#scrying_glass),
+selecting a named room checks whether the Scrying Glass campaign has a battle
+setup with the room's name. Matching setups appear in a green
 panel, with an exact match labelled as such. A setup matches when its name is
 the room name in slug form (lowercase, hyphens instead of spaces and symbols),
 or that slug followed by a hyphen and a suffix: room "04 - Silent room" matches
-setups `04-silent-room` and `04-silent-room-5-players`. The campaign is matched
-by its exact display name. The lookup only reads; it never loads or changes a
-setup.
+setups `04-silent-room` and `04-silent-room-5-players`. A connected campaign
+uses its linked Scrying Glass campaign, whatever either campaign is called;
+otherwise the campaign is matched by its exact display name. The lookup only
+reads; it never loads or changes a setup.
 
 ## Searching notes
 

@@ -13,7 +13,7 @@ import io
 import json
 import uuid
 import zipfile
-from . import images
+from . import images, scrying_glass_connection
 from .backup_room_notes import normalize_backup, validate_room_note_rows
 from ..db import MIGRATIONS
 
@@ -27,7 +27,9 @@ def campaign_payload(conn, campaign_id):
     campaign = dict(conn.execute("SELECT * FROM campaigns WHERE id=?", (campaign_id,)).fetchone())
     data = {"format": "looking-glass-campaign", "version": 1, "schema": len(MIGRATIONS),
             "campaign": {**{k: campaign[k] for k in ("name", "description", "active_map_id")},
-                         "background": bool(campaign["background_file"])}, "tables": {}}
+                         "background": bool(campaign["background_file"]),
+                         # Where the campaign was linked, never the token (I14).
+                         "scrying_glass_link": scrying_glass_connection.hint_of(conn, campaign_id)}, "tables": {}}
     for table in TABLES:
         if table in ("maps", "wall_sources"):
             where = "campaign_id=?"
@@ -182,6 +184,8 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         if not isinstance(campaign["name"], str) or not 1 <= len(campaign["name"]) <= 120 or not isinstance(campaign["description"], str) or len(campaign["description"]) > 2000:
             raise ValueError("Invalid campaign details")
         conn.execute("UPDATE campaigns SET name=?,description=?,active_map_id=? WHERE id=?", (campaign["name"], campaign["description"], mapping.get(active), campaign_id))
+        # A connected target keeps its own connection and token; others get the hint (I14).
+        scrying_glass_connection.set_hint(conn, campaign_id, campaign["scrying_glass_link"])
         # The caller retires the previous background file; this only replaces the reference.
         if campaign["background"]:
             stored = images.store_map_image(archive.read("background.png"), maps_dir, campaign_id)

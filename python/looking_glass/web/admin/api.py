@@ -8,7 +8,7 @@ from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from ...services import room_notes
+from ...services import room_notes, scrying_glass_connection
 from ...repositories import campaigns as campaigns_repo
 from ...repositories import fog_ops as fog_repo
 from ...repositories import maps as maps_repo
@@ -452,8 +452,9 @@ def room_list(ctx: CtxDep, user: CsrfUserDep, map_id: int):
         room_notes.reconcile_map(ctx, conn, map_id)
         rooms = room_overview.named_rooms(conn, map_id)
         campaign_name = campaign["name"]
+        source = scrying_glass_connection.source_for(conn, ctx.settings.section("scrying_glass"), campaign["id"], campaign_name)
     # The DB connection is closed before any outbound request.
-    result = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms)
+    result = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms, source)
     return JSONResponse({"ok": True, **result}, headers={"Cache-Control": "no-store"})
 
 
@@ -539,8 +540,9 @@ def room_name_overlay(ctx: CtxDep, user: CsrfUserDep, map_id: int):
         rows = [dict(r) for r in conn.execute("SELECT area_key,x,y,name FROM room_notes WHERE map_id=?", (map_id,))]
         rooms = room_overview.named_rooms(conn, map_id)
         campaign_name = campaign["name"]
+        source = scrying_glass_connection.source_for(conn, ctx.settings.section("scrying_glass"), campaign["id"], campaign_name)
     # The DB connection is closed before any outbound request.
-    setups = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms)
+    setups = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms, source)
     battle_names = frozenset(r["name"] for r in setups["rooms"] if r.get("setup_names"))
     png, named, unnamed, battle = room_notes.name_status_png(area, rows, spec.width, spec.height, battle_names)
     return JSONResponse({"ok": True, "png": base64.b64encode(png).decode("ascii"),

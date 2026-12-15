@@ -34,7 +34,14 @@ def campaign_page(request: Request, ctx: CtxDep, user: UserDep, campaign_id: int
         assignable = campaigns_repo.list_assignable_users(conn, campaign_id, campaign["owner_id"])
         admins = [u for u in users_repo.list_all(conn) if u["role"] != Role.VIEWER] \
             if rbac.can_manage_users(user) else []
+        from ...services import scrying_glass_connection as sgc
+        sg_connection = sgc.public(sgc.get(conn, campaign_id))
+        sg_hint = None if sg_connection else sgc.hint(conn, campaign_id)
+    sg_raw = ctx.settings.section("scrying_glass")
+    sg_available, sg_reason = sgc.availability(sg_raw)
     return render(request, "admin/campaign.html", campaign=campaign, maps=maps, viewers=viewers,
+                  sg_connection=sg_connection, sg_hint=sg_hint, sg_available=sg_available, sg_reason=sg_reason,
+                  sg_origins=sgc.settings(sg_raw).origins,
                   recovery_files=sorted(p.name for p in (ctx.settings.data_dir / "recovery").glob(f"campaign-{campaign_id}-*.zip")),
                   assignable=assignable, admins=admins,
                   can_create_viewers=rbac.can_create_viewers(

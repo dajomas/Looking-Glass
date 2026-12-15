@@ -65,6 +65,8 @@ layout):
   fog, notes, passages, checkpoints and saved wall sources,
 - `maps/`: map artwork and alternate artwork,
 - `cache/`: rendered images, which can be regenerated.
+- the encryption key for Scrying Glass campaign tokens (`LG_SECRET_KEY` by
+  default), which is not in the data directory; store it separately and safely,
 - `recovery/`: recovery backups made before campaign restores. They are not
   removed automatically and contain full campaign content; delete old ones by hand.
 
