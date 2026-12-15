@@ -32,4 +32,4 @@ modified, and a subprocess check of the CLI console configuration.
 
 ## Status
 
-Open until accepted by the user.
+Accepted and closed by the user on 2026-12-15.
