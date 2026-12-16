@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="6" time="8.282" timestamp="2026-12-16T20:18:11.530004+00:00" hostname="runnervmdxvd2"><testcase classname="python.tests.recovery.test_container" name="test_container_nonroot_listeners_templates_and_static_assets" time="0.879"><error message="failed on setup with &quot;AssertionError: docker command failed: build; see /home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build/docker.log&quot;">@pytest.fixture(scope="session")
+    def built_image():
+        evidence = ROOT / "test-results/container-build"
+        engine = selected_engine()
+        engine.preflight(evidence)
+        image = "looking-glass-test:" + uuid.uuid4().hex
+        try:
+&gt;           docker(evidence, "build", *engine.build_pull_args(), "-f", str(ROOT / "Containerfile"),
+                   "-t", image, str(ROOT), timeout=600)
+
+python/tests/recovery/test_container.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/recovery/test_container.py:32: in docker
+    return selected_engine().run(evidence, *arguments, timeout=timeout, check=check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;looking_glass_test_container.Engine object at 0x7fd1f587e900&gt;
+evidence = PosixPath('/home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build')
+timeout = 600, check = True
+arguments = ('build', '--pull', '-f', '/home/runner/work/Looking-Glass/Looking-Glass/Containerfile', '-t', 'looking-glass-test:7f4d1d34a9b34820bc8705f42e909ab9', ...)
+
+    def run(self, evidence, *arguments, timeout=60, check=True):
+        evidence = Path(evidence)
+        evidence.mkdir(parents=True, exist_ok=True)
+        log = evidence / (self.name + '.log')
+        command = [self.executable, *arguments]
+        try:
+            result = subprocess.run(command, cwd=ROOT, stdin=subprocess.DEVNULL,
+                capture_output=True, text=True, timeout=timeout, check=False)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            with log.open('a', encoding='utf-8') as stream:
+                stream.write(f'{command!r}\n{exc!r}\n')
+            raise
+        with log.open('a', encoding='utf-8') as stream:
+            stream.write(f'{command!r}\nexit={result.returncode}\n{result.stdout}\n{result.stderr}\n')
+        if check and result.returncode:
+&gt;           raise AssertionError(f'{self.name} command failed: {arguments[0] if arguments else "(none)"}; see {log}')
+E           AssertionError: docker command failed: build; see /home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build/docker.log
+
+python/looking_glass_test_container.py:33: AssertionError</error></testcase><testcase classname="python.tests.recovery.test_container" name="test_container_new_instance_preserves_named_volume_and_viewer_session" time="0.000"><error message="failed on setup with &quot;AssertionError: docker command failed: build; see /home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build/docker.log&quot;">@pytest.fixture(scope="session")
+    def built_image():
+        evidence = ROOT / "test-results/container-build"
+        engine = selected_engine()
+        engine.preflight(evidence)
+        image = "looking-glass-test:" + uuid.uuid4().hex
+        try:
+&gt;           docker(evidence, "build", *engine.build_pull_args(), "-f", str(ROOT / "Containerfile"),
+                   "-t", image, str(ROOT), timeout=600)
+
+python/tests/recovery/test_container.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/recovery/test_container.py:32: in docker
+    return selected_engine().run(evidence, *arguments, timeout=timeout, check=check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;looking_glass_test_container.Engine object at 0x7fd1f587e900&gt;
+evidence = PosixPath('/home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build')
+timeout = 600, check = True
+arguments = ('build', '--pull', '-f', '/home/runner/work/Looking-Glass/Looking-Glass/Containerfile', '-t', 'looking-glass-test:7f4d1d34a9b34820bc8705f42e909ab9', ...)
+
+    def run(self, evidence, *arguments, timeout=60, check=True):
+        evidence = Path(evidence)
+        evidence.mkdir(parents=True, exist_ok=True)
+        log = evidence / (self.name + '.log')
+        command = [self.executable, *arguments]
+        try:
+            result = subprocess.run(command, cwd=ROOT, stdin=subprocess.DEVNULL,
+                capture_output=True, text=True, timeout=timeout, check=False)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            with log.open('a', encoding='utf-8') as stream:
+                stream.write(f'{command!r}\n{exc!r}\n')
+            raise
+        with log.open('a', encoding='utf-8') as stream:
+            stream.write(f'{command!r}\nexit={result.returncode}\n{result.stdout}\n{result.stderr}\n')
+        if check and result.returncode:
+&gt;           raise AssertionError(f'{self.name} command failed: {arguments[0] if arguments else "(none)"}; see {log}')
+E           AssertionError: docker command failed: build; see /home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build/docker.log
+
+python/looking_glass_test_container.py:33: AssertionError</error></testcase><testcase classname="python.tests.recovery.test_migration_interruption" name="test_interrupted_migration_rolls_back_and_retries[before-initialization]" time="0.141" /><testcase classname="python.tests.recovery.test_migration_interruption" name="test_interrupted_migration_rolls_back_and_retries[after-initialization]" time="0.138" /><testcase classname="python.tests.recovery.test_restart" name="test_restart_preserves_displayed_fog_and_access[graceful-restart]" time="3.102" /><testcase classname="python.tests.recovery.test_restart" name="test_restart_preserves_displayed_fog_and_access[committed-state-after-kill]" time="2.812" /></testsuite></testsuites>
