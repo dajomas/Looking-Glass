@@ -15,10 +15,12 @@ function load(post) {
   const ids = {};
   const document = {getElementById: (id) => (ids[id] ??= element(id)), createElement: (tag) => element(tag),
                     addEventListener() {}};
-  const context = {window: {}, document, LGApi: {post}};
+  const listeners = {};
+  const context = {window: {addEventListener: (type, f) => (listeners[type] ??= []).push(f)}, document, LGApi: {post}};
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../../static/js/room_overview.js"), "utf8"), context);
-  return {overview: new context.window.LGRoomOverview(5), ids};
+  const fire = (type) => (listeners[type] || []).forEach((f) => f());
+  return {overview: new context.window.LGRoomOverview(5), ids, fire};
 }
 const cells = (row) => row.children.map((td) => td.textContent || td.children[0].textContent);
 
@@ -67,4 +69,16 @@ test("errors are shown and a closed dialog ignores late responses", async () => 
   await pending;
   assert.equal(late.ids["room-list-rows"]?.children.length ?? 0, 0);
   assert.notEqual(late.ids["room-list-status"].textContent, "1 named room · Scrying Glass lookup is disabled in config.yaml");
+});
+
+test("an open list reloads when battle setups change; a closed one does not", async () => {
+  const calls = [];
+  const {ids, fire} = load(async (url) => { calls.push(url); return {enabled: true, verified: true, message: "", rooms: []}; });
+  fire("lg-scrying-setups-changed");
+  assert.equal(calls.length, 0);
+  ids["room-list-open"].onclick();
+  await new Promise((r) => setImmediate(r));
+  fire("lg-scrying-setups-changed");
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(calls, ["/api/maps/5/room-list", "/api/maps/5/room-list"]);
 });
