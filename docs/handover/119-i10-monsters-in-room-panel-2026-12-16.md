@@ -87,4 +87,12 @@ in the screenshots: with a scrolling list the scrollbar covered the end of
 
 ## Status
 
-Built in 2.6.0, layout in 2.6.1 and 2.6.2; awaiting the user's acceptance.
+Built in 2.6.0, layout in 2.6.1 and 2.6.2 (CI run 49889905402 green).
+Accepted by the user on 2026-12-16:
+
+- **Layout:** the 2.6.2 layout looks fine.
+- **Live updates:** HP changed by hand in Scrying Glass, and damage dealt in
+  a battle, showed up in the panel by themselves.
+- **Export:** the export with monsters contains the monster tables.
+
+I10 closed.
