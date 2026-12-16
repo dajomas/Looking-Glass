@@ -119,3 +119,85 @@ def test_room_list_uses_the_campaign_connection(flow, monkeypatch):
     listing = dm.post(f"/api/maps/{mid}/room-list", headers=headers).json()
     assert listing["verified"] is True and listing["rooms"][0]["setup_names"] == ["guard-room-1-4"]
     assert seen == [(TOKEN, "7")]
+
+
+def selected_room(dm, headers, mid):
+    room = dm.post(f"/api/maps/{mid}/room-at", json={"x": 100, "y": 100}, headers=headers).json()
+    return {"x": 100, "y": 100, "area_key": room["area_key"], "revision": room["revision"]}
+
+
+@pytest.fixture
+def creating(flow, monkeypatch):
+    ctx, dm, cid, mid, calls, answers = flow
+    post(dm, f"/campaigns/{cid}/scrying-glass/connect", origin=ORIGIN, token=TOKEN)
+    state = {"setups": [], "created": [], "error": None}
+
+    def setups(token, sg_id, opener_factory=None):
+        return list(state["setups"])
+
+    def create(token, sg_id, name, opener_factory=None):
+        if state["error"]:
+            raise state["error"]
+        state["created"].append((token.value, sg_id, name))
+        fresh = name not in state["setups"]
+        state["setups"].append(name) if fresh else None
+        return fresh, name
+    monkeypatch.setattr(sgc, "campaign_setups", setups)
+    monkeypatch.setattr(sgc, "create_setup", create)
+    headers = {"X-CSRF-Token": csrf_of(dm)}
+    name_room(dm, headers, mid, "04 Silent Room", "")
+    return ctx, dm, cid, mid, headers, state, answers
+
+
+def test_create_setup_from_room(creating):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    room = selected_room(dm, headers, mid)
+    check = dm.post(f"/api/maps/{mid}/scrying-glass/check", json=room, headers=headers).json()
+    assert check["matched"] is False and check["can_create"] is True and check["setup_name"] == "04-silent-room"
+    made = dm.post(f"/api/maps/{mid}/scrying-glass/create-setup", json=room, headers=headers)
+    assert made.status_code == 200 and made.headers["cache-control"] == "no-store"
+    assert made.json() == {"ok": True, "created": True, "setup_name": "04-silent-room",
+                           "message": "Created battle setup 04-silent-room in Scrying Glass."}
+    assert state["created"] == [(TOKEN, "7", "04-silent-room")]
+    # The cached setup list was forgotten: the match shows at once.
+    check = dm.post(f"/api/maps/{mid}/scrying-glass/check", json=room, headers=headers).json()
+    assert check["matched"] is True and check["can_create"] is False
+    listing = dm.post(f"/api/maps/{mid}/room-list", headers=headers).json()
+    assert listing["rooms"][0]["setup_names"] == ["04-silent-room"]
+    again = dm.post(f"/api/maps/{mid}/scrying-glass/create-setup", json=room, headers=headers).json()
+    assert again["created"] is False and again["message"] == "Battle setup 04-silent-room already exists in Scrying Glass."
+
+
+def test_create_setup_refusals(creating, env):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    room = selected_room(dm, headers, mid)
+    path = f"/api/maps/{mid}/scrying-glass/create-setup"
+    assert dm.post(path, json=room).status_code == 403                                   # CSRF
+    stale = dm.post(path, json={**room, "revision": room["revision"] + 1}, headers=headers)
+    assert stale.status_code == 400 and "changed" in stale.text
+    other = login(env[1], "dm2", "dmpass123")
+    assert other.post(path, json=room, headers={"X-CSRF-Token": csrf_of(other)}).status_code in (403, 404)
+    with ctx.db.connect() as conn:
+        conn.execute("UPDATE scrying_glass_connections SET scopes='[\"read\"]' WHERE campaign_id=?", (cid,))
+    assert dm.post(f"/api/maps/{mid}/scrying-glass/check", json=room, headers=headers).json()["can_create"] is False
+    readonly = dm.post(path, json=room, headers=headers)
+    assert readonly.status_code == 400 and "read-only" in readonly.text
+    post(dm, f"/campaigns/{cid}/scrying-glass/disconnect")
+    assert "Connect this campaign" in dm.post(path, json=room, headers=headers).text
+    assert state["created"] == []
+
+
+def test_create_setup_failure_is_reported_and_recorded(creating):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    state["error"] = sgc.ConnectionError_("Scrying Glass: The token was revoked.", "rejected", "token_invalid")
+    failed = dm.post(f"/api/maps/{mid}/scrying-glass/create-setup", json=selected_room(dm, headers, mid), headers=headers)
+    assert failed.status_code == 502 and failed.json() == {"ok": False, "error": "Scrying Glass: The token was revoked."}
+    with ctx.db.connect() as conn:
+        row = sgc.get(conn, cid)
+        assert (row["status"], row["message"]) == ("rejected", "Scrying Glass: The token was revoked.")
+
+
+def test_room_panel_has_the_create_button(creating):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    page = dm.get(f"/maps/{mid}")
+    assert 'id="scrying-room-create"' in page.text and "Create battle setup in Scrying Glass" in page.text

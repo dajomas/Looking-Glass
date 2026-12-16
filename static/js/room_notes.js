@@ -9,6 +9,7 @@ window.LGRoomNotes = class {
     this.$=id=>document.getElementById(id);
     this.scrying=window.LGScryingGlassRoom ? new window.LGScryingGlassRoom(mapId) : null;
     this.nameOverlay=window.LGRoomNameOverlay?new window.LGRoomNameOverlay(mapId,toast):null;
+    window.addEventListener("lg-scrying-setups-changed",()=>this.nameOverlay?.refresh());
     this.marker=window.LGRoomEditMarker?new window.LGRoomEditMarker(mapId,toast):null;
     this.libraryManager=window.LGRoomLibraryManager?new window.LGRoomLibraryManager(this):null;
     this.$("room-library-import").open=false;

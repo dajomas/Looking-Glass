@@ -4,8 +4,8 @@ ROOT=Path(__file__).resolve().parents[2]
 def test_success_panel_assets_are_admin_only():
     html=(ROOT/"web_html/admin/map_editor.html").read_text()
     assert 'id="scrying-room-results"' in html and 'aria-atomic="true" hidden' in html
-    assert 'scrying_glass.css?v=scrying-prefix-3' in html
-    assert 'scrying_glass_room.js?v=scrying-prefix-3' in html
+    assert 'scrying_glass.css?v=scrying-create-1' in html
+    assert 'scrying_glass_room.js?v=scrying-create-1' in html
     assert 'id="scrying-room-check"' not in html
     assert 'id="double-fog-markers"' in html
     for path in (ROOT/"web_html/viewer").rglob("*.html"):

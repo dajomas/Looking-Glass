@@ -10,6 +10,19 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.4.0 — 2026-12-16
+
+### Added
+
+- I9: **Create battle setup in Scrying Glass** in the room panel. For a named
+  room without a matching setup, in a campaign connected with a read-and-write
+  campaign token, it creates an empty setup named after the room's slug in the
+  linked Scrying Glass campaign (`POST /api/integration/v1/campaigns/{id}/setups`
+  with `if_absent`). The panel then shows the match with a notice; List rooms
+  and the named-areas overlay show it too. A repeated click reports that the
+  setup already exists. Scrying Glass's active campaign, loaded setup, running
+  battle and Client Display are never changed.
+
 ## 2.3.6 — 2026-12-15
 
 ### Fixed

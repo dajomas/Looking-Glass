@@ -415,3 +415,57 @@ def test_published_v1_answers_parse():
     campaign = {"id": "2", "name": "Curse of Strahd", "active": True, "active_setup": "04-silent-room",
                 "battle_running": False, "revision": "9f2c", "setups": [{"id": "7", "name": "04-silent-room"}]}
     assert sgc.campaign_setups(sgc.Token(ORIGIN, TOKEN), "2", factory("ok", [], campaign)) == ["04-silent-room"]
+
+
+class PostFactory:
+    def __init__(self, answer=None, status=None, error=None):
+        self.answer, self.status, self.error, self.requests = answer, status, error, []
+
+    def __call__(self, *handlers):
+        outer = self
+
+        class Opener:
+            def open(self, request, timeout):
+                outer.requests.append(request)
+                if outer.status:
+                    raise HTTPError(request.full_url, outer.status, "x", {}, io.BytesIO(json.dumps(outer.error).encode()))
+                return Response(json.dumps(outer.answer).encode())
+        return Opener()
+
+
+@pytest.mark.parametrize("created,status", [(True, 201), (False, 200)])
+def test_create_setup_posts_if_absent_and_parses(created, status):
+    opener = PostFactory({"created": created, "name": "04-silent-room", "id": "12", "campaign_id": "7/x"})
+    assert sgc.create_setup(sgc.Token(ORIGIN, TOKEN), "7/x", "04-silent-room", opener) == (created, "04-silent-room")
+    request = opener.requests[0]
+    assert request.get_method() == "POST"
+    assert request.full_url == f"{ORIGIN}/api/integration/v1/campaigns/7%2Fx/setups"
+    assert json.loads(request.data) == {"name": "04-silent-room", "if_absent": True}
+    assert request.get_header("Content-type") == "application/json"
+    assert request.get_header("Authorization") == f"Bearer {TOKEN}"
+
+
+@pytest.mark.parametrize("answer", [{"name": "x"}, {"created": "yes", "name": "x"}, {"created": True, "name": ""}, []])
+def test_create_setup_rejects_invalid_answers(answer):
+    with pytest.raises(sgc.ConnectionError_, match="invalid answer"):
+        sgc.create_setup(sgc.Token(ORIGIN, TOKEN), "7", "room", PostFactory(answer))
+
+
+def test_create_setup_shows_scrying_glass_errors():
+    opener = PostFactory(status=403, error={"error": "write_scope_required", "message": "This token is read-only."})
+    with pytest.raises(sgc.ConnectionError_) as exc:
+        sgc.create_setup(sgc.Token(ORIGIN, TOKEN), "7", "room", opener)
+    assert (str(exc.value), exc.value.status, exc.value.code) == \
+        ("Scrying Glass: This token is read-only.", "forbidden", "write_scope_required")
+
+
+def test_get_requests_stay_bodyless():
+    opener = PostFactory({"id": "7", "name": "C", "setups": []})
+    sgc.campaign_setups(sgc.Token(ORIGIN, TOKEN), "7", opener)
+    assert opener.requests[0].get_method() == "GET" and opener.requests[0].data is None
+
+
+@pytest.mark.parametrize("scopes,expected", [('["read","write"]', True), ('["read"]', False), ("nonsense", False)])
+def test_writable(scopes, expected):
+    assert sgc.writable({"scopes": scopes}) is expected
+    assert sgc.writable(None) is False

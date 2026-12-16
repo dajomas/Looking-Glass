@@ -9,11 +9,14 @@ class Element {
  set innerHTML(value){throw Error("Unsafe HTML rendering");}
 }
 function make(handler) {
- const status=new Element(),results=new Element(),calls=[];let now=100000;
- const ctx={window:{},Date:{now:()=>now},document:{getElementById:id=>{
-  if(id==="scrying-room-status")return status;if(id==="scrying-room-results")return results;throw Error(id);
+ const status=new Element(),results=new Element(),create=new Element(),calls=[],events=[];let now=100000;
+ create.hidden=true;
+ const ctx={window:{dispatchEvent:e=>events.push(e)},CustomEvent:class{constructor(type,init){this.type=type;this.detail=init?.detail;}},
+  Date:{now:()=>now},document:{getElementById:id=>{
+  if(id==="scrying-room-status")return status;if(id==="scrying-room-results")return results;
+  if(id==="scrying-room-create")return create;throw Error(id);
  },createElement:()=>new Element()},LGApi:{post:(url,body)=>{calls.push({url,body});return Promise.resolve().then(()=>handler(url,body));}}};
- vm.runInNewContext(source,ctx);return {ui:new ctx.window.LGScryingGlassRoom(1),status,results,calls,advance:ms=>now+=ms};
+ vm.runInNewContext(source,ctx);return {ui:new ctx.window.LGScryingGlassRoom(1),status,results,create,calls,events,advance:ms=>now+=ms};
 }
 (async()=>{
  let x=make(()=>{throw Error("must not call");});
@@ -51,5 +54,27 @@ function make(handler) {
  x.ui.render({matched:false,message:"No setup found"});assert.equal(x.results.hidden,true);assert.equal(x.results.children.length,0);
  x.ui.render({matched:true,setup_name:"guard-room",setup_names:["guard-room"],message:"one"});
  assert.equal(x.results.children[0].children[0].textContent,"✓ Battle setup found");
+ // I9: the create button appears only when offered, creates once, then shows the match with a notice.
+ let made=false;
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   url.endsWith("/create-setup")?(made=true,{ok:true,created:true,setup_name:"guard-room",message:"Created battle setup guard-room in Scrying Glass."}):
+   made?{matched:true,setup_name:"guard-room",setup_names:["guard-room"],message:"one",retry_after_seconds:60}:
+   {matched:false,can_create:true,setup_name:"guard-room",message:"No battle setup matches",retry_after_seconds:60});
+ x.ui.set(room,{x:1,y:2},false,false);await flush();
+ assert.equal(x.create.hidden,false);assert.equal(x.status.textContent,"No battle setup matches");
+ const pending=x.create.onclick();x.create.onclick();await pending;await flush();
+ assert.deepEqual(x.calls.map(c=>c.url.split("/").pop()),["access","check","create-setup","check"]);
+ assert.equal(JSON.stringify(x.calls[2].body),JSON.stringify({x:1,y:2,area_key:room.area_key,revision:1}));
+ assert.equal(x.events[0].type,"lg-scrying-setups-changed");
+ assert.equal(x.create.hidden,true);assert.equal(x.create.disabled,false);assert.equal(x.results.hidden,false);
+ assert.equal(x.results.children[0].textContent,"Created battle setup guard-room in Scrying Glass.");
+ x.ui.set(other,{x:2,y:3},false,false);assert.equal(x.create.hidden,true);
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   url.endsWith("/create-setup")?Promise.reject(Error("The token is read-only.")):
+   {matched:false,can_create:true,setup_name:"guard-room",message:"none",retry_after_seconds:60});
+ x.ui.set(room,{x:1,y:2},false,false);await flush();await x.create.onclick();
+ assert.equal(x.status.textContent,"Scrying Glass: The token is read-only.");assert.equal(x.create.disabled,false);
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:{matched:false,setup_name:"guard-room",message:"none",retry_after_seconds:60});
+ x.ui.set(room,{x:1,y:2},false,false);await flush();assert.equal(x.create.hidden,true);
  console.log("Automatic gate/backoff/cache, prefix-list rendering, exact markers and safe stale-result regressions passed");
 })().catch(e=>{console.error(e);process.exitCode=1;});

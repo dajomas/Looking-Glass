@@ -148,7 +148,8 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `GET /api/maps/{id}/room-export.md` | Markdown export |
 | `GET /api/maps/{id}/room-note-archives` | Retained notes |
 | `POST /api/maps/{id}/room-note-archives/{archive_id}/recover` | Recover a retained note onto a room |
-| `POST /api/maps/{id}/scrying-glass/access`, `/check` | Scrying Glass availability and setup lookup |
+| `POST /api/maps/{id}/scrying-glass/access`, `/check` | Scrying Glass availability and setup lookup; `/check` adds `can_create` |
+| `POST /api/maps/{id}/scrying-glass/create-setup` | `{x, y, area_key, revision}` of a named room: create its empty setup in the linked campaign (write token); `{created, setup_name, message}` |
 
 ### Double reveal
 

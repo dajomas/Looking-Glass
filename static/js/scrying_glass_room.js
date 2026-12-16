@@ -6,14 +6,26 @@ window.LGScryingGlassRoom = class {
     this.gate=null;this.gateUntil=0;this.gatePromise=null;this.cache=new Map();
     this.status=document.getElementById("scrying-room-status");
     this.results=document.getElementById("scrying-room-results");
+    this.createButton=document.getElementById("scrying-room-create");
+    this.creating=false;this.notice=null;
+    if(this.createButton)this.createButton.onclick=()=>this.create();
     this.render({message:""});
   }
   render(result) {
     this.results.replaceChildren();this.results.hidden=true;
     this.status.textContent=result.message||"";this.status.hidden=!this.status.textContent;
+    // I9: offered only when the linked campaign's token may write and no setup matches.
+    if(this.createButton) {
+      this.createButton.hidden=!(result.can_create && !result.matched);
+      this.createButton.disabled=this.creating;
+    }
     const names=Array.isArray(result.setup_names) ? result.setup_names.filter(name=>typeof name==="string") : [];
     if(!result.matched || !names.length)return;
     this.status.hidden=true;
+    if(this.notice && this.notice.key===this.key) {
+      const notice=document.createElement("p");notice.className="scrying-created";
+      notice.textContent=this.notice.message;this.results.append(notice);
+    }
     const heading=document.createElement("p"),badge=document.createElement("span");
     heading.className="scrying-match-heading";badge.className="scrying-match-badge";
     badge.textContent="✓ "+(names.length===1 ? "Battle setup found" : `${names.length} battle setups found`);
@@ -29,6 +41,30 @@ window.LGScryingGlassRoom = class {
       list.append(item);
     }
     this.results.append(heading,list);this.results.hidden=false;
+  }
+  async create() {
+    if(!this.valid || this.creating)return;
+    const gen=this.generation,key=this.key,room=this.room,point=this.point;
+    this.creating=true;this.createButton.disabled=true;
+    this.status.textContent="Creating battle setup in Scrying Glass…";this.status.hidden=false;
+    try {
+      const result=await LGApi.post(`/api/maps/${this.mapId}/scrying-glass/create-setup`,{
+        x:point.x,y:point.y,area_key:room.area_key,revision:room.revision});
+      this.cache.clear();
+      // Room list and the named-areas overlay read the same (now forgotten) setup list.
+      window.dispatchEvent(new CustomEvent("lg-scrying-setups-changed",{detail:result}));
+      if(gen!==this.generation)return;
+      this.notice={key,message:result.message};
+      this.creating=false;this.checkedUntil=0;this.inFlight=false;
+      this.status.textContent=result.message;
+      await this.check();
+    } catch(error) {
+      if(gen!==this.generation)return;
+      this.status.textContent="Scrying Glass: "+error.message;this.status.hidden=false;
+    } finally {
+      this.creating=false;
+      if(this.createButton)this.createButton.disabled=false;
+    }
   }
   ttl(result) {return Math.min(60,Math.max(1,Number(result?.retry_after_seconds)||30))*1000;}
   set(room,point,editing,dirty) {

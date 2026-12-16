@@ -1,4 +1,6 @@
 """Admin-only, CSRF-protected lookup of a saved room name; no remote activation."""
+import logging
+
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -6,6 +8,7 @@ from ...services import room_notes, scrying_glass, scrying_glass_access, scrying
 from ..access import map_for_manage, fog_inputs
 from ..deps import CtxDep, CsrfUserDep, BadRequest
 
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/maps/{map_id}/scrying-glass")
 
 class RoomLookup(BaseModel):
@@ -27,29 +30,76 @@ def access(ctx: CtxDep, user: CsrfUserDep, map_id: int):
         return JSONResponse({"ok": False, "enabled": True, "verified": False, "error": str(exc)}, status_code=502, headers={"Cache-Control": "no-store"})
     return JSONResponse({"ok": True, **result}, headers={"Cache-Control": "no-store"})
 
+def _room_name(ctx, conn, map_id, body):
+    """Saved name of the selected room, after checking that geometry and name did not change."""
+    spec, segments, _ = fog_inputs(ctx, conn, map_id)
+    if not (body.x < spec.width and body.y < spec.height):
+        raise BadRequest("Point is outside the map.")
+    area = ctx.fog.area_map(spec, segments)
+    label = int(area.labels[int(body.y * area.scale), int(body.x * area.scale)])
+    if not label:
+        raise BadRequest("Select the interior of a room, not a wall.")
+    key = room_notes.area_key(area, label, spec.width, spec.height)
+    row = conn.execute("SELECT name,revision FROM room_notes WHERE map_id=? AND area_key=?", (map_id, key)).fetchone()
+    revision = row["revision"] if row else 0
+    if key != body.area_key or revision != body.revision:
+        raise BadRequest("Room geometry or saved name changed. Select the room again.")
+    return row["name"] if row else ""
+
 @router.post("/check")
 def check(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
     with ctx.db.connect() as conn:
         conn.execute("BEGIN")
         _, campaign = map_for_manage(conn, user, map_id)
-        spec, segments, _ = fog_inputs(ctx, conn, map_id)
-        if not (body.x < spec.width and body.y < spec.height):
-            raise BadRequest("Point is outside the map.")
-        area = ctx.fog.area_map(spec, segments)
-        label = int(area.labels[int(body.y * area.scale), int(body.x * area.scale)])
-        if not label:
-            raise BadRequest("Select the interior of a room, not a wall.")
-        key = room_notes.area_key(area, label, spec.width, spec.height)
-        row = conn.execute("SELECT name,revision FROM room_notes WHERE map_id=? AND area_key=?", (map_id, key)).fetchone()
-        revision = row["revision"] if row else 0
-        if key != body.area_key or revision != body.revision:
-            raise BadRequest("Room geometry or saved name changed. Select the room again.")
-        name = row["name"] if row else ""
+        name = _room_name(ctx, conn, map_id, body)
         campaign_name = campaign["name"]
         source = scrying_glass_connection.source_for(conn, ctx.settings.section("scrying_glass"), campaign["id"], campaign_name)
+        writable = scrying_glass_connection.writable(scrying_glass_connection.get(conn, campaign["id"]))
     # Sync route runs in FastAPI's thread pool; never hold a DB transaction across HTTP.
     try:
         result = scrying_glass_access.lookup(ctx.settings.section("scrying_glass"), campaign_name, name, source)
     except scrying_glass.LookupError as exc:
         return JSONResponse({"ok": False, "error": str(exc)}, status_code=502, headers={"Cache-Control": "no-store"})
+    # I9: offer to create the missing setup through a campaign token with write permission.
+    result["can_create"] = bool(writable and result.get("status") == "setup_not_found" and result.get("setup_name"))
     return JSONResponse({"ok": True, **result}, headers={"Cache-Control": "no-store"})
+
+@router.post("/create-setup")
+def create_setup(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
+    """I9: create an empty battle setup named after the room in the linked campaign."""
+    raw = ctx.settings.section("scrying_glass")
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN")
+        _, campaign = map_for_manage(conn, user, map_id)
+        slug = scrying_glass.setup_slug(_room_name(ctx, conn, map_id, body))
+        if not slug:
+            raise BadRequest("Save a room name that produces a valid Scrying Glass setup name first.")
+        try:
+            token, row = scrying_glass_connection.token_for(conn, raw, campaign["id"])
+        except scrying_glass_connection.ConnectionError_ as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=502, headers={"Cache-Control": "no-store"})
+        if token is None:
+            raise BadRequest("Connect this campaign to Scrying Glass with a campaign token first "
+                             "(campaign page, Scrying Glass connection).")
+        if not scrying_glass_connection.writable(row):
+            raise BadRequest("The campaign token is read-only. Create a Read and write token in Scrying Glass "
+                             "and replace it on the campaign page.")
+        sg_campaign_id = row["sg_campaign_id"]
+    try:
+        created, setup = scrying_glass_connection.create_setup(token, sg_campaign_id, slug)
+    except scrying_glass_connection.ConnectionError_ as exc:
+        if exc.status in ("rejected", "forbidden"):
+            with ctx.db.connect() as conn:
+                scrying_glass_connection.record_check(conn, campaign["id"], exc.status, str(exc))
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=502, headers={"Cache-Control": "no-store"})
+    finally:
+        # The setup list changed (or may have): room matches, List rooms and the overlay reload.
+        scrying_glass_connection.cache.forget(campaign["id"])
+    log.info("Campaign %s: battle setup %s %s in Scrying Glass campaign %s by user %s", campaign["id"], setup,
+             "created" if created else "already existed", sg_campaign_id, user["id"])
+    message = (f"Created battle setup {setup} in Scrying Glass." if created
+               else f"Battle setup {setup} already exists in Scrying Glass.")
+    if setup != slug and not setup.startswith(slug + "-"):
+        message += f" Scrying Glass named it differently from this room ({slug}), so it does not match."
+    return JSONResponse({"ok": True, "created": created, "setup_name": setup, "message": message},
+                        headers={"Cache-Control": "no-store"})

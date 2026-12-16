@@ -158,6 +158,24 @@ uses its linked Scrying Glass campaign, whatever either campaign is called;
 otherwise the campaign is matched by its exact display name. The lookup only
 reads; it never loads or changes a setup.
 
+### Creating a battle setup from a room
+
+When the campaign is connected with a **Read and write** campaign token and no
+setup matches the selected room, the panel offers **Create battle setup in
+Scrying Glass**. It creates an empty setup named after the room in slug form
+(room "04 Silent Room" gives `04-silent-room`) in the linked Scrying Glass
+campaign, then shows the match with "Created battle setup … in Scrying Glass".
+**List rooms** and **Show named / unnamed areas** show it as well (the overlay
+refreshes at once when it is on).
+
+Pressing it again, or creating a setup that already exists, changes nothing and
+says "Battle setup … already exists". Creating a setup never changes Scrying
+Glass's active campaign, the loaded setup, a running battle or the Client
+Display; add the monsters in Scrying Glass. The button does not appear for a
+read-only token or with the server-wide account, which only reads. A message
+from Scrying Glass, such as a revoked token, is shown in the panel and on the
+campaign page.
+
 ## Searching notes
 
 [Search campaign](campaign-tools.md#search) finds text in room names, notes and

@@ -147,12 +147,16 @@ def allowed_origin(raw, origin):
 
 # ---------------------------------------------------------------------- client
 
-def _request(token, path, opener_factory=build_opener):
+def _request(token, path, opener_factory=build_opener, body=None):
     # No environment proxies and no redirects (urllib only follows 3xx through
     # HTTPRedirectHandler, which NoRedirects disables); TLS verification stays on.
     opener = opener_factory(ProxyHandler({}), sg.NoRedirects())
-    request = Request(token.origin + path, headers={"Accept": "application/json",
-                                                     "Authorization": f"Bearer {token.value}"})
+    headers = {"Accept": "application/json", "Authorization": f"Bearer {token.value}"}
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    request = Request(token.origin + path, data=data, headers=headers, method="POST" if body is not None else "GET")
     try:
         with opener.open(request, timeout=token.timeout) as response:
             raw = response.read(sg.MAX_RESPONSE + 1)
@@ -237,6 +241,28 @@ def whoami(token, opener_factory=build_opener):
 
 def campaign_setups(token, sg_campaign_id, opener_factory=build_opener):
     return parse_setups(_request(token, f"{API}/campaigns/{quote(sg_campaign_id, safe='')}", opener_factory))
+
+
+def create_setup(token, sg_campaign_id, name, opener_factory=build_opener):
+    """Create an empty battle setup unless one with this name exists (I9). Returns (created, name).
+
+    ``if_absent`` makes a repeated click harmless: Scrying Glass answers 200 with
+    ``"created": false``. It never changes the active campaign, the loaded setup,
+    a running battle or the Client Display.
+    """
+    payload = _request(token, f"{API}/campaigns/{quote(sg_campaign_id, safe='')}/setups", opener_factory,
+                       {"name": name, "if_absent": True})
+    if not isinstance(payload, dict) or not isinstance(payload.get("created"), bool):
+        raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
+    return payload["created"], _text(payload.get("name"), 200)
+
+
+def writable(row):
+    """Whether a stored connection's token may create things in Scrying Glass."""
+    try:
+        return row is not None and "write" in json.loads(row["scopes"])
+    except (TypeError, ValueError):
+        return False
 
 
 # --------------------------------------------------------------------- storage
