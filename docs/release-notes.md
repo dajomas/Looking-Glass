@@ -10,6 +10,16 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.6.1 — 2026-12-16
+
+### Fixed
+
+- Monsters in the room panel were a five-column table too wide for the panel:
+  AC and HP broke mid-word and defeated monsters were hard to read struck
+  through. Each monster is now two lines (name with HP on the right; species,
+  AC and state below), and defeated monsters are dimmed instead of struck
+  through. The setup list may grow taller before it scrolls.
+
 ## 2.6.0 — 2026-12-16
 
 ### Added

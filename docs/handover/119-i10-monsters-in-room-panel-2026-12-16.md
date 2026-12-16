@@ -67,6 +67,19 @@ For a campaign connected with a campaign token (I14):
   room, per-setup and request errors, a single setup open, nothing without the
   monster API.
 
+## Layout fix (2.6.1)
+
+The first live look (user screenshots) showed the five-column table cramped
+in the room panel: AC and HP split mid-word and struck-through rows were hard
+to read. `monsterTable` now renders `ul.scrying-monster-list` with two lines
+per monster: `.scrying-monster-top` (name, `HP …` without wrapping) and
+`.scrying-monster-info` (species · AC · state). Defeated rows are dimmed
+(`li.scrying-defeated`, opacity), not struck through. The match list may grow
+to 24rem before it scrolls. Asset versions are `scrying-monsters-2`. The
+layout was checked in a 300 px panel with long names, temporary HP and
+defeated monsters. CI for 2.6.0: run 49886906519 green; e2e
+20261216T193009Z 60/60.
+
 ## Status
 
-Built in 2.6.0; awaiting the user's live test.
+Built in 2.6.0, layout in 2.6.1; awaiting the user's live test.

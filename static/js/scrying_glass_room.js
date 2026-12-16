@@ -69,18 +69,18 @@ window.LGScryingGlassRoom = class {
       +(setup.live?" · live (loaded in Scrying Glass)":"")+(setup.truncated?" · list shortened":"");
     details.append(summary);
     if(!monsters.length)return details;
-    const table=el("table"),head=el("thead"),body=el("tbody"),headRow=el("tr");
-    table.className="scrying-monster-table";
-    for(const label of ["Monster","Species","AC","HP","State"]){const th=el("th");th.textContent=label;headRow.append(th);}
-    head.append(headRow);
+    // Two lines per monster: the narrow room panel has no room for a five-column table.
+    const list=el("ul");list.className="scrying-monster-list";
     for(const m of monsters) {
-      const tr=el("tr");if(m.defeated)tr.className="scrying-defeated";
-      for(const value of [m.name,m.species||"–",typeof m.ac==="number"?String(m.ac):"–",this.constructor.hpText(m),this.constructor.stateText(m)]) {
-        const td=el("td");td.textContent=value;tr.append(td);
-      }
-      body.append(tr);
+      const item=el("li"),top=el("div"),name=el("span"),hp=el("span"),info=el("div");
+      if(m.defeated)item.className="scrying-defeated";
+      top.className="scrying-monster-top";name.className="scrying-monster-name";hp.className="scrying-monster-hp";
+      info.className="scrying-monster-info";
+      name.textContent=m.name;hp.textContent="HP "+this.constructor.hpText(m);
+      info.textContent=[m.species,typeof m.ac==="number"?`AC ${m.ac}`:null,this.constructor.stateText(m)].filter(Boolean).join(" · ");
+      top.append(name,hp);item.append(top,info);list.append(item);
     }
-    table.append(head,body);details.append(table);return details;
+    details.append(list);return details;
   }
   renderMonsters() {
     const data=this.monsterData?.data;

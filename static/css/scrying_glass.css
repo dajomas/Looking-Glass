@@ -7,16 +7,20 @@
 }
 .scrying-match-heading { margin:0 0 .6rem; font-weight:700; font-size:1rem; }
 .scrying-match-badge { display:inline-block; padding:.25rem .5rem; border-radius:.3rem; background:#a9f3c0; color:#102619; }
-.scrying-match-list { margin:0; padding-left:1.25rem; max-height:16rem; overflow-y:auto; }
-.scrying-match-list li + li { margin-top:.5rem; }
+.scrying-match-list { margin:0; padding-left:1.1rem; max-height:24rem; overflow-y:auto; }
+.scrying-match-list > li + li { margin-top:.5rem; }
 .scrying-match-list code { white-space:normal; overflow-wrap:anywhere; color:inherit; }
 .scrying-exact-label { display:inline-block; margin-left:.4rem; font-size:.75rem; border:1px solid currentColor; border-radius:.2rem; padding:0 .25rem; }
 .scrying-created { margin:0 0 .6rem; font-weight:600; }
 #scrying-room-create[hidden] { display:none !important; }
 .scrying-monsters details { margin-top:.35rem; }
 .scrying-monsters summary { cursor:pointer; font-size:.85rem; }
-.scrying-monster-table { width:100%; border-collapse:collapse; font-size:.8rem; margin-top:.3rem; }
-.scrying-monster-table th, .scrying-monster-table td { text-align:left; padding:.15rem .3rem; border-bottom:1px solid rgba(241,255,246,.25); overflow-wrap:anywhere; }
-.scrying-monster-table tr.scrying-defeated td { opacity:.65; text-decoration:line-through; }
+.scrying-monster-list { list-style:none; margin:.3rem 0 0; padding:0; font-size:.85rem; }
+.scrying-monster-list li { padding:.3rem 0; border-top:1px solid rgba(241,255,246,.2); }
+.scrying-monster-top { display:flex; gap:.5rem; justify-content:space-between; align-items:baseline; }
+.scrying-monster-name { font-weight:600; overflow-wrap:break-word; min-width:0; }
+.scrying-monster-hp { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.scrying-monster-info { font-size:.8rem; opacity:.85; overflow-wrap:break-word; }
+.scrying-monster-list li.scrying-defeated { opacity:.55; }
 .scrying-monster-note { margin:.5rem 0 0; }
 @media (forced-colors:active) { .scrying-room-results { border-color:Highlight; } }

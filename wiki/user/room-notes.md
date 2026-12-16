@@ -175,9 +175,10 @@ room again after that.
 ### Monsters in the room panel
 
 For a campaign connected with a campaign token, each matching setup in the
-green panel shows its monsters, read-only: name, species, AC, HP (current / max,
-with temporary HP in brackets) and state (for example alive, defeated, captured
-or fled, plus "ally" and "in battle"). Defeated monsters are struck through. A
+green panel shows its monsters, read-only, two lines each: the name with HP
+(current / max, temporary HP in brackets) on the right, then species, AC and
+state (for example alive, defeated, captured or fled, plus "ally" and "in
+battle"). Defeated monsters are dimmed. A
 single setup opens its table; with several, open the one you want. Up to eight
 setups per room are shown.
 
