@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="6" time="8.282" timestamp="2026-12-16T20:18:11.530004+00:00" hostname="runnervmdxvd2"><testcase classname="python.tests.recovery.test_container" name="test_container_nonroot_listeners_templates_and_static_assets" time="0.879"><error message="failed on setup with &quot;AssertionError: docker command failed: build; see /home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build/docker.log&quot;">@pytest.fixture(scope="session")
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="6" time="8.643" timestamp="2026-12-16T20:23:54.459668+00:00" hostname="runnervmdxvd2"><testcase classname="python.tests.recovery.test_container" name="test_container_nonroot_listeners_templates_and_static_assets" time="1.068"><error message="failed on setup with &quot;AssertionError: docker command failed: build; see /home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build/docker.log&quot;">@pytest.fixture(scope="session")
     def built_image():
         evidence = ROOT / "test-results/container-build"
         engine = selected_engine()
@@ -15,10 +15,10 @@ python/tests/recovery/test_container.py:32: in docker
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = &lt;looking_glass_test_container.Engine object at 0x7fd1f587e900&gt;
+self = &lt;looking_glass_test_container.Engine object at 0x7fb13a67e900&gt;
 evidence = PosixPath('/home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build')
 timeout = 600, check = True
-arguments = ('build', '--pull', '-f', '/home/runner/work/Looking-Glass/Looking-Glass/Containerfile', '-t', 'looking-glass-test:7f4d1d34a9b34820bc8705f42e909ab9', ...)
+arguments = ('build', '--pull', '-f', '/home/runner/work/Looking-Glass/Looking-Glass/Containerfile', '-t', 'looking-glass-test:18630f297d0d4d6ca0ad00c99b0fbcb2', ...)
 
     def run(self, evidence, *arguments, timeout=60, check=True):
         evidence = Path(evidence)
@@ -55,10 +55,10 @@ python/tests/recovery/test_container.py:32: in docker
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = &lt;looking_glass_test_container.Engine object at 0x7fd1f587e900&gt;
+self = &lt;looking_glass_test_container.Engine object at 0x7fb13a67e900&gt;
 evidence = PosixPath('/home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build')
 timeout = 600, check = True
-arguments = ('build', '--pull', '-f', '/home/runner/work/Looking-Glass/Looking-Glass/Containerfile', '-t', 'looking-glass-test:7f4d1d34a9b34820bc8705f42e909ab9', ...)
+arguments = ('build', '--pull', '-f', '/home/runner/work/Looking-Glass/Looking-Glass/Containerfile', '-t', 'looking-glass-test:18630f297d0d4d6ca0ad00c99b0fbcb2', ...)
 
     def run(self, evidence, *arguments, timeout=60, check=True):
         evidence = Path(evidence)
@@ -78,4 +78,4 @@ arguments = ('build', '--pull', '-f', '/home/runner/work/Looking-Glass/Looking-G
 &gt;           raise AssertionError(f'{self.name} command failed: {arguments[0] if arguments else "(none)"}; see {log}')
 E           AssertionError: docker command failed: build; see /home/runner/work/Looking-Glass/Looking-Glass/test-results/container-build/docker.log
 
-python/looking_glass_test_container.py:33: AssertionError</error></testcase><testcase classname="python.tests.recovery.test_migration_interruption" name="test_interrupted_migration_rolls_back_and_retries[before-initialization]" time="0.141" /><testcase classname="python.tests.recovery.test_migration_interruption" name="test_interrupted_migration_rolls_back_and_retries[after-initialization]" time="0.138" /><testcase classname="python.tests.recovery.test_restart" name="test_restart_preserves_displayed_fog_and_access[graceful-restart]" time="3.102" /><testcase classname="python.tests.recovery.test_restart" name="test_restart_preserves_displayed_fog_and_access[committed-state-after-kill]" time="2.812" /></testsuite></testsuites>
+python/looking_glass_test_container.py:33: AssertionError</error></testcase><testcase classname="python.tests.recovery.test_migration_interruption" name="test_interrupted_migration_rolls_back_and_retries[before-initialization]" time="0.143" /><testcase classname="python.tests.recovery.test_migration_interruption" name="test_interrupted_migration_rolls_back_and_retries[after-initialization]" time="0.144" /><testcase classname="python.tests.recovery.test_restart" name="test_restart_preserves_displayed_fog_and_access[graceful-restart]" time="3.091" /><testcase classname="python.tests.recovery.test_restart" name="test_restart_preserves_displayed_fog_and_access[committed-state-after-kill]" time="2.732" /></testsuite></testsuites>
