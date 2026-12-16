@@ -1,0 +1,982 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- /__t/Python/3.14.10/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /__w/Looking-Glass/Looking-Glass
+plugins: anyio-4.16.0
+collecting ... collected 186 items
+
+python/tests/browser/test_campaign_batch_import.py::test_import_multiple_maps_and_separate_wall_files PASSED [  0%]
+python/tests/browser/test_campaign_batch_import.py::test_same_source_supplies_different_sets_to_existing_maps PASSED [  1%]
+python/tests/browser/test_campaign_batch_import.py::test_import_sources_only_and_assign_newly_uploaded_source PASSED [  1%]
+python/tests/browser/test_campaign_batch_import.py::test_partial_upload_failures_keep_successes PASSED [  2%]
+python/tests/browser/test_campaign_batch_import.py::test_sorted_sets_keep_original_import_indices PASSED [  2%]
+python/tests/browser/test_campaign_batch_import.py::test_source_change_clears_selection_and_inspect_failure_is_retryable PASSED [  3%]
+python/tests/browser/test_campaign_batch_import.py::test_failed_assignment_retains_selection_for_retry PASSED [  3%]
+python/tests/browser/test_campaign_batch_import.py::test_map_created_before_editor_failure_is_not_reported_as_failed_upload PASSED [  4%]
+python/tests/browser/test_campaign_batch_import.py::test_empty_upload_is_noop_and_apply_does_not_confirm PASSED [  4%]
+python/tests/browser/test_campaign_batch_import.py::test_labels_expose_uvtt_and_original_single_import_remains PASSED [  5%]
+python/tests/browser/test_editor_controls.py::test_editor_displays_map_and_walls_on_open PASSED [  5%]
+python/tests/browser/test_editor_controls.py::test_image_loads_even_if_metadata_fails_and_retry_recovers PASSED [  6%]
+python/tests/browser/test_editor_controls.py::test_show_hide_and_enable_disable_are_independent FAILED [  6%]
+python/tests/browser/test_editor_controls.py::test_reveal_offline_displays_warning_without_publishing PASSED [  7%]
+python/tests/browser/test_editor_controls.py::test_selection_restored_after_option_reload_and_page_reload PASSED [  8%]
+python/tests/browser/test_editor_controls.py::test_viewer_centers_revealed_bounds PASSED [  8%]
+python/tests/browser/test_editor_controls.py::test_collapsible_battle_sidebar_panels FAILED [  9%]
+python/tests/browser/test_editor_controls.py::test_wall_width_is_screen_constant_and_survives_reload FAILED [  9%]
+python/tests/browser/test_map_transitions.py::test_place_and_reposition_keeps_draft FAILED [ 10%]
+python/tests/browser/test_map_transitions.py::test_escape_cancels_placement FAILED [ 10%]
+python/tests/browser/test_passage_modal_layout.py::test_sidebar_defaults_and_legend_independence FAILED [ 11%]
+python/tests/browser/test_passage_modal_layout.py::test_footer_remains_visible_when_body_scrolls FAILED [ 11%]
+python/tests/browser/test_passage_modal_layout.py::test_inspection_does_not_activate_viewer FAILED [ 12%]
+python/tests/browser/test_passage_save_scopes.py::test_session_update_retains_pending_configuration PASSED [ 12%]
+python/tests/browser/test_portal_apply.py::test_apply_keeps_dialog_selection_and_position PASSED [ 13%]
+python/tests/browser/test_portal_apply.py::test_apply_noop_does_not_add_undo_or_change_pair_id PASSED [ 13%]
+python/tests/browser/test_portal_apply.py::test_continue_after_apply_rebases_and_each_apply_undoes_separately PASSED [ 14%]
+python/tests/browser/test_portal_apply.py::test_close_discards_only_edits_since_last_apply[close] PASSED [ 15%]
+python/tests/browser/test_portal_apply.py::test_close_discards_only_edits_since_last_apply[escape] PASSED [ 15%]
+python/tests/browser/test_portal_apply.py::test_partial_apply_can_be_completed_without_reopening PASSED [ 16%]
+python/tests/browser/test_portal_apply.py::test_stale_draft_error_does_not_close_or_apply PASSED [ 16%]
+python/tests/browser/test_portal_apply.py::test_overview_and_submit_focus_after_apply PASSED [ 17%]
+python/tests/browser/test_portal_apply.py::test_request_submit_retains_scroll_and_reports_pending_edits PASSED [ 17%]
+python/tests/browser/test_portal_apply.py::test_dirty_close_can_be_cancelled_without_losing_popup_edits PASSED [ 18%]
+python/tests/browser/test_portal_compass.py::test_compass_labels_on_map_panels_and_target_selector PASSED [ 18%]
+python/tests/browser/test_portal_compass.py::test_destination_selectable_and_converts_immediately[none] PASSED [ 19%]
+python/tests/browser/test_portal_compass.py::test_destination_selectable_and_converts_immediately[exit] PASSED [ 19%]
+python/tests/browser/test_portal_compass.py::test_destination_selectable_and_converts_immediately[unconfigured] PASSED [ 20%]
+python/tests/browser/test_portal_compass.py::test_both_not_demoted_and_entry_only_disabled PASSED [ 20%]
+python/tests/browser/test_portal_compass.py::test_cancel_none_conversion_and_undo PASSED [ 21%]
+python/tests/browser/test_portal_compass.py::test_diagonal_and_reversed_endpoint_labels PASSED [ 22%]
+python/tests/browser/test_portal_editor.py::test_initial_unconfigured_two_panels_portal_only PASSED [ 22%]
+python/tests/browser/test_portal_editor.py::test_entry_destination_save_and_reload PASSED [ 23%]
+python/tests/browser/test_portal_editor.py::test_partial_apply_blocks_save_and_keeps_edits_on_switch PASSED [ 23%]
+python/tests/browser/test_portal_editor.py::test_cancel_escape_and_batch_undo_redo PASSED [ 24%]
+python/tests/browser/test_portal_editor.py::test_configured_opposite_not_overwritten_and_shared_exit PASSED [ 24%]
+python/tests/browser/test_portal_editor.py::test_unpair_keeps_portal_sections_unconfigured PASSED [ 25%]
+python/tests/browser/test_portal_editor.py::test_newly_drawn_portal_has_unconfigured_sides PASSED [ 25%]
+python/tests/browser/test_portal_tools.py::test_move_portal_editor_with_drag_keyboard_and_center PASSED [ 26%]
+python/tests/browser/test_portal_tools.py::test_title_bar_stays_reachable_on_resize PASSED [ 26%]
+python/tests/browser/test_portal_tools.py::test_overview_button_lists_unconfigured_and_counterparts PASSED [ 27%]
+python/tests/browser/test_portal_tools.py::test_overview_does_not_undo_draft_or_submit PASSED [ 27%]
+python/tests/browser/test_portal_tools.py::test_admin_default_rotation_slider_pause_and_no_writes FAILED [ 28%]
+python/tests/browser/test_portal_tools.py::test_admin_viewport_visibility_and_reduced_motion FAILED [ 29%]
+python/tests/browser/test_portal_tools.py::test_admin_hidden_tab_and_disabled_admin_arrows_clear_overlay FAILED [ 29%]
+python/tests/browser/test_portal_tools.py::test_dynamic_secret_fields_keep_portal_actions_in_view PASSED [ 30%]
+python/tests/browser/test_portal_visibility.py::test_label_background_padding_and_screen_size[0.5] PASSED [ 30%]
+python/tests/browser/test_portal_visibility.py::test_label_background_padding_and_screen_size[1] PASSED [ 31%]
+python/tests/browser/test_portal_visibility.py::test_label_background_padding_and_screen_size[2.5] PASSED [ 31%]
+python/tests/browser/test_portal_visibility.py::test_background_paint_probe_rejects_missing_or_white_fill[none-0.5] PASSED [ 32%]
+python/tests/browser/test_portal_visibility.py::test_background_paint_probe_rejects_missing_or_white_fill[none-1] PASSED [ 32%]
+python/tests/browser/test_portal_visibility.py::test_background_paint_probe_rejects_missing_or_white_fill[none-2.5] PASSED [ 33%]
+python/tests/browser/test_portal_visibility.py::test_background_paint_probe_rejects_missing_or_white_fill[#fff-0.5] PASSED [ 33%]
+python/tests/browser/test_portal_visibility.py::test_background_paint_probe_rejects_missing_or_white_fill[#fff-1] PASSED [ 34%]
+python/tests/browser/test_portal_visibility.py::test_background_paint_probe_rejects_missing_or_white_fill[#fff-2.5] PASSED [ 34%]
+python/tests/browser/test_portal_visibility.py::test_label_layer_on_top_and_clicks_still_edit PASSED [ 35%]
+python/tests/browser/test_portal_visibility.py::test_long_section_labels_fit_their_backgrounds PASSED [ 36%]
+python/tests/browser/test_portal_visibility.py::test_admin_highlight_phases_have_distinct_color_and_outline FAILED [ 36%]
+python/tests/browser/test_portal_visibility.py::test_admin_reduced_motion_is_bright_and_steady FAILED [ 37%]
+python/tests/browser/test_room_import_select_width.py::test_long_imported_room_names_do_not_widen_the_dropdown PASSED [ 37%]
+python/tests/browser/test_room_note_recovery_ui.py::test_explicit_cancel_and_recovery_preserve_archive_and_viewer PASSED [ 38%]
+python/tests/browser/test_room_note_recovery_ui.py::test_stale_recovery_preserves_preview_and_requires_explicit_reinspection PASSED [ 38%]
+python/tests/browser/test_room_note_recovery_ui.py::test_pagination_preserves_selected_source_and_makes_no_recovery_request PASSED [ 39%]
+python/tests/browser/test_saved_wall_sources.py::test_initializes_without_optional_pack_controls PASSED [ 39%]
+python/tests/browser/test_saved_wall_sources.py::test_alphabetical_natural_order_preserves_original_indices PASSED [ 40%]
+python/tests/browser/test_saved_wall_sources.py::test_changing_source_clears_previous_wall_selection PASSED [ 40%]
+python/tests/browser/test_saved_wall_sources.py::test_inspection_error_recovers_and_cannot_apply_stale_walls PASSED [ 41%]
+python/tests/browser/test_saved_wall_sources.py::test_save_selects_new_source_without_optional_controls PASSED [ 41%]
+python/tests/browser/test_saved_wall_sources.py::test_optional_pack_controls_remain_opt_in_and_reset_on_selection PASSED [ 42%]
+python/tests/browser/test_saved_wall_sources.py::test_partial_pack_controls_do_not_block_wall_selection PASSED [ 43%]
+python/tests/browser/test_saved_wall_sources.py::test_no_wall_sets_cannot_be_applied PASSED [ 43%]
+python/tests/browser/test_saved_wall_sources.py::test_untrusted_names_are_option_text_not_html PASSED [ 44%]
+python/tests/browser/test_saved_wall_sources.py::test_delete_leaves_empty_library_usable_for_another_upload PASSED [ 44%]
+python/tests/browser/test_secondary_click.py::test_stationary_click_uses_mode_or_its_inverse[reveal-left-reveal] FAILED [ 45%]
+python/tests/browser/test_secondary_click.py::test_stationary_click_uses_mode_or_its_inverse[reveal-right-hide] FAILED [ 45%]
+python/tests/browser/test_secondary_click.py::test_stationary_click_uses_mode_or_its_inverse[hide-left-hide] FAILED [ 46%]
+python/tests/browser/test_secondary_click.py::test_stationary_click_uses_mode_or_its_inverse[hide-right-reveal] FAILED [ 46%]
+python/tests/browser/test_secondary_click.py::test_right_drag_pans_without_editing_fog FAILED [ 47%]
+python/tests/browser/test_secondary_click.py::test_space_right_drag_does_not_edit_fog FAILED [ 47%]
+python/tests/browser/test_secondary_click.py::test_middle_click_does_not_edit_fog FAILED [ 48%]
+python/tests/browser/test_secondary_click.py::test_startup_refresh_recovers_without_blanking_players FAILED [ 48%]
+python/tests/browser/test_secondary_click.py::test_pointer_cancel_never_edits_fog FAILED [ 49%]
+python/tests/browser/test_secondary_click.py::test_default_panzoom_does_not_emit_secondary_taps PASSED [ 50%]
+python/tests/browser/test_travel_approval.py::test_approval_labels_follow_each_fresh_preview FAILED [ 50%]
+python/tests/browser/test_travel_return.py::test_back_and_escape_keep_pending_passage_fields FAILED [ 51%]
+python/tests/browser/test_ui_refinement.py::test_no_reveals_resets_without_prompt_and_rechecks_next_selection PASSED [ 51%]
+python/tests/browser/test_ui_refinement.py::test_reveals_prompt_and_then_reset_after_new_empty_check PASSED [ 52%]
+python/tests/browser/test_ui_refinement.py::test_checkpoint_error_does_not_reset_or_display PASSED [ 52%]
+python/tests/browser/test_ui_refinement.py::test_source_apply_has_no_confirmation_and_preserves_index PASSED [ 53%]
+python/tests/browser/test_ui_refinement.py::test_batch_one_progress_line_total_and_exact_four_second_clear PASSED [ 53%]
+python/tests/browser/test_ui_refinement.py::test_batch_apply_does_not_confirm PASSED [ 54%]
+python/tests/browser/test_ui_refinement.py::test_removed_one_off_section_has_no_dangling_editor_handlers PASSED [ 54%]
+python/tests/browser/test_upload_busy.py::test_upload_busy_browser_regression PASSED [ 55%]
+python/tests/browser/test_viewer_delayed_responses.py::test_old_state_headers_cannot_revert_newer_display PASSED [ 55%]
+python/tests/browser/test_viewer_delayed_responses.py::test_old_state_json_cannot_revert_newer_display PASSED [ 56%]
+python/tests/browser/test_viewer_delayed_responses.py::test_old_image_cannot_replace_newer_scene[same-map] PASSED [ 56%]
+python/tests/browser/test_viewer_delayed_responses.py::test_old_image_cannot_replace_newer_scene[other-map] PASSED [ 57%]
+python/tests/browser/test_viewer_delayed_responses.py::test_old_image_cannot_replace_newer_scene[blank] PASSED [ 58%]
+python/tests/browser/test_viewer_delayed_responses.py::test_current_delayed_image_is_not_ready_before_decode PASSED [ 58%]
+python/tests/browser/test_viewer_delayed_responses.py::test_delayed_failed_image_retries_without_version_change_or_reload PASSED [ 59%]
+python/tests/browser/test_wall_edit_dialog.py::test_outside_add_click_places_dot_and_segment_at_nearest_image_edge[outside0-edge0] PASSED [ 59%]
+python/tests/browser/test_wall_edit_dialog.py::test_outside_add_click_places_dot_and_segment_at_nearest_image_edge[outside1-edge1] PASSED [ 60%]
+python/tests/browser/test_wall_edit_dialog.py::test_outside_add_click_places_dot_and_segment_at_nearest_image_edge[outside2-edge2] PASSED [ 60%]
+python/tests/browser/test_wall_edit_dialog.py::test_outside_add_click_places_dot_and_segment_at_nearest_image_edge[outside3-edge3] PASSED [ 61%]
+python/tests/browser/test_wall_edit_dialog.py::test_outside_add_click_places_dot_and_segment_at_nearest_image_edge[outside4-edge4] PASSED [ 61%]
+python/tests/browser/test_wall_edit_dialog.py::test_outside_add_click_places_dot_and_segment_at_nearest_image_edge[outside5-edge5] PASSED [ 62%]
+python/tests/browser/test_wall_edit_dialog.py::test_outside_add_click_places_dot_and_segment_at_nearest_image_edge[outside6-edge6] PASSED [ 62%]
+python/tests/browser/test_wall_edit_dialog.py::test_outside_add_click_places_dot_and_segment_at_nearest_image_edge[outside7-edge7] PASSED [ 63%]
+python/tests/browser/test_wall_edit_dialog.py::test_snapping_to_imported_outside_endpoint_stays_on_image_edge PASSED [ 63%]
+python/tests/browser/test_wall_edit_dialog.py::test_clamping_uses_image_edges_after_zoom_not_viewport_edges[0.5] PASSED [ 64%]
+python/tests/browser/test_wall_edit_dialog.py::test_clamping_uses_image_edges_after_zoom_not_viewport_edges[2] PASSED [ 65%]
+python/tests/browser/test_wall_edit_dialog.py::test_selecting_outside_imported_wall_clamps_dialog_not_draft_until_apply[cancel] PASSED [ 65%]
+python/tests/browser/test_wall_edit_dialog.py::test_selecting_outside_imported_wall_clamps_dialog_not_draft_until_apply[escape] PASSED [ 66%]
+python/tests/browser/test_wall_edit_dialog.py::test_selecting_outside_imported_wall_clamps_dialog_not_draft_until_apply[apply] PASSED [ 66%]
+python/tests/browser/test_wall_edit_dialog.py::test_typed_outside_coordinates_clamp_and_save_with_existing_type_rules[wall] PASSED [ 67%]
+python/tests/browser/test_wall_edit_dialog.py::test_typed_outside_coordinates_clamp_and_save_with_existing_type_rules[door] PASSED [ 67%]
+python/tests/browser/test_wall_edit_dialog.py::test_typed_outside_coordinates_clamp_and_save_with_existing_type_rules[secret] PASSED [ 68%]
+python/tests/browser/test_wall_edit_dialog.py::test_typed_outside_coordinates_clamp_and_save_with_existing_type_rules[window] PASSED [ 68%]
+python/tests/browser/test_wall_edit_dialog.py::test_typed_outside_coordinates_clamp_and_save_with_existing_type_rules[invisible] PASSED [ 69%]
+python/tests/browser/test_wall_edit_dialog.py::test_typed_outside_coordinates_clamp_and_save_with_existing_type_rules[ethereal] PASSED [ 69%]
+python/tests/browser/test_wall_edit_dialog.py::test_clamped_edit_is_one_undo_redo_operation PASSED [ 70%]
+python/tests/browser/test_wall_edit_dialog.py::test_coincident_endpoints_after_clamping_are_rejected PASSED [ 70%]
+python/tests/browser/test_wall_edit_dialog.py::test_missing_coordinates_still_rejected_and_focus_stays_in_dialog PASSED [ 71%]
+python/tests/browser/test_wall_edit_dialog.py::test_unchanged_in_bounds_values_remain_noop_and_full_precision PASSED [ 72%]
+python/tests/browser/test_wall_edit_dialog.py::test_ctrl_shortcut_contextmenu_and_download_keep_working PASSED [ 72%]
+python/tests/browser/test_wall_edit_dialog.py::test_width_stays_screen_relative_after_clamp PASSED [ 73%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_ctrl_left_click_opens_existing_dialog_without_primary_action[add] PASSED [ 73%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_ctrl_left_click_opens_existing_dialog_without_primary_action[remove] PASSED [ 74%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_ctrl_left_click_opens_existing_dialog_without_primary_action[type] PASSED [ 74%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_ctrl_left_click_opens_existing_dialog_without_primary_action[edit] PASSED [ 75%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_contextmenu_is_cancelled_in_viewport_and_modal_even_after_open PASSED [ 75%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_contextmenu_remains_available_outside_map_and_popup PASSED [ 76%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_drag_pans_and_does_not_open_or_edit[right] PASSED [ 76%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_drag_pans_and_does_not_open_or_edit[ctrl-left] PASSED [ 77%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_ctrl_click_miss_and_pending_start_behavior PASSED [ 77%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_ctrl_click_apply_still_one_undoable_draft_change PASSED [ 78%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_unmodified_left_click_preserves_primary_tools[add] PASSED [ 79%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_unmodified_left_click_preserves_primary_tools[remove] PASSED [ 79%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_unmodified_left_click_preserves_primary_tools[type] PASSED [ 80%]
+python/tests/browser/test_wall_edit_shortcuts.py::test_unmodified_left_click_preserves_primary_tools[edit] PASSED [ 80%]
+python/tests/browser/test_wall_endpoint_drag.py::test_corner_drag_moves_all_joined_walls_and_saves PASSED [ 81%]
+python/tests/browser/test_wall_endpoint_drag.py::test_alt_drag_detaches_the_wall_nearest_the_pointer[press0-0-1] PASSED [ 81%]
+python/tests/browser/test_wall_endpoint_drag.py::test_alt_drag_detaches_the_wall_nearest_the_pointer[press1-1-0] PASSED [ 82%]
+python/tests/browser/test_wall_endpoint_drag.py::test_single_step_undo_redo_and_escape_cancel PASSED [ 82%]
+python/tests/browser/test_wall_endpoint_drag.py::test_drag_works_in_every_tool_without_the_tool_action[add] PASSED [ 83%]
+python/tests/browser/test_wall_endpoint_drag.py::test_drag_works_in_every_tool_without_the_tool_action[remove] PASSED [ 83%]
+python/tests/browser/test_wall_endpoint_drag.py::test_drag_works_in_every_tool_without_the_tool_action[type] PASSED [ 84%]
+python/tests/browser/test_wall_endpoint_drag.py::test_drag_works_in_every_tool_without_the_tool_action[edit] PASSED [ 84%]
+python/tests/browser/test_wall_endpoint_drag.py::test_press_away_from_endpoints_still_pans_and_click_keeps_tool PASSED [ 85%]
+python/tests/browser/test_wall_endpoint_drag.py::test_snap_and_image_clamp_apply_on_release PASSED [ 86%]
+python/tests/browser/test_wall_endpoint_drag.py::test_zero_length_result_is_rejected PASSED [ 86%]
+python/tests/browser/test_wall_endpoint_drag.py::test_hover_shows_a_grab_cursor_on_endpoints_only PASSED [ 87%]
+python/tests/browser/test_wall_endpoint_drag.py::test_paired_portal_endpoint_drag_keeps_its_pairing[walls0] PASSED [ 87%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_click_opens_modal_from_any_tool_without_primary_action[add] PASSED [ 88%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_click_opens_modal_from_any_tool_without_primary_action[remove] PASSED [ 88%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_click_opens_modal_from_any_tool_without_primary_action[type] PASSED [ 89%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_click_opens_modal_from_any_tool_without_primary_action[edit] PASSED [ 89%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_drag_pans_without_opening_or_mutating[add] PASSED [ 90%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_drag_pans_without_opening_or_mutating[remove] PASSED [ 90%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_drag_pans_without_opening_or_mutating[type] PASSED [ 91%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_drag_pans_without_opening_or_mutating[edit] PASSED [ 91%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_click_apply_undo_redo_uses_existing_draft_workflow PASSED [ 92%]
+python/tests/browser/test_wall_right_click_edit.py::test_right_click_cancels_pending_start_only_when_wall_hit PASSED [ 93%]
+python/tests/browser/test_wall_right_click_edit.py::test_hit_tolerance_is_screen_pixels_after_zoom PASSED [ 93%]
+python/tests/browser/test_wall_right_click_edit.py::test_small_pointer_jitter_opens_dialog_but_cancelled_pointer_does_not PASSED [ 94%]
+python/tests/browser/test_wall_right_click_edit.py::test_primary_click_keeps_selected_tool_behavior[add] PASSED [ 94%]
+python/tests/browser/test_wall_right_click_edit.py::test_primary_click_keeps_selected_tool_behavior[remove] PASSED [ 95%]
+python/tests/browser/test_wall_right_click_edit.py::test_primary_click_keeps_selected_tool_behavior[type] PASSED [ 95%]
+python/tests/browser/test_wall_right_click_edit.py::test_primary_click_keeps_selected_tool_behavior[edit] PASSED [ 96%]
+python/tests/browser/test_wall_width_consistency.py::test_widths_match_between_editors_at_every_zoom[400] FAILED [ 96%]
+python/tests/browser/test_wall_width_consistency.py::test_widths_match_between_editors_at_every_zoom[4000] FAILED [ 97%]
+python/tests/browser/test_wall_width_followup.py::test_native_drag_changes_label_and_painted_stroke_before_any_edit[battle] FAILED [ 97%]
+python/tests/browser/test_wall_width_followup.py::test_native_drag_changes_label_and_painted_stroke_before_any_edit[wall] PASSED [ 98%]
+python/tests/browser/test_wall_width_followup.py::test_keyboard_width_zoom_and_reload[battle] FAILED [ 98%]
+python/tests/browser/test_wall_width_followup.py::test_keyboard_width_zoom_and_reload[wall] PASSED [ 99%]
+python/tests/browser/test_wall_width_followup.py::test_sources_and_legend_are_independent_siblings FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_show_hide_and_enable_disable_are_independent _______________
+
+page = <Page url='http://looking-glass.test/maps/1'>
+
+    def test_show_hide_and_enable_disable_are_independent(page):
+        state=editor(page)
+        pw.expect(page.locator('#walls-svg path')).to_have_count(2)
+        page.uncheck('[data-wall-show="wall"]')
+        assert page.locator('#walls-svg .w-wall').count()==0
+>       assert state['posts']==[]
+E       AssertionError: assert [('/api/maps/...changes', {})] == []
+E         
+E         Left contains one more item: ('/api/maps/1/scrying-glass/changes', {})
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     (
+E         +         '/api/maps/1/scrying-glass/changes',
+E         +         {},
+E         +     ),
+E         + ]
+
+python/tests/browser/test_editor_controls.py:89: AssertionError
+____________________ test_collapsible_battle_sidebar_panels ____________________
+
+page = <Page url='http://looking-glass.test/maps/1'>
+
+    def test_collapsible_battle_sidebar_panels(page):
+        state = editor(page)
+        pw.expect(page.locator('#walls-svg path')).to_have_count(2)
+        for panel, control in (("players-panel", "btn-show"), ("fog-panel", "fog-opacity"), ("wall-legend", "apply-wall-types"), ("walls-panel", "wall-width")):
+            details = page.locator(f"#{panel}")
+            summary = page.locator(f"#{panel} > summary")
+            if not details.evaluate("el => el.open"):
+                summary.click()
+            pw.expect(page.locator(f"#{control}")).to_be_visible()
+            summary.click()
+            pw.expect(page.locator(f"#{control}")).to_be_hidden()
+            summary.click()
+            pw.expect(page.locator(f"#{control}")).to_be_visible()
+>       assert not state['posts'] and not state['errors']
+E       AssertionError: assert (not [('/api/maps/1/scrying-glass/changes', {})])
+
+python/tests/browser/test_editor_controls.py:141: AssertionError
+____________ test_wall_width_is_screen_constant_and_survives_reload ____________
+
+page = <Page url='http://looking-glass.test/maps/1'>
+
+    def test_wall_width_is_screen_constant_and_survives_reload(page):
+        state = editor(page)
+        pw.expect(page.locator('#walls-svg path')).to_have_count(2)
+        page.locator('#wall-width').evaluate("el => { el.value = '4'; el.dispatchEvent(new Event('input', {bubbles:true})); }")
+        _expect_wall_screen_width(page)
+        page.click('#zoom-in')
+        _expect_wall_screen_width(page)
+>       assert not state['posts'] and not state['errors']
+E       AssertionError: assert (not [('/api/maps/1/scrying-glass/changes', {})])
+
+python/tests/browser/test_editor_controls.py:179: AssertionError
+____________________ test_place_and_reposition_keeps_draft _____________________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_place_and_reposition_keeps_draft(admin):
+        page,posts,data=admin
+        page.locator("#map-passages-panel > summary").click()
+        page.locator("#transition-add").click()
+        point=page.evaluate("()=>{const p=window.testPZ,r=document.getElementById('viewport').getBoundingClientRect();return {x:r.left+p.x+100*p.scale,y:r.top+p.y+100*p.scale};}")
+        page.mouse.click(point["x"],point["y"])
+        expect(page.locator("#transition-editor")).to_be_visible()
+>       assert abs(float(page.locator("#tr-x").input_value())-100)<2 and not posts
+E       AssertionError: assert (0.0 < 2 and not [('/api/maps/1/scrying-glass/changes', {})])
+E        +  where 0.0 = abs((100.0 - 100))
+E        +    where 100.0 = float('100.00')
+E        +      where '100.00' = input_value()
+E        +        where input_value = <Locator frame=<Frame name= url='http://looking-glass.test/maps/1'> selector='#tr-x'>.input_value
+E        +          where <Locator frame=<Frame name= url='http://looking-glass.test/maps/1'> selector='#tr-x'> = locator('#tr-x')
+E        +            where locator = <Page url='http://looking-glass.test/maps/1'>.locator
+
+python/tests/browser/test_map_transitions.py:13: AssertionError
+________________________ test_escape_cancels_placement _________________________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_escape_cancels_placement(admin):
+        page,posts,data=admin
+        page.locator("#map-passages-panel > summary").click()
+        page.locator("#transition-add").click();page.keyboard.press("Escape")
+        expect(page.locator("#transition-status")).to_contain_text("cancelled")
+>       assert not posts
+E       AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_map_transitions.py:26: AssertionError
+________________ test_sidebar_defaults_and_legend_independence _________________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_sidebar_defaults_and_legend_independence(admin):
+        page,posts,data=admin
+        expect(page.locator('details[name="fog-editor-panels"][open]')).to_have_count(0)
+        expect(page.locator("#wall-legend")).to_have_attribute("open","")
+        page.locator("#map-passages-panel > summary").click()
+        page.locator("#walls-panel > summary").click()
+        expect(page.locator("#map-passages-panel")).not_to_have_attribute("open","")
+        expect(page.locator("#wall-legend")).to_have_attribute("open","")
+        page.locator("#wall-legend > summary").click()
+        page.locator("#fog-panel > summary").click()
+        expect(page.locator("#wall-legend")).not_to_have_attribute("open","")
+        expect(page.locator('details[name="fog-editor-panels"][open]')).to_have_count(1)
+>       assert not posts
+E       AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_passage_modal_layout.py:18: AssertionError
+________________ test_footer_remains_visible_when_body_scrolls _________________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_footer_remains_visible_when_body_scrolls(admin):
+        page,posts,data=admin
+        page.set_viewport_size(dict(width=1100,height=650))
+        page.locator("#map-passages-panel > summary").click()
+        page.locator("#transition-add").click()
+        page.evaluate("()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))")
+        # Place through screen coordinates after fitting the map.
+        page.locator("#transition-add").click()
+        point=page.evaluate("()=>{const p=window.testPZ,r=document.getElementById('viewport').getBoundingClientRect();return {x:r.left+p.x+100*p.scale,y:r.top+p.y+100*p.scale};}")
+        page.mouse.click(point["x"],point["y"])
+        expect(page.locator("#transition-editor")).to_be_visible()
+        footer=page.locator("#transition-editor .transition-actions")
+        before=footer.bounding_box()
+        page.locator("#transition-editor .transition-body").evaluate("e=>e.scrollTop=e.scrollHeight")
+        after=footer.bounding_box()
+        assert abs(before["y"]-after["y"])<2
+        assert after["y"]>=0 and after["y"]+after["height"]<=650
+        expect(page.locator("#tr-close")).to_be_in_viewport()
+        expect(page.locator('#transition-form button[type="submit"]')).to_be_in_viewport()
+>       assert not posts
+E       AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_passage_modal_layout.py:40: AssertionError
+___________________ test_inspection_does_not_activate_viewer ___________________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_inspection_does_not_activate_viewer(admin):
+        page,posts,data=admin
+        payload=dict(ok=True,active_map_id=1,maps=[dict(id=1,name="M",viewer_transition_markers=1,viewer_transition_labels=1),dict(id=2,name="Upper")],endpoints=[
+            dict(id="a",map_id=1,name="Source",player_label="Up",kind="stairs",x=100,y=100,visibility="discovered",availability="usable",current_visibility="discovered",current_availability="usable",arrival="preserve",notes="",destination_id="b",revision=1),
+            dict(id="b",map_id=2,name="Target",kind="stairs",x=100,y=100,revision=1)])
+        page.route("**/api/campaigns/4/transitions",lambda r:r.fulfill(json=payload))
+        page.evaluate("()=>window.dispatchEvent(new Event('focus'))")
+        page.locator("#map-passages-panel > summary").click()
+        page.locator("#transition-list button").first.click()
+        destination_url = "**/maps/2"
+        def destination(route):
+            assert route.request.method == "GET"
+            route.fulfill(content_type="text/html", body="<!doctype html><meta charset='utf-8'><title>Destination inspection</title><p>Upper</p>")
+        page.context.route(destination_url, destination)
+        target = None
+        try:
+            with page.context.expect_page() as new_page:
+                page.get_by_role("button",name="Inspect destination").click()
+            target = new_page.value
+            target.wait_for_url(destination_url)
+            expect(target).to_have_title("Destination inspection")
+            expect(page.locator("#map-display-dialog")).not_to_be_visible()
+            expect(page.locator("#transition-editor")).to_be_visible()
+>           assert not posts
+E           AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_passage_modal_layout.py:66: AssertionError
+____________ test_admin_default_rotation_slider_pause_and_no_writes ____________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_admin_default_rotation_slider_pause_and_no_writes(admin):
+        page,posts,data=admin;overlay=page.locator("#portal-cycle-overlay")
+        page.locator("#fog-panel > summary").click()
+        assert page.locator("#portal-cycle-seconds").input_value()=="5"
+        expect(overlay.locator("polygon")).to_have_count(2)
+        original=overlay.get_attribute("data-route-id")
+        page.locator("#portal-cycle-seconds").evaluate("e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));}")
+        page.wait_for_function("old=>document.getElementById('portal-cycle-overlay').dataset.routeId!==old",arg=original)
+        page.locator("#portal-cycle-enabled").uncheck();expect(overlay.locator("polygon")).to_have_count(0)
+        assert "paused" in page.locator("#portal-cycle-status").text_content()
+        assert overlay.evaluate("e=>getComputedStyle(e).pointerEvents")=="none"
+        assert page.locator("#door-arrows").evaluate("e=>e.naturalWidth")==400
+>       assert not posts
+E       AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_portal_tools.py:112: AssertionError
+______________ test_admin_viewport_visibility_and_reduced_motion _______________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_admin_viewport_visibility_and_reduced_motion(admin):
+        page,posts,data=admin;page.emulate_media(reduced_motion="reduce")
+        expect(page.locator("#portal-cycle-overlay polygon")).to_have_count(2)
+        expect(page.locator("#portal-cycle-overlay polygon").first).to_have_css("animation-name", "none")
+        page.evaluate("()=>{window.testPZ.x=10000;window.testPZ.apply();}")
+        expect(page.locator("#portal-cycle-overlay polygon")).to_have_count(0)
+        page.evaluate("()=>window.testPZ.fit()")
+        expect(page.locator("#portal-cycle-overlay polygon")).to_have_count(2)
+>       assert not posts
+E       AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_portal_tools.py:123: AssertionError
+________ test_admin_hidden_tab_and_disabled_admin_arrows_clear_overlay _________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_admin_hidden_tab_and_disabled_admin_arrows_clear_overlay(admin):
+        page,posts,data=admin
+        page.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));}")
+        expect(page.locator("#portal-cycle-overlay polygon")).to_have_count(0)
+        page.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));}")
+        expect(page.locator("#portal-cycle-overlay polygon")).to_have_count(2)
+        data["door_arrows_enabled"]=False;data["fog_version"]+=1
+        page.locator("#retry-map-load").click()
+        expect(page.locator("#portal-cycle-overlay polygon")).to_have_count(0)
+>       assert not posts
+E       AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_portal_tools.py:135: AssertionError
+_________ test_admin_highlight_phases_have_distinct_color_and_outline __________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_admin_highlight_phases_have_distinct_color_and_outline(admin):
+        page,posts,data=admin
+        first=phase(page,100);second=phase(page,800)
+        assert len(first)==len(second)==2
+        for value in first:
+            assert value["fill"]=="rgb(255, 234, 0)" and value["stroke"]=="rgb(0, 0, 0)"
+            assert value["opacity"]=="1" and value["width"]=="4px" and value["vector"]=="non-scaling-stroke"
+        for value in second:
+            assert value["fill"]=="rgb(21, 56, 208)" and value["stroke"]=="rgb(255, 255, 255)"
+            assert value["opacity"]=="1"
+        # Reject captures invalidated by redraw, not captures with incorrect colors.
+        for time,rgb in [(100,(255,234,0)),(800,(21,56,208))]:
+            image,point=phase_screenshot(page,time)
+            pixel=image.getpixel(tuple(point));assert all(abs(a-b)<=3 for a,b in zip(pixel,rgb)),(pixel,rgb)
+        overlay=page.locator("#portal-cycle-overlay")
+        assert overlay.evaluate("e=>getComputedStyle(e).pointerEvents")=="none"
+        assert "url(" in overlay.evaluate("e=>getComputedStyle(e).maskImage")
+>       assert not posts
+E       AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_portal_visibility.py:177: AssertionError
+________________ test_admin_reduced_motion_is_bright_and_steady ________________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_admin_reduced_motion_is_bright_and_steady(admin):
+        page, posts, data = admin
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_function(
+            "window.matchMedia('(prefers-reduced-motion: reduce)').matches",
+            timeout=5000,
+        )
+        polygons = page.locator("#portal-cycle-overlay polygon")
+        expect(polygons).to_have_count(2, timeout=5000)
+        # Media emulation and computed-style updates need not settle in one turn.
+        # Locator assertions wait for each exact value and report actual CSS on failure.
+        for index in range(2):
+            polygon = polygons.nth(index)
+            expect(polygon).to_have_css("animation-name", "none", timeout=5000)
+            expect(polygon).to_have_css("fill", "rgb(255, 234, 0)", timeout=5000)
+            expect(polygon).to_have_css("stroke", "rgb(0, 0, 0)", timeout=5000)
+            expect(polygon).to_have_css("opacity", "1", timeout=5000)
+>       assert not posts
+E       AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_portal_visibility.py:197: AssertionError
+______ test_stationary_click_uses_mode_or_its_inverse[reveal-left-reveal] ______
+
+page = <Page url='http://looking-glass.test/maps/1'>, mode = 'reveal'
+button = 'left', expected = 'reveal'
+
+    @pytest.mark.parametrize('mode,button,expected',[
+        ('reveal','left','reveal'),('reveal','right','hide'),
+        ('hide','left','hide'),('hide','right','reveal')])
+    def test_stationary_click_uses_mode_or_its_inverse(page,mode,button,expected):
+        state=boot(page);page.locator('#fog-panel > summary').click();page.check(f'input[name="mode"][value="{mode}"]')
+        page.locator('#viewport').click(button=button,position={'x':400,'y':200})
+        page.wait_for_timeout(450)
+>       assert state['posts']==[f'/api/maps/1/{expected}']
+E       AssertionError: assert ['/api/maps/1...aps/1/reveal'] == ['/api/maps/1/reveal']
+E         
+E         At index 0 diff: '/api/maps/1/scrying-glass/changes' != '/api/maps/1/reveal'
+E         Left contains one more item: '/api/maps/1/reveal'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         +     '/api/maps/1/scrying-glass/changes',
+E               '/api/maps/1/reveal',
+E           ]
+
+python/tests/browser/test_secondary_click.py:71: AssertionError
+______ test_stationary_click_uses_mode_or_its_inverse[reveal-right-hide] _______
+
+page = <Page url='http://looking-glass.test/maps/1'>, mode = 'reveal'
+button = 'right', expected = 'hide'
+
+    @pytest.mark.parametrize('mode,button,expected',[
+        ('reveal','left','reveal'),('reveal','right','hide'),
+        ('hide','left','hide'),('hide','right','reveal')])
+    def test_stationary_click_uses_mode_or_its_inverse(page,mode,button,expected):
+        state=boot(page);page.locator('#fog-panel > summary').click();page.check(f'input[name="mode"][value="{mode}"]')
+        page.locator('#viewport').click(button=button,position={'x':400,'y':200})
+        page.wait_for_timeout(450)
+>       assert state['posts']==[f'/api/maps/1/{expected}']
+E       AssertionError: assert ['/api/maps/1.../maps/1/hide'] == ['/api/maps/1/hide']
+E         
+E         At index 0 diff: '/api/maps/1/scrying-glass/changes' != '/api/maps/1/hide'
+E         Left contains one more item: '/api/maps/1/hide'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         +     '/api/maps/1/scrying-glass/changes',
+E               '/api/maps/1/hide',
+E           ]
+
+python/tests/browser/test_secondary_click.py:71: AssertionError
+________ test_stationary_click_uses_mode_or_its_inverse[hide-left-hide] ________
+
+page = <Page url='http://looking-glass.test/maps/1'>, mode = 'hide'
+button = 'left', expected = 'hide'
+
+    @pytest.mark.parametrize('mode,button,expected',[
+        ('reveal','left','reveal'),('reveal','right','hide'),
+        ('hide','left','hide'),('hide','right','reveal')])
+    def test_stationary_click_uses_mode_or_its_inverse(page,mode,button,expected):
+        state=boot(page);page.locator('#fog-panel > summary').click();page.check(f'input[name="mode"][value="{mode}"]')
+        page.locator('#viewport').click(button=button,position={'x':400,'y':200})
+        page.wait_for_timeout(450)
+>       assert state['posts']==[f'/api/maps/1/{expected}']
+E       AssertionError: assert ['/api/maps/1.../maps/1/hide'] == ['/api/maps/1/hide']
+E         
+E         At index 0 diff: '/api/maps/1/scrying-glass/changes' != '/api/maps/1/hide'
+E         Left contains one more item: '/api/maps/1/hide'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         +     '/api/maps/1/scrying-glass/changes',
+E               '/api/maps/1/hide',
+E           ]
+
+python/tests/browser/test_secondary_click.py:71: AssertionError
+______ test_stationary_click_uses_mode_or_its_inverse[hide-right-reveal] _______
+
+page = <Page url='http://looking-glass.test/maps/1'>, mode = 'hide'
+button = 'right', expected = 'reveal'
+
+    @pytest.mark.parametrize('mode,button,expected',[
+        ('reveal','left','reveal'),('reveal','right','hide'),
+        ('hide','left','hide'),('hide','right','reveal')])
+    def test_stationary_click_uses_mode_or_its_inverse(page,mode,button,expected):
+        state=boot(page);page.locator('#fog-panel > summary').click();page.check(f'input[name="mode"][value="{mode}"]')
+        page.locator('#viewport').click(button=button,position={'x':400,'y':200})
+        page.wait_for_timeout(450)
+>       assert state['posts']==[f'/api/maps/1/{expected}']
+E       AssertionError: assert ['/api/maps/1...aps/1/reveal'] == ['/api/maps/1/reveal']
+E         
+E         At index 0 diff: '/api/maps/1/scrying-glass/changes' != '/api/maps/1/reveal'
+E         Left contains one more item: '/api/maps/1/reveal'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         +     '/api/maps/1/scrying-glass/changes',
+E               '/api/maps/1/reveal',
+E           ]
+
+python/tests/browser/test_secondary_click.py:71: AssertionError
+___________________ test_right_drag_pans_without_editing_fog ___________________
+
+page = <Page url='http://looking-glass.test/maps/1'>
+
+    def test_right_drag_pans_without_editing_fog(page):
+        state=boot(page);vp=page.locator('#viewport').bounding_box()
+        before=page.locator('#stage').evaluate('el=>el.style.transform')
+        page.mouse.move(vp['x']+300,vp['y']+200);page.mouse.down(button='right')
+        page.mouse.move(vp['x']+380,vp['y']+240,steps=8);page.mouse.up(button='right')
+        assert page.locator('#stage').evaluate('el=>el.style.transform')!=before
+>       assert state['posts']==[]
+E       AssertionError: assert ['/api/maps/1...lass/changes'] == []
+E         
+E         Left contains one more item: '/api/maps/1/scrying-glass/changes'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     '/api/maps/1/scrying-glass/changes',
+E         + ]
+
+python/tests/browser/test_secondary_click.py:86: AssertionError
+___________________ test_space_right_drag_does_not_edit_fog ____________________
+
+page = <Page url='http://looking-glass.test/maps/1'>
+
+    def test_space_right_drag_does_not_edit_fog(page):
+        state=boot(page);vp=page.locator('#viewport').bounding_box()
+        page.keyboard.down('Space');page.mouse.move(vp['x']+300,vp['y']+200)
+        page.mouse.down(button='right');page.mouse.move(vp['x']+350,vp['y']+200,steps=5)
+        page.mouse.up(button='right');page.keyboard.up('Space')
+>       assert state['posts']==[]
+E       AssertionError: assert ['/api/maps/1...lass/changes'] == []
+E         
+E         Left contains one more item: '/api/maps/1/scrying-glass/changes'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     '/api/maps/1/scrying-glass/changes',
+E         + ]
+
+python/tests/browser/test_secondary_click.py:94: AssertionError
+_____________________ test_middle_click_does_not_edit_fog ______________________
+
+page = <Page url='http://looking-glass.test/maps/1'>
+
+    def test_middle_click_does_not_edit_fog(page):
+        state=boot(page);page.locator('#viewport').click(button='middle',position={'x':400,'y':200})
+>       assert state['posts']==[]
+E       AssertionError: assert ['/api/maps/1...lass/changes'] == []
+E         
+E         Left contains one more item: '/api/maps/1/scrying-glass/changes'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     '/api/maps/1/scrying-glass/changes',
+E         + ]
+
+python/tests/browser/test_secondary_click.py:99: AssertionError
+____________ test_startup_refresh_recovers_without_blanking_players ____________
+
+page = <Page url='http://looking-glass.test/maps/1'>
+
+    def test_startup_refresh_recovers_without_blanking_players(page):
+        state=boot(page,fail_first=True)
+        assert state['gets']>=2
+>       assert state['posts']==[]
+E       AssertionError: assert ['/api/maps/1...lass/changes'] == []
+E         
+E         Left contains one more item: '/api/maps/1/scrying-glass/changes'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     '/api/maps/1/scrying-glass/changes',
+E         + ]
+
+python/tests/browser/test_secondary_click.py:105: AssertionError
+_____________________ test_pointer_cancel_never_edits_fog ______________________
+
+page = <Page url='http://looking-glass.test/maps/1'>
+
+    def test_pointer_cancel_never_edits_fog(page):
+        state=boot(page)
+        page.evaluate("""()=>{const vp=document.getElementById('viewport');vp.setPointerCapture=()=>{};
+          vp.dispatchEvent(new PointerEvent('pointerdown',{pointerId:99,button:2,buttons:2,clientX:400,clientY:400,bubbles:true}));
+          vp.dispatchEvent(new PointerEvent('pointercancel',{pointerId:99,button:2,bubbles:true}));}""")
+>       assert state['posts']==[]
+E       AssertionError: assert ['/api/maps/1...lass/changes'] == []
+E         
+E         Left contains one more item: '/api/maps/1/scrying-glass/changes'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     '/api/maps/1/scrying-glass/changes',
+E         + ]
+
+python/tests/browser/test_secondary_click.py:114: AssertionError
+________________ test_approval_labels_follow_each_fresh_preview ________________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_approval_labels_follow_each_fresh_preview(admin):
+        page,posts,data=admin
+        item=dict(id="a",map_id=1,name="Source",player_label="Up",kind="stairs",x=100,y=100,visibility="discovered",availability="usable",current_visibility="discovered",current_availability="usable",arrival="preserve",notes="",destination_id="b",revision=1,runtime_visibility=None,runtime_availability=None)
+        listing=dict(ok=True,active_map_id=1,maps=[dict(id=1,name="M",viewer_transition_markers=1,viewer_transition_labels=1),dict(id=2,name="Upper")],endpoints=[item,dict(id="b",map_id=2,name="Target",revision=1)])
+        preview=dict(ok=True,source_revision=1,destination_revision=1,destination_version=["t",0,1],destination_map_name="Upper",destination_name="Target",arrival="preserve",source_visibility="discovered",source_state="usable",needs_override=False)
+        page.route("**/api/campaigns/4/transitions",lambda r:r.fulfill(json=listing))
+        page.route("**/api/campaigns/4/transitions/a/preview",lambda r:r.fulfill(json=preview))
+        page.evaluate("()=>window.dispatchEvent(new Event('focus'))")
+        page.locator("#map-passages-panel > summary").click();page.locator("#transition-list button").click()
+        for visibility,state,label in [("secret","approval","Allow this trip despite passage restrictions"),("discovered","approval","I approve this trip"),("discovered","usable",None)]:
+            preview.update(source_visibility=visibility,source_state=state,needs_override=visibility=="secret" or state!="usable")
+            page.locator("#tr-travel").click()
+            if label:
+                expect(page.locator("#tr-approval-control")).to_be_visible()
+                expect(page.locator("#tr-approval-label")).to_have_text(label)
+                expect(page.locator("#tr-approve")).not_to_be_checked()
+                assert page.locator("#tr-approve").evaluate("e=>e.required")
+                page.locator("#tr-approve").check()
+            else:
+                expect(page.locator("#tr-approval-control")).not_to_be_visible()
+                expect(page.locator("#tr-approve")).to_be_disabled()
+                assert not page.locator("#tr-approve").evaluate("e=>e.required")
+            page.locator("#tr-cancel-travel").click()
+            expect(page.locator("#transition-editor")).to_be_visible()
+>           assert not posts
+E           AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_travel_approval.py:30: AssertionError
+_______________ test_back_and_escape_keep_pending_passage_fields _______________
+
+admin = (<Page url='http://looking-glass.test/maps/1'>, [('/api/maps/1/scrying-glass/changes', {})], {'ok': True, 'id': 1, 'name': 'M', 'campaign_id': 4, ...})
+
+    def test_back_and_escape_keep_pending_passage_fields(admin):
+        page,posts,data=admin
+        source=dict(id="a",map_id=1,name="Source",player_label="Up",kind="stairs",x=100,y=100,visibility="secret",availability="usable",current_visibility="secret",current_availability="usable",arrival="preserve",notes="",destination_id="b",revision=1,runtime_visibility=None,runtime_availability=None)
+        payload=dict(ok=True,active_map_id=1,maps=[dict(id=1,name="M",viewer_transition_markers=1,viewer_transition_labels=1),dict(id=2,name="Upper")],endpoints=[source,dict(id="b",map_id=2,name="Target",revision=1)])
+        preview=dict(ok=True,source_revision=1,destination_revision=1,destination_version=["t",0,1],destination_map_name="Upper",destination_name="Target",arrival="preserve",needs_override=True,source_visibility="secret",source_state="usable")
+        page.route("**/api/campaigns/4/transitions",lambda r:r.fulfill(json=payload))
+        page.route("**/api/campaigns/4/transitions/a/preview",lambda r:r.fulfill(json=preview))
+        page.evaluate("()=>window.dispatchEvent(new Event('focus'))")
+        page.locator("#map-passages-panel > summary").click();page.locator("#transition-list button").click()
+        page.locator("#tr-name").fill("Pending name");page.locator("#tr-current-availability").select_option("blocked")
+        for escape in (False,True):
+            page.once("dialog",lambda d:d.accept())
+            page.locator("#tr-travel").click()
+            expect(page.locator("#tr-confirm")).to_have_text("Travel to Upper")
+            if escape:page.keyboard.press("Escape")
+            else:page.get_by_role("button",name="Back to passage").click()
+            expect(page.locator("#transition-editor")).to_be_visible()
+            expect(page.locator("#tr-name")).to_have_value("Pending name")
+            expect(page.locator("#tr-current-availability")).to_have_value("blocked")
+            expect(page.locator("#tr-config-status")).to_contain_text("Unsaved")
+            expect(page.locator("#tr-session-status")).to_contain_text("Unsaved")
+>           assert not posts
+E           AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+
+python/tests/browser/test_travel_return.py:27: AssertionError
+_____________ test_widths_match_between_editors_at_every_zoom[400] _____________
+
+browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+size = 400
+
+    @pytest.mark.parametrize("size", [400, 4000])
+    def test_widths_match_between_editors_at_every_zoom(browser, size):
+        views = [open_editor(browser, kind, size) for kind in ("fog", "wall")]
+        try:
+            for scale in (.125, .5, 1, 2, 4):
+                for width in (.5, 1, 2, 2.5, 5, 10):
+                    measurements = []
+                    for page, overlay, errors, writes in views:
+                        set_view(page, scale, size/4, size/4)
+                        page.locator("#wall-width").evaluate("(el,w) => {el.value=String(w);el.dispatchEvent(new Event('input',{bubbles:true}));}", width)
+                        pw.expect(page.locator("#wall-width-value")).to_have_text(f"{width:g} px")
+                        assert screen_width(page, overlay+" .w-wall") == pytest.approx(width, abs=.001)
+                        for kind in ("door", "secret"):
+                            assert screen_width(page, overlay+" .w-"+kind) == pytest.approx(width*2, abs=.001)
+                        measurements.append(painted_width(page, overlay+" .w-wall", size/4, size/4, 91))
+>                       assert not errors and not writes
+E                       AssertionError: assert (not [] and not ['/api/maps/1/scrying-glass/changes'])
+
+python/tests/browser/test_wall_width_consistency.py:120: AssertionError
+____________ test_widths_match_between_editors_at_every_zoom[4000] _____________
+
+browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+size = 4000
+
+    @pytest.mark.parametrize("size", [400, 4000])
+    def test_widths_match_between_editors_at_every_zoom(browser, size):
+        views = [open_editor(browser, kind, size) for kind in ("fog", "wall")]
+        try:
+            for scale in (.125, .5, 1, 2, 4):
+                for width in (.5, 1, 2, 2.5, 5, 10):
+                    measurements = []
+                    for page, overlay, errors, writes in views:
+                        set_view(page, scale, size/4, size/4)
+                        page.locator("#wall-width").evaluate("(el,w) => {el.value=String(w);el.dispatchEvent(new Event('input',{bubbles:true}));}", width)
+                        pw.expect(page.locator("#wall-width-value")).to_have_text(f"{width:g} px")
+                        assert screen_width(page, overlay+" .w-wall") == pytest.approx(width, abs=.001)
+                        for kind in ("door", "secret"):
+                            assert screen_width(page, overlay+" .w-"+kind) == pytest.approx(width*2, abs=.001)
+                        measurements.append(painted_width(page, overlay+" .w-wall", size/4, size/4, 91))
+>                       assert not errors and not writes
+E                       AssertionError: assert (not [] and not ['/api/maps/1/scrying-glass/changes'])
+
+python/tests/browser/test_wall_width_consistency.py:120: AssertionError
+__ test_native_drag_changes_label_and_painted_stroke_before_any_edit[battle] ___
+
+page = <Page url='http://looking-glass.test/maps/1'>, kind = 'battle'
+
+    @pytest.mark.parametrize("kind", ["battle", "wall"])
+    def test_native_drag_changes_label_and_painted_stroke_before_any_edit(page, kind):
+        state, overlay = load_editor(page, kind)
+        if kind == "battle":
+            page.locator("#walls-panel > summary").click()
+        before = painted_width(page, overlay, expected=2)
+        slider = page.locator("#wall-width")
+        slider.scroll_into_view_if_needed()
+        box = slider.bounding_box()
+        x0 = box["x"] + 8 + (2 - .5) / 9.5 * (box["width"] - 16)
+        page.mouse.move(x0, box["y"] + box["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(box["x"] + box["width"] - 10, box["y"] + box["height"] / 2, steps=12)
+        # Check while the thumb is still held, not after a separate click or wall edit.
+        width = float(slider.input_value())
+        assert width >= 8
+        pw.expect(page.locator("#wall-width-value")).to_have_text(f"{width:g} px")
+        assert painted_width(page, overlay, expected=width, minimum=before + 4) >= before + 4
+        page.mouse.up()
+>       assert not state["posts"] and not state["errors"]
+E       AssertionError: assert (not ['/api/maps/1/scrying-glass/changes'])
+
+python/tests/browser/test_wall_width_followup.py:92: AssertionError
+_________________ test_keyboard_width_zoom_and_reload[battle] __________________
+
+page = <Page url='http://looking-glass.test/maps/1'>, kind = 'battle'
+
+    @pytest.mark.parametrize("kind", ["battle", "wall"])
+    def test_keyboard_width_zoom_and_reload(page, kind):
+        state, overlay = load_editor(page, kind)
+        if kind == "battle":
+            page.locator("#walls-panel > summary").click()
+        slider = page.locator("#wall-width")
+        slider.focus()
+        slider.press("Home")
+        slider.press("ArrowRight")
+        pw.expect(page.locator("#wall-width-value")).to_have_text("1 px")
+        slider.press("End")
+        pw.expect(page.locator("#wall-width-value")).to_have_text("10 px")
+        before = painted_width(page, overlay, expected=10)
+        page.click("#wall-zoom-in" if kind == "wall" else "#zoom-in")
+        assert abs(painted_width(page, overlay, expected=10, reference=before) - before) <= 1
+        page.reload()
+        pw.expect(page.locator(overlay + " path")).to_have_count(2)
+        pw.expect(page.locator("#wall-width-value")).to_have_text("10 px")
+        assert abs(painted_width(page, overlay, expected=10, reference=before) - before) <= 1
+>       assert not state["posts"] and not state["errors"]
+E       AssertionError: assert (not ['/api/maps/1/scrying-glass/changes', '/api/maps/1/scrying-glass/changes'])
+
+python/tests/browser/test_wall_width_followup.py:114: AssertionError
+_______________ test_sources_and_legend_are_independent_siblings _______________
+
+page = <Page url='http://looking-glass.test/maps/1'>
+
+    def test_sources_and_legend_are_independent_siblings(page):
+        state, _ = load_editor(page, "battle")
+        for ident in ("saved-wall-library", "wall-legend"):
+            assert page.locator(f"#{ident}").evaluate("el => !el.parentElement.closest('details')")
+        page.locator("#walls-panel > summary").click()
+        pw.expect(page.locator("#wall-width")).to_be_visible()
+        page.locator("#saved-wall-library > summary").click()
+        pw.expect(page.locator("#wall-width")).to_be_hidden()
+        pw.expect(page.locator("#source-save")).to_be_visible()
+        pw.expect(page.locator("#apply-wall-types")).to_be_visible()
+        page.locator("#wall-legend > summary").click()
+        pw.expect(page.locator("#apply-wall-types")).to_be_hidden()
+        pw.expect(page.locator("#source-save")).to_be_visible()
+        page.locator("#wall-legend > summary").click()
+        pw.expect(page.locator("#apply-wall-types")).to_be_visible()
+>       assert not state["posts"] and not state["errors"]
+E       AssertionError: assert (not ['/api/maps/1/scrying-glass/changes'])
+
+python/tests/browser/test_wall_width_followup.py:132: AssertionError
+- generated xml file: /__w/Looking-Glass/Looking-Glass/test-results/results.xml -
+=========================== short test summary info ============================
+FAILED python/tests/browser/test_editor_controls.py::test_show_hide_and_enable_disable_are_independent - AssertionError: assert [('/api/maps/...changes', {})] == []
+  
+  Left contains one more item: ('/api/maps/1/scrying-glass/changes', {})
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     (
+  +         '/api/maps/1/scrying-glass/changes',
+  +         {},
+  +     ),
+  + ]
+FAILED python/tests/browser/test_editor_controls.py::test_collapsible_battle_sidebar_panels - AssertionError: assert (not [('/api/maps/1/scrying-glass/changes', {})])
+FAILED python/tests/browser/test_editor_controls.py::test_wall_width_is_screen_constant_and_survives_reload - AssertionError: assert (not [('/api/maps/1/scrying-glass/changes', {})])
+FAILED python/tests/browser/test_map_transitions.py::test_place_and_reposition_keeps_draft - AssertionError: assert (0.0 < 2 and not [('/api/maps/1/scrying-glass/changes', {})])
+ +  where 0.0 = abs((100.0 - 100))
+ +    where 100.0 = float('100.00')
+ +      where '100.00' = input_value()
+ +        where input_value = <Locator frame=<Frame name= url='http://looking-glass.test/maps/1'> selector='#tr-x'>.input_value
+ +          where <Locator frame=<Frame name= url='http://looking-glass.test/maps/1'> selector='#tr-x'> = locator('#tr-x')
+ +            where locator = <Page url='http://looking-glass.test/maps/1'>.locator
+FAILED python/tests/browser/test_map_transitions.py::test_escape_cancels_placement - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_passage_modal_layout.py::test_sidebar_defaults_and_legend_independence - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_passage_modal_layout.py::test_footer_remains_visible_when_body_scrolls - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_passage_modal_layout.py::test_inspection_does_not_activate_viewer - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_portal_tools.py::test_admin_default_rotation_slider_pause_and_no_writes - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_portal_tools.py::test_admin_viewport_visibility_and_reduced_motion - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_portal_tools.py::test_admin_hidden_tab_and_disabled_admin_arrows_clear_overlay - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_portal_visibility.py::test_admin_highlight_phases_have_distinct_color_and_outline - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_portal_visibility.py::test_admin_reduced_motion_is_bright_and_steady - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_secondary_click.py::test_stationary_click_uses_mode_or_its_inverse[reveal-left-reveal] - AssertionError: assert ['/api/maps/1...aps/1/reveal'] == ['/api/maps/1/reveal']
+  
+  At index 0 diff: '/api/maps/1/scrying-glass/changes' != '/api/maps/1/reveal'
+  Left contains one more item: '/api/maps/1/reveal'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+  +     '/api/maps/1/scrying-glass/changes',
+        '/api/maps/1/reveal',
+    ]
+FAILED python/tests/browser/test_secondary_click.py::test_stationary_click_uses_mode_or_its_inverse[reveal-right-hide] - AssertionError: assert ['/api/maps/1.../maps/1/hide'] == ['/api/maps/1/hide']
+  
+  At index 0 diff: '/api/maps/1/scrying-glass/changes' != '/api/maps/1/hide'
+  Left contains one more item: '/api/maps/1/hide'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+  +     '/api/maps/1/scrying-glass/changes',
+        '/api/maps/1/hide',
+    ]
+FAILED python/tests/browser/test_secondary_click.py::test_stationary_click_uses_mode_or_its_inverse[hide-left-hide] - AssertionError: assert ['/api/maps/1.../maps/1/hide'] == ['/api/maps/1/hide']
+  
+  At index 0 diff: '/api/maps/1/scrying-glass/changes' != '/api/maps/1/hide'
+  Left contains one more item: '/api/maps/1/hide'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+  +     '/api/maps/1/scrying-glass/changes',
+        '/api/maps/1/hide',
+    ]
+FAILED python/tests/browser/test_secondary_click.py::test_stationary_click_uses_mode_or_its_inverse[hide-right-reveal] - AssertionError: assert ['/api/maps/1...aps/1/reveal'] == ['/api/maps/1/reveal']
+  
+  At index 0 diff: '/api/maps/1/scrying-glass/changes' != '/api/maps/1/reveal'
+  Left contains one more item: '/api/maps/1/reveal'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+  +     '/api/maps/1/scrying-glass/changes',
+        '/api/maps/1/reveal',
+    ]
+FAILED python/tests/browser/test_secondary_click.py::test_right_drag_pans_without_editing_fog - AssertionError: assert ['/api/maps/1...lass/changes'] == []
+  
+  Left contains one more item: '/api/maps/1/scrying-glass/changes'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     '/api/maps/1/scrying-glass/changes',
+  + ]
+FAILED python/tests/browser/test_secondary_click.py::test_space_right_drag_does_not_edit_fog - AssertionError: assert ['/api/maps/1...lass/changes'] == []
+  
+  Left contains one more item: '/api/maps/1/scrying-glass/changes'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     '/api/maps/1/scrying-glass/changes',
+  + ]
+FAILED python/tests/browser/test_secondary_click.py::test_middle_click_does_not_edit_fog - AssertionError: assert ['/api/maps/1...lass/changes'] == []
+  
+  Left contains one more item: '/api/maps/1/scrying-glass/changes'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     '/api/maps/1/scrying-glass/changes',
+  + ]
+FAILED python/tests/browser/test_secondary_click.py::test_startup_refresh_recovers_without_blanking_players - AssertionError: assert ['/api/maps/1...lass/changes'] == []
+  
+  Left contains one more item: '/api/maps/1/scrying-glass/changes'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     '/api/maps/1/scrying-glass/changes',
+  + ]
+FAILED python/tests/browser/test_secondary_click.py::test_pointer_cancel_never_edits_fog - AssertionError: assert ['/api/maps/1...lass/changes'] == []
+  
+  Left contains one more item: '/api/maps/1/scrying-glass/changes'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     '/api/maps/1/scrying-glass/changes',
+  + ]
+FAILED python/tests/browser/test_travel_approval.py::test_approval_labels_follow_each_fresh_preview - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_travel_return.py::test_back_and_escape_keep_pending_passage_fields - AssertionError: assert not [('/api/maps/1/scrying-glass/changes', {})]
+FAILED python/tests/browser/test_wall_width_consistency.py::test_widths_match_between_editors_at_every_zoom[400] - AssertionError: assert (not [] and not ['/api/maps/1/scrying-glass/changes'])
+FAILED python/tests/browser/test_wall_width_consistency.py::test_widths_match_between_editors_at_every_zoom[4000] - AssertionError: assert (not [] and not ['/api/maps/1/scrying-glass/changes'])
+FAILED python/tests/browser/test_wall_width_followup.py::test_native_drag_changes_label_and_painted_stroke_before_any_edit[battle] - AssertionError: assert (not ['/api/maps/1/scrying-glass/changes'])
+FAILED python/tests/browser/test_wall_width_followup.py::test_keyboard_width_zoom_and_reload[battle] - AssertionError: assert (not ['/api/maps/1/scrying-glass/changes', '/api/maps/1/scrying-glass/changes'])
+FAILED python/tests/browser/test_wall_width_followup.py::test_sources_and_legend_are_independent_siblings - AssertionError: assert (not ['/api/maps/1/scrying-glass/changes'])
+================== 29 failed, 157 passed in 65.02s (0:01:05) ===================
