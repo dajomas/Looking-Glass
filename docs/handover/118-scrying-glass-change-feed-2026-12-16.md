@@ -64,4 +64,6 @@ summary recommends (about every 15 s). This is also the basis for I12 and I13.
 
 ## Status
 
-Built in 2.5.0; awaiting the user's live test together with I9.
+Built in 2.5.0 (CI run 49884511901 green). Accepted by the user on 2026-12-16:
+setups deleted, created and renamed in Scrying Glass update the room panel,
+the named-areas overlay and List rooms by themselves.

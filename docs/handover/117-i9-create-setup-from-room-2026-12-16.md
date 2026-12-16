@@ -49,4 +49,6 @@ setup named after the room's slug in the linked campaign.
 
 ## Status
 
-Built in 2.4.0; awaiting the user's live test against Scrying Glass.
+Built in 2.4.0, change feed in 2.5.0 (handover 118). Accepted by the user on
+2026-12-16 after live tests against Scrying Glass; e2e for 2.4.0 passed 60/60.
+I9 closed.
