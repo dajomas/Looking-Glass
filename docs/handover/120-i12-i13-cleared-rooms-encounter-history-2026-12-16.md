@@ -56,7 +56,9 @@ battle history (`GET /api/integration/v1/campaigns/{id}/battles`):
     `room_notes.name_status_png`, which now returns
     `(png, named, unnamed, battle, cleared)` with `battle` counting blue only.
     The JSON gains `cleared`.
-  - `room-list` rooms gain `cleared`.
+  - `room-list` rooms gain `cleared`, only for a campaign-token connection
+    (the first CI run caught this: an exact-match test of the response
+    without a connection).
   - The POST export adds `room_overview.history_section` (UTC times).
 - UI:
   - `LGScryingGlassRoom.loadHistory` runs after every check, for matched rooms

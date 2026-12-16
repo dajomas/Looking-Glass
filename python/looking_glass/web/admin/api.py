@@ -458,8 +458,9 @@ def room_list(ctx: CtxDep, user: CsrfUserDep, map_id: int):
     result = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms, source)
     cleared = scrying_glass_history.cleared_names(scrying_glass_history.history_for(campaign["id"], link),
                                                   [r["name"] for r in rooms])
-    for room in result["rooms"]:
-        room["cleared"] = room["name"] in cleared   # I12
+    if link is not None:  # I12: only a campaign-token connection has a battle history
+        for room in result["rooms"]:
+            room["cleared"] = room["name"] in cleared
     return JSONResponse({"ok": True, **result}, headers={"Cache-Control": "no-store"})
 
 
