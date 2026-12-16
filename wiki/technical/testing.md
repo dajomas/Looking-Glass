@@ -35,6 +35,11 @@ LG_RUN_LIVE_E2E=1 python -m pytest -q python/tests/live_e2e        # live suite
 LG_RUN_CONTAINER_TESTS=1 python -m pytest -q python/tests/recovery # recovery with container
 ```
 
+The container tests build and pull images without any stored registry login
+(an empty `DOCKER_CONFIG` for Docker, an empty `REGISTRY_AUTH_FILE` for
+Podman), so the public base image is fetched anonymously and a machine's own
+registry credentials cannot block the build.
+
 Runner scripts in the repository root:
 
 | Script | Runs |

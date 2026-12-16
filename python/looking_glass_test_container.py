@@ -4,8 +4,15 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+# Commands that fetch images from a registry. They run without any stored
+# registry login, so a runner's broken or locked-out credentials cannot block
+# public base images (Docker Hub answered 401/429 for a runner's own login).
+REGISTRY_COMMANDS = ('build', 'pull')
 
 
 class Engine:
@@ -20,9 +27,12 @@ class Engine:
         evidence.mkdir(parents=True, exist_ok=True)
         log = evidence / (self.name + '.log')
         command = [self.executable, *arguments]
+        anonymous = bool(arguments) and arguments[0] in REGISTRY_COMMANDS
         try:
-            result = subprocess.run(command, cwd=ROOT, stdin=subprocess.DEVNULL,
-                capture_output=True, text=True, timeout=timeout, check=False)
+            with tempfile.TemporaryDirectory(prefix='lg-registry-') as empty:
+                result = subprocess.run(command, cwd=ROOT, stdin=subprocess.DEVNULL,
+                    env=self.anonymous_env(empty) if anonymous else None,
+                    capture_output=True, text=True, timeout=timeout, check=False)
         except (OSError, subprocess.TimeoutExpired) as exc:
             with log.open('a', encoding='utf-8') as stream:
                 stream.write(f'{command!r}\n{exc!r}\n')
@@ -40,6 +50,18 @@ class Engine:
             dict(engine=self.name, executable=self.executable), indent=2) + '\n', encoding='utf-8')
         self.run(evidence, 'version')
         self.run(evidence, 'info')
+
+    def anonymous_env(self, empty):
+        """Environment with an empty registry configuration: public images are pulled anonymously."""
+        env = dict(os.environ)
+        if self.name == 'docker':
+            Path(empty, 'config.json').write_text('{}\n', encoding='utf-8')
+            env['DOCKER_CONFIG'] = empty
+        else:
+            auth = Path(empty, 'auth.json')
+            auth.write_text('{"auths": {}}\n', encoding='utf-8')
+            env['REGISTRY_AUTH_FILE'] = str(auth)
+        return env
 
     def build_pull_args(self):
         return ['--pull=always'] if self.name == 'podman' else ['--pull']

@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.7.2 — 2026-12-16
+
+### Changed
+
+- Container tests build and pull images without any stored registry login, so
+  the public Python base image is fetched anonymously. Docker Hub had been
+  rejecting the CI runner's own stored login (401, then 429), which blocked the
+  Recovery job's container build. The Containerfile is unchanged.
+
 ## 2.7.1 — 2026-12-16
 
 ### Fixed

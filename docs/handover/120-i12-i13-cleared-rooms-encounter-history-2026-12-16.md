@@ -110,3 +110,13 @@ I12 and I13 closed. CI run 49897421636 for 2.7.1: the code jobs are green; the
 Recovery container build is still blocked by Docker Hub, now with 429 "too
 many failed login attempts for username" (the runner's own stored login; the
 workflow does not log in).
+
+## CI follow-up (2.7.2)
+
+At the user's request, `python/looking_glass_test_container.py` now runs
+`build` and `pull` (`REGISTRY_COMMANDS`) with `Engine.anonymous_env`: a
+temporary empty `DOCKER_CONFIG` (`config.json` `{}`) or, for Podman, an
+empty `REGISTRY_AUTH_FILE` (`{"auths": {}}`). The rest of the environment
+is inherited, and other commands are unchanged. Test:
+`test_registry_commands_run_without_stored_logins`. The wiki testing page
+notes it.
