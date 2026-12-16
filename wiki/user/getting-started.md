@@ -17,6 +17,12 @@ by inspecting the browser.
 The admin header shows the application name, its version number and a **DM**
 badge; the viewer header shows a **Players** badge.
 
+After an action, the admin shows its result at the top of the page: a green
+message fades out after a few seconds, a red one stays until you close it with
+**×**. Reloading the page does not show them again. An action with two sides,
+such as a paired checkpoint, can show both: green for what worked, red for what
+did not.
+
 ## First sign-in
 
 On its first start with an empty database, Looking Glass creates a superadmin

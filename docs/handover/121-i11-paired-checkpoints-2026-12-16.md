@@ -73,6 +73,24 @@ Looking Glass only" card on the preview when the campaign is connected
 (`sg_connected`). Step 4 is to be repeated on a checkpoint marked "+ Scrying
 Glass".
 
+Step 4, repeated on a paired checkpoint, behaved as designed: Looking Glass
+restored (green) and Scrying Glass refused the stale preview (red, "changed
+after the preview"); the user's HP change remained.
+
+## Flash messages (2.8.2)
+
+The user noted that the red message does not go away. Flash messages come
+from `?ok=`/`?err=`. `common.js` faded only `.flash-ok` (opacity, the space
+stayed) and nothing removed `.flash-err`; the query kept them on reload.
+Now `common.js` drops `ok`/`err` from the address with
+`history.replaceState`, keeping other parameters and the fragment. It
+removes faded success messages and adds a `.flash-close` × button to error
+messages. `common.css` styles it. `base.html` uses `common.js?v=flash-1`
+and `common.css?v=flash-1`. This was checked in Chromium (address cleaned,
+ok gone after the fade, × removes the error). The e2e checks of `.flash-ok`
+run right after the redirect, well inside the 4 s fade.
+
 ## Status
 
-Built in 2.8.0, preview note in 2.8.1; step 4 to be repeated by the user.
+Built in 2.8.0, preview note in 2.8.1, flash messages in 2.8.2; awaiting the
+user's acceptance.

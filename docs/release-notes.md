@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.8.2 — 2026-12-16
+
+### Fixed
+
+- Red error messages at the top of admin pages could not be dismissed and
+  came back on every reload; a faded green message left an empty gap. Error
+  messages now have a close button (×), faded success messages are removed,
+  and the messages are dropped from the page address after they are shown.
+
 ## 2.8.1 — 2026-12-16
 
 ### Fixed
