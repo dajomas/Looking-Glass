@@ -1,0 +1,66 @@
+✖ export link and list endpoint use the map id (2.640686ms)
+✖ verified lookup shows each room's battle setups (1.014065ms)
+✖ disabled and unverified lookups say so instead of guessing (1.789365ms)
+✖ errors are shown and a closed dialog ignores late responses (0.943754ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.271576
+
+✖ failing tests:
+
+test at python/tests/test_room_overview.js:25:1
+✖ export link and list endpoint use the map id (2.640686ms)
+  TypeError: window.addEventListener is not a function
+      at new window.LGRoomOverview (evalmachine.<anonymous>:10:12)
+      at load (/home/runner/work/Looking-Glass/Looking-Glass/python/tests/test_room_overview.js:21:21)
+      at TestContext.<anonymous> (/home/runner/work/Looking-Glass/Looking-Glass/python/tests/test_room_overview.js:27:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at python/tests/test_room_overview.js:35:1
+✖ verified lookup shows each room's battle setups (1.014065ms)
+  TypeError: window.addEventListener is not a function
+      at new window.LGRoomOverview (evalmachine.<anonymous>:10:12)
+      at load (/home/runner/work/Looking-Glass/Looking-Glass/python/tests/test_room_overview.js:21:21)
+      at TestContext.<anonymous> (/home/runner/work/Looking-Glass/Looking-Glass/python/tests/test_room_overview.js:39:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at python/tests/test_room_overview.js:47:1
+✖ disabled and unverified lookups say so instead of guessing (1.789365ms)
+  TypeError: window.addEventListener is not a function
+      at new window.LGRoomOverview (evalmachine.<anonymous>:10:12)
+      at load (/home/runner/work/Looking-Glass/Looking-Glass/python/tests/test_room_overview.js:21:21)
+      at TestContext.<anonymous> (/home/runner/work/Looking-Glass/Looking-Glass/python/tests/test_room_overview.js:51:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at python/tests/test_room_overview.js:58:1
+✖ errors are shown and a closed dialog ignores late responses (0.943754ms)
+  TypeError: window.addEventListener is not a function
+      at new window.LGRoomOverview (evalmachine.<anonymous>:10:12)
+      at load (/home/runner/work/Looking-Glass/Looking-Glass/python/tests/test_room_overview.js:21:21)
+      at TestContext.<anonymous> (/home/runner/work/Looking-Glass/Looking-Glass/python/tests/test_room_overview.js:59:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+RUNNER FAILURE: Node exited with status 1; see test_room_overview.log
