@@ -10,7 +10,9 @@ window.LGRoomNotes = class {
     this.scrying=window.LGScryingGlassRoom ? new window.LGScryingGlassRoom(mapId) : null;
     this.nameOverlay=window.LGRoomNameOverlay?new window.LGRoomNameOverlay(mapId,toast):null;
     window.addEventListener("lg-scrying-setups-changed",()=>this.nameOverlay?.refresh());
-    this.scryingChanges=window.LGScryingGlassChanges?new window.LGScryingGlassChanges(mapId).start():null;
+    // Follow Scrying Glass's change feed only for a campaign connected with a token.
+    this.scryingChanges=window.LGScryingGlassChanges&&document.getElementById("room-panel")?.dataset.scryingChanges==="1"
+      ?new window.LGScryingGlassChanges(mapId).start():null;
     this.marker=window.LGRoomEditMarker?new window.LGRoomEditMarker(mapId,toast):null;
     this.libraryManager=window.LGRoomLibraryManager?new window.LGRoomLibraryManager(this):null;
     this.$("room-library-import").open=false;

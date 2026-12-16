@@ -42,7 +42,12 @@ summary recommends (about every 15 s). This is also the basis for I12 and I13.
   - `LGScryingGlassRoom.refreshAfterChange` clears its cache, discards an
     in-flight answer (generation) and checks the selected room again.
     `create()` now relies on the same event for its re-check.
-  - `room_notes.js` starts the poller and refreshes the overlay;
+  - `room_notes.js` starts the poller only when the room panel has
+    `data-scrying-changes="1"`, which `pages.map_editor` sets (`sg_follow`)
+    for a campaign with a campaign-token connection. The first CI run failed
+    because the mocked browser tests assert that opening the editor sends no
+    POST, and the poller started unconditionally. It also refreshes the
+    overlay;
     `room_overview.js` reloads an open List rooms dialog.
   - Asset versions are `scrying-changes-1`.
 

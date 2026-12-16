@@ -201,13 +201,21 @@ def test_room_panel_has_the_create_button(creating):
     ctx, dm, cid, mid, headers, state, answers = creating
     page = dm.get(f"/maps/{mid}")
     assert 'id="scrying-room-create"' in page.text and "Create battle setup in Scrying Glass" in page.text
+    assert 'data-scrying-changes="1"' in page.text
+    post(dm, f"/campaigns/{cid}/scrying-glass/disconnect")
+    assert 'data-scrying-changes' not in dm.get(f"/maps/{mid}").text
 
 
 def test_change_feed_endpoint(creating, monkeypatch):
     ctx, dm, cid, mid, headers, state, answers = creating
     sgc.watcher.entries.clear()
     pages = [([], "5", False), (["setup-created"], "6", False)]
-    monkeypatch.setattr(sgc, "campaign_events", lambda token, sg_id, after, opener_factory=None: pages.pop(0))
+    def events(token, sg_id, after, opener_factory=None):
+        page = pages.pop(0)
+        if isinstance(page, Exception):
+            raise page
+        return page
+    monkeypatch.setattr(sgc, "campaign_events", events)
     path = f"/api/maps/{mid}/scrying-glass/changes"
     assert dm.post(path).status_code == 403                                               # CSRF
     first = dm.post(path, headers=headers)

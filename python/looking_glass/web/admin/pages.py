@@ -10,6 +10,7 @@ from ...repositories import fog_ops as fog_repo
 from ...repositories import maps as maps_repo
 from ...repositories import users as users_repo
 from ...rbac import Role
+from ...services import scrying_glass_connection
 from ..access import campaign_for_manage, map_for_manage
 from ..deps import CtxDep, UserDep
 from ..templating import render
@@ -56,8 +57,10 @@ def map_editor(request: Request, ctx: CtxDep, user: UserDep, map_id: int):
         m, campaign = map_for_manage(conn, user, map_id)
         siblings = maps_repo.list_for_campaign(conn, campaign["id"])
         ops = fog_repo.count(conn, map_id)
+        # Only a campaign-token connection has a change feed worth polling.
+        sg_follow = scrying_glass_connection.get(conn, campaign["id"]) is not None
     return render(request, "admin/map_editor.html", map=m, campaign=campaign, siblings=siblings, op_count=ops,
-                  fog_opacity=ctx.settings.section("fog")["admin_fog_opacity"])
+                  fog_opacity=ctx.settings.section("fog")["admin_fog_opacity"], sg_follow=sg_follow)
 
 
 @router.get("/campaigns/{campaign_id}/readiness")
