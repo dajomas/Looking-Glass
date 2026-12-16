@@ -11,6 +11,10 @@ assert.equal(legend({named:5,unnamed:3,battle:0,scrying_glass:{enabled:false,ver
 assert.equal(legend({named:5,unnamed:3,battle:0,scrying_glass:{enabled:true,verified:false,message:'Scrying Glass is unreachable.'}}),
   'Green: named (5) · Red: unnamed (3) · Battle setups unavailable: Scrying Glass is unreachable.');
 assert.equal(legend({named:1,unnamed:0}),'Green: named (1) · Red: unnamed (0)');
+assert.equal(legend({named:6,unnamed:3,battle:2,cleared:1,scrying_glass:{enabled:true,verified:true}}),
+  'Blue: battle setup (2) · Grey: cleared (1) · Green: named (3) · Red: unnamed (3)');
+assert.equal(legend({named:6,unnamed:3,battle:0,cleared:2,scrying_glass:{enabled:true,verified:false,message:'down'}}),
+  'Grey: cleared (2) · Green: named (4) · Red: unnamed (3) · Battle setups unavailable: down');
 const overlay=new c.window.LGRoomNameOverlay(4,()=>{});
 overlay.checkbox.checked=true;overlay.enabled=true;overlay.refresh();
 assert.equal(JSON.stringify(calls),JSON.stringify([['/api/maps/4/room-name-overlay',{}]]));   // POST: may sign in to Scrying Glass

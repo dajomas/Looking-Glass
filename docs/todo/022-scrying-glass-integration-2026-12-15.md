@@ -142,12 +142,12 @@ one server-wide account.
 
 - 2026-12-15: backups, restores and campaign copies never carry a token; a new
   token must be used (see I14).
+- 2026-12-16: the event feed is polled about every 15 seconds while a DM map
+  editor of a token-connected campaign is open, otherwise not (2.5.0).
+- 2026-12-16: cleared markers are derived live from Scrying Glass's battle
+  history (cached, refreshed through the event feed); only the DM's removal
+  of a marker for one battle is stored, outside backups and copies (2.7.0).
 
 ## Open questions
 
-- Polling interval for the event feed (proposed: 15 seconds while a DM editor
-  of the linked campaign is open, otherwise none).
-- Whether cleared markers are stored in Looking Glass (in campaign backups and
-  checkpoints) or always derived live from Scrying Glass. Proposed: derived
-  live, with a cached copy, so restoring Looking Glass state never disagrees
-  with Scrying Glass.
+None; both earlier questions are answered under Decisions.

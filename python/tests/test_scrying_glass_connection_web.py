@@ -287,3 +287,80 @@ def test_export_with_monsters(creating, monkeypatch):
     refused = dm.post(path, data={"csrf_token": csrf_of(dm)})
     assert refused.status_code == 400 and "campaign token" in refused.text
     assert 'id="room-export-monsters"' not in dm.get(f"/maps/{mid}").text
+
+
+def fake_history(monkeypatch, battles):
+    from looking_glass.services import scrying_glass_history as sgh
+    sgh.history.entries.clear()
+    calls = []
+
+    def fetch(token, sg_id, cursor, opener_factory=None):
+        calls.append(cursor)
+        return list(battles), None, []
+    monkeypatch.setattr(sgh, "campaign_battles", fetch)
+    return sgh, calls
+
+
+def history_battle(battle_id, outcome, setup="04-silent-room"):
+    return {"battle_id": battle_id, "setup": setup, "current_setup": setup, "started_at": "2026-12-16T19:14:00Z",
+            "ended_at": "2026-12-16T19:31:00Z", "rounds": 3, "outcome": outcome, "estimated": False,
+            "foes": [{"name": "Ghoul", "species": "ghoul", "state": "dead", "defeated": True, "xp": 200}]}
+
+
+def test_room_history_and_cleared_marker(creating, monkeypatch):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    battles = [history_battle("9", "cleared"), history_battle("3", "ended"), history_battle("2", "cleared", "hall")]
+    sgh, calls = fake_history(monkeypatch, battles)
+    room = selected_room(dm, headers, mid)
+    path = f"/api/maps/{mid}/scrying-glass/history"
+    assert dm.post(path, json=room).status_code == 403                                      # CSRF
+    data = dm.post(path, json=room, headers=headers).json()
+    assert data["enabled"] is True and data["slug"] == "04-silent-room"
+    assert (data["cleared"], data["dismissed"], data["running"], data["latest_battle_id"]) == (True, False, False, "9")
+    assert [b["battle_id"] for b in data["battles"]] == ["9", "3"] and data["total"] == 2 and data["complete"] is True
+    # The marker shows in the overlay (grey) and List rooms.
+    overlay = dm.post(f"/api/maps/{mid}/room-name-overlay", headers=headers).json()
+    assert overlay["cleared"] == 1 and overlay["battle"] == 0
+    assert dm.post(f"/api/maps/{mid}/room-list", headers=headers).json()["rooms"][0]["cleared"] is True
+    assert len(calls) == 1                                                                  # one cached history
+    marker = f"/api/maps/{mid}/scrying-glass/cleared"
+    assert dm.post(marker, json={**room, "battle_id": "3", "show": False}, headers=headers).status_code == 400
+    assert dm.post(marker, json={**room, "battle_id": "9", "show": False}, headers=headers).json() == {"ok": True, "cleared": False}
+    data = dm.post(path, json=room, headers=headers).json()
+    assert (data["cleared"], data["dismissed"]) == (False, True)
+    assert dm.post(f"/api/maps/{mid}/room-name-overlay", headers=headers).json()["cleared"] == 0
+    assert dm.post(marker, json={**room, "battle_id": "9", "show": True}, headers=headers).json()["cleared"] is True
+    assert dm.post(path, json=room, headers=headers).json()["cleared"] is True
+    # A newer cleared battle marks the room again after a dismissal.
+    dm.post(marker, json={**room, "battle_id": "9", "show": False}, headers=headers)
+    battles.insert(0, history_battle("10", "cleared"))
+    sgh.history.entries.clear()
+    assert dm.post(path, json=room, headers=headers).json()["cleared"] is True
+    post(dm, f"/campaigns/{cid}/scrying-glass/disconnect")
+    assert dm.post(path, json=room, headers=headers).json() == {"ok": True, "enabled": False}
+    assert dm.post(marker, json={**room, "battle_id": "10", "show": False}, headers=headers).status_code == 400
+
+
+def test_room_history_failure_hides_markers(creating, monkeypatch):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    from looking_glass.services import scrying_glass_history as sgh
+    sgh.history.entries.clear()
+
+    def down(token, sg_id, cursor, opener_factory=None):
+        raise sgc.ConnectionError_("Scrying Glass: down", "unreachable")
+    monkeypatch.setattr(sgh, "campaign_battles", down)
+    room = selected_room(dm, headers, mid)
+    assert dm.post(f"/api/maps/{mid}/scrying-glass/history", json=room, headers=headers).json() == \
+        {"ok": True, "enabled": True, "error": "Scrying Glass: down"}
+    assert dm.post(f"/api/maps/{mid}/room-name-overlay", headers=headers).json()["cleared"] == 0
+
+
+def test_export_with_battle_history(creating, monkeypatch):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    fake_monsters(monkeypatch, [])
+    state["setups"] = ["04-silent-room"]
+    fake_history(monkeypatch, [history_battle("9", "cleared")])
+    full = dm.post(f"/api/maps/{mid}/room-export.md", data={"csrf_token": csrf_of(dm)}).text
+    assert "## Encounter history" in full and "Cleared: the latest battle ended" in full
+    assert "- 2026-12-16 19:14 UTC – 19:31 UTC · cleared · 3 rounds" in full and "  Defeated: Ghoul (200 XP)" in full
+    assert "Export with Scrying Glass details (monsters, battles)" in dm.get(f"/maps/{mid}").text

@@ -10,6 +10,23 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.7.0 — 2026-12-16
+
+### Added
+
+- I12: cleared rooms. For a campaign connected with a campaign token, a room
+  whose latest battle in Scrying Glass ended cleared shows **✓ Cleared** in the
+  room panel, is grey in **Show named / unnamed areas** and says "cleared" in
+  **List rooms**. The DM can remove the marker for that battle (and show it
+  again); a newer cleared battle marks the room again. Cleared state is always
+  read from Scrying Glass; only a removed marker is stored (schema step 21).
+- I13: encounter history per room in the room panel: outcome, start and end
+  time, rounds and defeated foes with XP, newest 20 of the room's battles; and
+  a "Battle in progress" line. The export with Scrying Glass details adds an
+  Encounter history section per room that saw battles.
+- The change feed now also follows battle starts and ends, history changes
+  and restored checkpoints.
+
 ## 2.6.2 — 2026-12-16
 
 ### Fixed

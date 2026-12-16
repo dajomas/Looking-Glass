@@ -2,7 +2,7 @@
 {% block title %}{{ map.name }} · fog editor{% endblock %}
 {% block body_class %}editor-page{% endblock %}
 {% block main_class %}editor{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=room-select-width-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-monsters-3">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=room-select-width-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-history-1">{% endblock %}
 {% block flash_messages %}{% endblock %}
 {% block content %}
 <aside class="sidebar" id="sidebar">
@@ -221,7 +221,7 @@
       <a id="room-export" class="button" href="#" download>Export rooms</a>
     </div>
     {% if sg_follow %}
-    <label class="check small"><input id="room-export-monsters" type="checkbox"> Export with monsters from Scrying Glass</label>
+    <label class="check small"><input id="room-export-monsters" type="checkbox"> Export with Scrying Glass details (monsters, battles)</label>
     <form id="room-export-monsters-form" method="post" hidden>{% include "partials/_csrf.html" %}</form>
     {% endif %}
     <label class="check"><input id="room-select-mode" type="checkbox"> Select room (fog unchanged)</label>
@@ -230,6 +230,7 @@
       <div id="scrying-room-results" class="scrying-room-results" role="status" aria-live="polite" aria-atomic="true" hidden></div>
       <p id="scrying-room-status" class="small" role="status" aria-live="polite" hidden></p>
       <button id="scrying-room-create" type="button" hidden>Create battle setup in Scrying Glass</button>
+      <div id="scrying-room-history" class="scrying-room-history" hidden></div>
     </section>
     <p id="room-status" role="status">Select a room to name it, or reveal one to read its notes.</p>
     <details id="room-library-import">
@@ -316,12 +317,12 @@
 <script src="/static/js/door_arrow_hit.js?v=door-arrow-click-1"></script>
 <script src="/static/js/portal_cycle.js?v=portal-tools-4"></script>
 <script src="/static/js/map_transitions.js?v=travel-approval-6"></script>
-<script src="/static/js/room_name_overlay.js?v=room-names-battle-1"></script>
+<script src="/static/js/room_name_overlay.js?v=scrying-history-1"></script>
 <script src="/static/js/room_edit_marker.js?v=room-tools-9"></script>
 <script src="/static/js/room_library_manager.js?v=room-library-unassign-11"></script>
-<script src="/static/js/scrying_glass_room.js?v=scrying-monsters-2"></script>
+<script src="/static/js/scrying_glass_room.js?v=scrying-history-1"></script>
 <script src="/static/js/room_notes.js?v=scrying-changes-2"></script>
-<script src="/static/js/room_overview.js?v=scrying-monsters-1"></script>
+<script src="/static/js/room_overview.js?v=scrying-history-1"></script>
 <script src="/static/js/double_reveal_markers.js?v=double-fog-1"></script>
 <script src="/static/js/double_reveal.js?v=double-fog-1"></script>
 <script src="/static/js/admin_wall_renderer.js?v=wall-render-split-1"></script>

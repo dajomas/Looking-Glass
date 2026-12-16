@@ -160,3 +160,67 @@ def monsters(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
     live = any(s.get("live") for s in setups)
     return JSONResponse({"ok": True, "enabled": True, "setups": setups, "more": max(0, len(names) - MAX_PANEL_SETUPS),
                          "refresh_seconds": scrying_glass_connection.LIVE_TTL if live else None}, headers=headers)
+
+
+MAX_PANEL_BATTLES = 20
+
+
+@router.post("/history")
+def history(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
+    """I12/I13: cleared marker and encounter history of the selected named room (campaign-token connections)."""
+    from ...services import scrying_glass_history as sgh
+    raw = ctx.settings.section("scrying_glass")
+    headers = {"Cache-Control": "no-store"}
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN")
+        _, campaign = map_for_manage(conn, user, map_id)
+        slug = scrying_glass.setup_slug(_room_name(ctx, conn, map_id, body))
+        link = sgh.linked(conn, raw, campaign["id"]) if slug else None
+    if link is None:
+        return JSONResponse({"ok": True, "enabled": False}, headers=headers)
+    token, sg_campaign_id, dismissed = link
+    try:
+        data = sgh.history.get(campaign["id"], token, sg_campaign_id)
+    except scrying_glass_connection.ConnectionError_ as exc:
+        return JSONResponse({"ok": True, "enabled": True, "error": str(exc)}, headers=headers)
+    state = sgh.room_state(data["battles"], slug, dismissed.get(slug))
+    battles = state.pop("battles")
+    return JSONResponse({"ok": True, "enabled": True, "slug": slug, **state,
+                         "battles": battles[:MAX_PANEL_BATTLES], "total": len(battles),
+                         "complete": data["complete"], "notes": data["notes"]}, headers=headers)
+
+
+class ClearedMarker(RoomLookup):
+    battle_id: str = Field(min_length=1, max_length=100)
+    show: bool
+
+
+@router.post("/cleared")
+def cleared_marker(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: ClearedMarker):
+    """I12: the DM removes a room's cleared marker for its latest battle (``show: false``) or shows it again."""
+    from ...services import scrying_glass_history as sgh
+    raw = ctx.settings.section("scrying_glass")
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN")
+        _, campaign = map_for_manage(conn, user, map_id)
+        slug = scrying_glass.setup_slug(_room_name(ctx, conn, map_id, body))
+        link = sgh.linked(conn, raw, campaign["id"]) if slug else None
+    if link is None:
+        raise BadRequest("Cleared markers need a Scrying Glass connection with a campaign token.")
+    token, sg_campaign_id, _ = link
+    try:
+        data = sgh.history.get(campaign["id"], token, sg_campaign_id)
+    except scrying_glass_connection.ConnectionError_ as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=502, headers={"Cache-Control": "no-store"})
+    state = sgh.room_state(data["battles"], slug)
+    if state["latest_battle_id"] != body.battle_id or not (state["cleared"] or state["dismissed"]):
+        raise BadRequest("The room's latest battle changed. Select the room again.")
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if body.show:
+            sgh.undismiss(conn, campaign["id"], slug)
+        else:
+            sgh.dismiss(conn, campaign["id"], slug, body.battle_id, user["id"])
+    log.info("Campaign %s: cleared marker of %s %s for battle %s by user %s", campaign["id"], slug,
+             "shown" if body.show else "removed", body.battle_id, user["id"])
+    return JSONResponse({"ok": True, "cleared": body.show}, headers={"Cache-Control": "no-store"})

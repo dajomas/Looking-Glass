@@ -8,6 +8,7 @@ window.LGScryingGlassRoom = class {
     this.results=document.getElementById("scrying-room-results");
     this.createButton=document.getElementById("scrying-room-create");
     this.creating=false;this.notice=null;this.items=new Map();this.monsterData=null;this.monsterTimer=null;
+    this.history=document.getElementById("scrying-room-history");this.historyData=null;this.marking=false;
     if(this.createButton)this.createButton.onclick=()=>this.create();
     // Setups changed (created here, or seen in Scrying Glass's event feed): look again.
     window.addEventListener?.("lg-scrying-setups-changed",()=>this.refreshAfterChange());
@@ -131,6 +132,85 @@ window.LGScryingGlassRoom = class {
       if(this.createButton)this.createButton.disabled=false;
     }
   }
+  // I12/I13: cleared marker and encounter history of the selected room (campaign-token connections).
+  static when(value) {
+    const d=new Date(value);
+    if(!value || Number.isNaN(d.getTime()))return value||"";
+    const p=n=>String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  static battleLine(b) {
+    const labels={cleared:"Cleared",ended:"Ended, not cleared",interrupted:"Interrupted",running:"In progress",unknown:"Outcome unknown"};
+    let start=this.when(b.started_at),end=this.when(b.ended_at);
+    if(start&&end&&start.slice(0,10)===end.slice(0,10))end=end.slice(11);
+    return `${labels[b.outcome]||labels.unknown} · ${end?`${start||"?"} – ${end}`:(start||"time unknown")}`;
+  }
+  static battleDetail(b) {
+    const parts=[];
+    if(typeof b.rounds==="number")parts.push(`${b.rounds} round${b.rounds===1?"":"s"}`);
+    if(b.estimated)parts.push("estimated");
+    const defeated=(b.foes||[]).filter(f=>f.defeated).map(f=>f.name+(typeof f.xp==="number"?` (${f.xp} XP)`:""));
+    if(defeated.length)parts.push("Defeated: "+defeated.join(", "));
+    return parts.join(" · ");
+  }
+  renderHistory() {
+    if(!this.history)return;
+    this.history.replaceChildren();
+    const data=this.historyData?.key===this.key?this.historyData.data:null;
+    this.history.hidden=!data||data.enabled===false;
+    if(this.history.hidden)return;
+    const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+    if(data.error){this.history.append(el("p","small","Battle history unavailable: "+data.error));return;}
+    if(data.cleared||data.dismissed) {
+      const row=el("div","scrying-cleared-row"),button=el("button","",data.cleared?"Remove cleared marker":"Show cleared marker");
+      button.type="button";button.disabled=this.marking;button.onclick=()=>this.setCleared(!data.cleared);
+      row.append(data.cleared?el("span","scrying-cleared-badge","✓ Cleared"):el("span","small","Cleared marker removed"),button);
+      this.history.append(row);
+    }
+    if(data.running)this.history.append(el("p","scrying-running","⚔ Battle in progress"));
+    const battles=Array.isArray(data.battles)?data.battles:[];
+    if(!battles.length){this.history.append(el("p","small","No battles fought with this room's setups yet."));return;}
+    const details=el("details"),list=el("ul","scrying-battle-list");
+    details.append(el("summary","",`Encounter history (${data.total??battles.length})`));
+    for(const b of battles) {
+      const item=el("li",b.outcome==="cleared"?"scrying-battle-cleared":"");
+      item.append(el("div","scrying-battle-line",this.constructor.battleLine(b)));
+      const detail=this.constructor.battleDetail(b);if(detail)item.append(el("div","scrying-battle-detail",detail));
+      list.append(item);
+    }
+    details.append(list);
+    if((data.total??0)>battles.length)details.append(el("p","small",`Showing the newest ${battles.length}.`));
+    if(data.complete===false)details.append(el("p","small","Only the newest 200 battles of the campaign were searched."));
+    for(const note of data.notes||[])details.append(el("p","small",note));
+    this.history.append(details);
+  }
+  async loadHistory() {
+    if(!this.valid || !this.history)return;
+    const gen=this.generation,key=this.key,room=this.room,point=this.point;
+    let data;
+    try {
+      data=await LGApi.post(`/api/maps/${this.mapId}/scrying-glass/history`,{
+        x:point.x,y:point.y,area_key:room.area_key,revision:room.revision});
+    } catch(error) {data={enabled:true,error:error.message};}
+    if(gen!==this.generation || key!==this.key)return;
+    this.historyData={key,data};this.renderHistory();
+  }
+  async setCleared(show) {
+    const data=this.historyData?.data;
+    if(!this.valid || this.marking || !data?.latest_battle_id)return;
+    const room=this.room,point=this.point;
+    this.marking=true;this.renderHistory();
+    try {
+      await LGApi.post(`/api/maps/${this.mapId}/scrying-glass/cleared`,{
+        x:point.x,y:point.y,area_key:room.area_key,revision:room.revision,battle_id:data.latest_battle_id,show});
+      this.marking=false;
+      // The overlay and List rooms show cleared rooms too.
+      window.dispatchEvent(new CustomEvent("lg-scrying-setups-changed",{detail:{source:"cleared-marker"}}));
+    } catch(error) {
+      this.marking=false;this.renderHistory();
+      this.history.append(Object.assign(document.createElement("p"),{className:"small",textContent:"Scrying Glass: "+error.message}));
+    }
+  }
   ttl(result) {return Math.min(60,Math.max(1,Number(result?.retry_after_seconds)||30))*1000;}
   set(room,point,editing,dirty) {
     const valid=!!room && !!point && !editing && !dirty && !!room.name?.trim();
@@ -139,6 +219,7 @@ window.LGScryingGlassRoom = class {
     if(key!==this.key) {
       this.key=key;this.generation++;this.inFlight=false;this.checkedUntil=0;
       clearTimeout(this.monsterTimer);this.monsterData=null;
+      this.historyData=null;this.renderHistory();
       this.render({message:""});
     }
     this.room=room;this.point=point;this.valid=valid;
@@ -148,6 +229,7 @@ window.LGScryingGlassRoom = class {
       this.render(cached.result);
       this.checkedUntil=cached.until;
       if(cached.result.matched)this.loadMonsters();
+      this.loadHistory();
       return;
     }
     this.check();
@@ -180,6 +262,7 @@ window.LGScryingGlassRoom = class {
       this.checkedUntil=until;
       this.render(result);
       if(result.matched)this.loadMonsters();
+      this.loadHistory();
       if(result.enabled===false || result.verified===false) {
         this.gate=result;this.gateUntil=until;
       }

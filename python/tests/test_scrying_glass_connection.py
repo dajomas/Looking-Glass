@@ -508,10 +508,10 @@ def test_change_watcher(monkeypatch):
     assert watcher.poll(1, token, "7", feed) == 0 and feed.calls == [None]          # baseline: cursor only
     assert watcher.poll(1, token, "7", feed) == 0 and len(feed.calls) == 1          # throttled
     now[0] += sgc.POLL_SECONDS
-    feed.pages = [(["battle-started", "battle-ended"], "12", False)]
+    feed.pages = [(["campaign-renamed"], "12", False)]
     assert watcher.poll(1, token, "7", feed) == 0 and feed.calls[-1] == "10" and forgotten == []
     now[0] += sgc.POLL_SECONDS
-    feed.pages = [(["battle-ended"], "13", True), (["setup-deleted"], "14", False)]
+    feed.pages = [(["campaign-renamed"], "13", True), (["battle-ended"], "14", False)]
     assert watcher.poll(1, token, "7", feed) == 1 and feed.calls[-2:] == ["12", "13"] and forgotten == [1]
     now[0] += sgc.POLL_SECONDS
     feed.pages = [(["setup-created"], str(i), True) for i in range(sgc.MAX_EVENT_PAGES)]

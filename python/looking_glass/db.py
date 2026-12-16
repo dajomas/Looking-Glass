@@ -435,6 +435,19 @@ MIGRATIONS: list[str] = [
     );
     ALTER TABLE campaigns ADD COLUMN scrying_glass_hint TEXT;
     """,
+    # 21: I12 — the DM removed a room's "cleared" marker for one Scrying Glass battle.
+    # Cleared state itself is always derived live from Scrying Glass; only this
+    # dismissal is stored, keyed by the room's setup slug (battles match by name).
+    """
+    CREATE TABLE scrying_glass_cleared_dismissals (
+        campaign_id  INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+        room_slug    TEXT NOT NULL,
+        battle_id    TEXT NOT NULL,
+        dismissed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        dismissed_at TEXT NOT NULL DEFAULT (datetime('now')),
+        PRIMARY KEY (campaign_id, room_slug)
+    );
+    """,
 ]
 
 

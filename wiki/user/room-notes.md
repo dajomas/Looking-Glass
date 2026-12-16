@@ -53,12 +53,14 @@ the map, hidden ones included:
 
 | Colour | Area |
 |---|---|
+| Grey | Cleared in Scrying Glass (see [Cleared rooms](#cleared-rooms-and-encounter-history)) |
 | Blue | Named, with a matching battle setup in Scrying Glass |
 | Green | Named, no battle setup found |
 | Red | Unnamed |
 
 A legend in the top-left corner gives the counts, for example
-"Blue: battle setup (2) · Green: named (5) · Red: unnamed (3)". Blue is only used
+"Blue: battle setup (2) · Grey: cleared (1) · Green: named (4) · Red: unnamed (3)".
+Grey wins over blue. Blue is only used
 when the [Scrying Glass lookup](#scrying-glass-setup-lookup) is configured and
 answers; setups match room names the same way as in **List rooms**. If the
 lookup is configured but fails, named rooms stay green and the legend says
@@ -137,15 +139,17 @@ At the top of the panel:
 
 - **List rooms** shows every named room on the map, sorted by name, whether it
   has notes, and whether a matching battle setup exists in Scrying Glass (when
-  that lookup is configured; see below). **Refresh list** checks again.
+  that lookup is configured; see below), with "cleared" for cleared rooms.
+  **Refresh list** checks again.
 - **Export rooms** downloads `<map name>-rooms.md` with one level-1 heading per
   named room and its notes. The file can be imported again. Use level-2 or lower
   headings inside notes, because level-1 headings would split rooms on import.
-  For a campaign connected with a campaign token, **Export with monsters from
-  Scrying Glass** adds each room's battle setups after its notes: a level-2
-  heading per setup and a table of its monsters (see
-  [Monsters in the room panel](#monsters-in-the-room-panel)). Up to 100 setups
-  are read per export. On a re-import these tables become part of the notes.
+  For a campaign connected with a campaign token, **Export with Scrying Glass
+  details (monsters, battles)** adds, after each room's notes, its battle
+  setups (a level-2 heading per setup and a table of its monsters; see
+  [Monsters in the room panel](#monsters-in-the-room-panel)) and, for rooms
+  that saw battles, an **Encounter history** section. Up to 100 setups are read
+  per export. On a re-import these sections become part of the notes.
 
 Unnamed areas are not listed or exported.
 
@@ -187,6 +191,34 @@ marks it "live (loaded in Scrying Glass)" and reads it again about every 15
 seconds while the room stays selected. Other setups show their saved values. A
 setup Scrying Glass cannot read says why, under its name. Nothing is shown with
 the server-wide account, and the player portal never shows monsters.
+
+### Cleared rooms and encounter history
+
+For a campaign connected with a campaign token, selecting a named room also
+shows the battles fought with its setups in Scrying Glass. A battle belongs to
+the room when its setup's name, at the time or now, matches the room the same
+way as the setup lookup.
+
+- **Cleared:** when the room's latest battle ended *cleared* in Scrying Glass
+  (at least one foe took part, and every foe still hostile at the end was
+  defeated or captured; turned foes count as overcome), the panel shows
+  **✓ Cleared**, the room turns grey in **Show named / unnamed areas**, and
+  **List rooms** says "cleared". A later battle that does not end cleared
+  removes the marker. Fled or remaining foes give "Ended, not cleared".
+- **Remove cleared marker** hides the marker for that battle (for example after
+  a respawn); **Show cleared marker** brings it back. A newer cleared battle
+  marks the room again.
+- **⚔ Battle in progress** shows while the room's latest battle is running.
+- **Encounter history** lists the newest 20 battles: outcome, start and end
+  time (in your browser's time zone), rounds and the foes defeated with their
+  XP. "estimated" marks battles from before Scrying Glass recorded battles,
+  reconstructed from its activity log. Only the newest 200 battles of the
+  campaign are searched.
+
+Markers and history follow Scrying Glass about every 15 seconds while the
+editor is open. They are always read from Scrying Glass; only a removed marker
+is stored in Looking Glass, and backups and campaign copies do not carry it.
+DM only: nothing of this reaches the player portal.
 
 ### Creating a battle setup from a room
 

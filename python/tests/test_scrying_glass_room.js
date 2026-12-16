@@ -1,3 +1,4 @@
+process.env.TZ="UTC";
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const source=fs.readFileSync("static/js/scrying_glass_room.js","utf8");
 const flush=()=>new Promise(r=>setImmediate(r));
@@ -8,20 +9,23 @@ class Element {
  replaceChildren(...items){this.children=items;}
  set innerHTML(value){throw Error("Unsafe HTML rendering");}
 }
-function make(handler,monsters=()=>({enabled:false,setups:[]})) {
- const status=new Element(),results=new Element(),create=new Element(),calls=[],events=[],monsterCalls=[];let now=100000;
+function make(handler,monsters=()=>({enabled:false,setups:[]}),history=()=>({enabled:false}),cleared=()=>({ok:true})) {
+ const status=new Element(),results=new Element(),create=new Element(),calls=[],events=[],monsterCalls=[],historyCalls=[],clearedCalls=[],history_=new Element();let now=100000;
  create.hidden=true;
  const listeners={},timers=[];
  const ctx={window:{dispatchEvent:e=>{events.push(e);(listeners[e.type]||[]).forEach(f=>f(e));},
    addEventListener:(type,f)=>(listeners[type]=listeners[type]||[]).push(f)},
   CustomEvent:class{constructor(type,init){this.type=type;this.detail=init?.detail;}},
   setTimeout:(f,ms)=>{timers.push({f,ms});return timers.length;},clearTimeout:()=>{},
-  Date:{now:()=>now},document:{hidden:false,getElementById:id=>{
+  Date:class extends Date{static now(){return now;}},Number,String,document:{hidden:false,getElementById:id=>{
+  if(id==="scrying-room-history")return history_;
   if(id==="scrying-room-status")return status;if(id==="scrying-room-results")return results;
   if(id==="scrying-room-create")return create;throw Error(id);
  },createElement:()=>new Element()},LGApi:{post:(url,body)=>{if(url.endsWith("/monsters")){monsterCalls.push(body);return Promise.resolve().then(()=>monsters(body));}
+  if(url.endsWith("/history")){historyCalls.push(body);return Promise.resolve().then(()=>history(body));}
+  if(url.endsWith("/cleared")){clearedCalls.push(body);return Promise.resolve().then(()=>cleared(body));}
   calls.push({url,body});return Promise.resolve().then(()=>handler(url,body));}}};
- vm.runInNewContext(source,ctx);return {ui:new ctx.window.LGScryingGlassRoom(1),ctx,timers,monsterCalls,status,results,create,calls,events,advance:ms=>now+=ms};
+ vm.runInNewContext(source,ctx);return {ui:new ctx.window.LGScryingGlassRoom(1),ctx,timers,monsterCalls,historyCalls,clearedCalls,history:history_,status,results,create,calls,events,advance:ms=>now+=ms};
 }
 (async()=>{
  let x=make(()=>{throw Error("must not call");});
@@ -153,5 +157,46 @@ function make(handler,monsters=()=>({enabled:false,setups:[]})) {
    {matched:true,setup_name:"guard-room",setup_names:["guard-room"],message:"one",retry_after_seconds:60},()=>Promise.reject(Error("502")));
  x.ui.set(room,{x:1,y:2},false,false);await flush();await flush();
  assert.equal(x.results.children.at(-1).textContent,"Monsters unavailable: 502");
- console.log("Automatic gate/backoff/cache, prefix-list rendering, exact markers and safe stale-result, create, change-feed and monster regressions passed");
+ // I12/I13: cleared marker, encounter history, the marker buttons; history also for rooms without a setup.
+ const battles=[{battle_id:"9",outcome:"cleared",started_at:"2026-12-16T19:14:00Z",ended_at:"2026-12-16T19:31:00Z",rounds:4,estimated:false,
+   foes:[{name:"Ghoul",defeated:true,xp:200},{name:"Rat",defeated:false,xp:null}]},
+  {battle_id:"3",outcome:"interrupted",started_at:"2026-12-15T20:00:00Z",ended_at:null,rounds:1,estimated:true,foes:[]}];
+ let hist={enabled:true,cleared:true,dismissed:false,running:false,latest_battle_id:"9",battles,total:30,complete:false,notes:["Old battles estimated."]};
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   {matched:false,can_create:false,setup_name:"guard-room",message:"none",retry_after_seconds:60},undefined,()=>hist);
+ x.ui.set(room,{x:1,y:2},false,false);await flush();await flush();
+ assert.equal(x.historyCalls.length,1);assert.equal(x.history.hidden,false);
+ const [markRow,histDetails]=x.history.children;
+ assert.equal(markRow.children[0].textContent,"✓ Cleared");assert.equal(markRow.children[1].textContent,"Remove cleared marker");
+ assert.equal(histDetails.children[0].textContent,"Encounter history (30)");
+ const entries=histDetails.children[1].children;
+ assert.equal(entries[0].children[0].textContent,"Cleared · 2026-12-16 19:14 – 19:31");
+ assert.equal(entries[0].children[1].textContent,"4 rounds · Defeated: Ghoul (200 XP)");
+ assert.equal(entries[1].children[0].textContent,"Interrupted · 2026-12-15 20:00");
+ assert.equal(entries[1].children[1].textContent,"1 round · estimated");
+ assert.deepEqual(histDetails.children.slice(2).map(c=>c.textContent),["Showing the newest 2.","Only the newest 200 battles of the campaign were searched.","Old battles estimated."]);
+ hist={...hist,cleared:false,dismissed:true};
+ await markRow.children[1].onclick();await flush();await flush();
+ assert.equal(JSON.stringify(x.clearedCalls[0]),JSON.stringify({x:1,y:2,area_key:room.area_key,revision:1,battle_id:"9",show:false}));
+ assert.equal(x.events.at(-1).type,"lg-scrying-setups-changed");
+ assert.equal(x.history.children[0].children[0].textContent,"Cleared marker removed");
+ assert.equal(x.history.children[0].children[1].textContent,"Show cleared marker");
+ x.ui.set(other,{x:2,y:3},false,false);assert.equal(x.history.hidden,true);assert.equal(x.history.children.length,0);
+ // Running battle, no battles yet, errors, not connected.
+ for(const [answer,expected] of [[{enabled:true,running:true,battles:[{...battles[0],outcome:"running",ended_at:null}],total:1},"⚔ Battle in progress"],
+   [{enabled:true,battles:[],total:0},"No battles fought with this room's setups yet."],
+   [{enabled:true,error:"Scrying Glass: down"},"Battle history unavailable: Scrying Glass: down"]]) {
+  x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:{matched:false,message:"none",retry_after_seconds:60},undefined,()=>answer);
+  x.ui.set(room,{x:1,y:2},false,false);await flush();await flush();
+  assert.equal(x.history.children[0].textContent,expected);
+ }
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:{matched:false,message:"none",retry_after_seconds:60});
+ x.ui.set(room,{x:1,y:2},false,false);await flush();await flush();assert.equal(x.history.hidden,true);
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:{matched:false,message:"none",retry_after_seconds:60},
+   undefined,()=>({enabled:true,cleared:true,latest_battle_id:"9",battles,total:2}),()=>Promise.reject(Error("The room's latest battle changed.")));
+ x.ui.set(room,{x:1,y:2},false,false);await flush();await flush();
+ await x.history.children[0].children[1].onclick();
+ assert.equal(x.history.children.at(-1).textContent,"Scrying Glass: The room's latest battle changed.");
+ assert.equal(x.history.children[0].children[1].disabled,false);
+ console.log("Automatic gate/backoff/cache, prefix-list rendering, exact markers and safe stale-result, create, change-feed, monster and battle-history regressions passed");
 })().catch(e=>{console.error(e);process.exitCode=1;});

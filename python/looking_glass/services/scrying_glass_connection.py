@@ -520,14 +520,17 @@ def forget_campaign(campaign_id):
     """Setups of a campaign changed: forget everything read about them."""
     cache.forget(campaign_id)
     monsters.forget(campaign_id)
+    from .scrying_glass_history import history  # late: that module builds on this one
+    history.forget(campaign_id)
 
 
 # ---------------------------------------------------------------- change feed
 
 POLL_SECONDS = 15
 MAX_EVENT_PAGES = 5
-# Event types after which the linked campaign's setup list must be read again.
-SETUP_EVENTS = frozenset({"setup-created", "setup-renamed", "setup-deleted"})
+# Event types after which the linked campaign's setups, monsters or battle history must be read again.
+SETUP_EVENTS = frozenset({"setup-created", "setup-renamed", "setup-deleted",
+                          "battle-started", "battle-ended", "history-changed", "checkpoint-restored"})
 
 
 def _cursor(value):
@@ -558,7 +561,7 @@ def campaign_events(token, sg_campaign_id, after=None, opener_factory=build_open
 class ChangeWatcher:
     """Follows each linked campaign's event feed, at most once per POLL_SECONDS.
 
-    ``version`` goes up when setups changed (or may have: an expired cursor), and
+    ``version`` goes up when setups or battles changed (or may have: an expired cursor), and
     the campaign's setup cache is forgotten then, so the next lookup reads the
     new list. Clients compare versions; the number has no meaning across restarts.
     """

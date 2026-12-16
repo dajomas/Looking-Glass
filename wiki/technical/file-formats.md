@@ -117,6 +117,6 @@ inspection or restore names the reason, for a column mismatch the table and
 columns. No SQL from the
 archive is executed and no path from the archive is extracted. Ids, file names
 and passage destinations are remapped. Backups of the current schema are
-accepted, as are backups from schema steps 15 to 19, which are converted while
+accepted, as are backups from schema steps 15 to 20, which are converted while
 reading (before step 19 they never carry a background, and restoring one removes the
 target's background; before step 20 they carry no Scrying Glass link).

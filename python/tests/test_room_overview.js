@@ -82,3 +82,11 @@ test("an open list reloads when battle setups change; a closed one does not", as
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(calls, ["/api/maps/5/room-list", "/api/maps/5/room-list"]);
 });
+
+test("cleared rooms say so in the setup column", async () => {
+  const rooms = [{name: "Crypt", has_notes: true, setup_names: ["crypt"], cleared: true},
+                 {name: "Ruin", has_notes: false, setup_names: [], cleared: true}];
+  const {overview, ids} = load(async () => ({enabled: true, verified: true, message: "", rooms}));
+  await overview.refresh();
+  assert.deepEqual(ids["room-list-rows"].children.map(cells), [["Crypt", "Yes", "Yes · crypt · cleared"], ["Ruin", "No", "No · cleared"]]);
+});

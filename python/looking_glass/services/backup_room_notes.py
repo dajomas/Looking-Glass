@@ -6,7 +6,7 @@ def normalize_backup(data):
     """Normalize only recognized legacy documents parsed privately from JSON."""
     if (not isinstance(data, dict) or data.get("format") != "looking-glass-campaign"
             or type(data.get("version")) is not int or data["version"] != 1
-            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19, 20)):
+            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19, 20, 21)):
         raise ValueError("Unsupported backup format or database schema")
     campaign = data.get("campaign")
     if not isinstance(campaign, dict):

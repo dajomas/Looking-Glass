@@ -72,6 +72,58 @@ def monster_tables(setups):
     return "\n\n".join(parts)
 
 
+OUTCOME_LABELS = {"cleared": "cleared", "ended": "ended (not cleared)", "interrupted": "interrupted",
+                  "running": "in progress", "unknown": "outcome unknown"}
+
+
+def when(value):
+    """An ISO time from Scrying Glass as "YYYY-MM-DD HH:MM UTC"; other text unchanged."""
+    from datetime import datetime, timezone
+    if not value:
+        return None
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        return value
+    if moment.tzinfo is not None:
+        moment = moment.astimezone(timezone.utc)
+    return moment.strftime("%Y-%m-%d %H:%M") + (" UTC" if moment.tzinfo is not None else "")
+
+
+def battle_line(battle):
+    start, end = when(battle["started_at"]), when(battle["ended_at"])
+    if start and end and start[:10] == end[:10]:
+        end = end[11:]
+    parts = [f"{start or '?'} – {end}" if end else (start or "time unknown"), OUTCOME_LABELS[battle["outcome"]]]
+    if battle["rounds"] is not None:
+        parts.append(f"{battle['rounds']} round{'' if battle['rounds'] == 1 else 's'}")
+    if battle["estimated"]:
+        parts.append("estimated from the activity log")
+    return " · ".join(parts)
+
+
+def defeated_text(battle):
+    foes = [f for f in battle["foes"] if f["defeated"]]
+    return ", ".join(f["name"] + (f" ({f['xp']} XP)" if f["xp"] is not None else "") for f in foes)
+
+
+def history_section(state):
+    """I13: the room's encounter history (and I12 cleared state) as a level-2 section."""
+    lines = ["## Encounter history", ""]
+    if state.get("error"):
+        return "\n".join(lines + [f"Unavailable: {_cell(state['error'])}"])
+    if state["cleared"]:
+        lines += ["Cleared: the latest battle ended with every hostile foe defeated or captured.", ""]
+    if not state["battles"]:
+        return "\n".join(lines + ["No battles fought with this room's setups."])
+    for battle in state["battles"]:
+        lines.append(f"- {_cell(battle_line(battle))}")
+        defeated = defeated_text(battle)
+        if defeated:
+            lines.append(f"  Defeated: {_cell(defeated)}")
+    return "\n".join(lines)
+
+
 def markdown(rooms):
     """One level-1 heading per room with its notes, in the format the room-note import reads.
 
@@ -84,6 +136,8 @@ def markdown(rooms):
         body = room["markdown"].strip()
         if room.get("setups"):
             body = (body + "\n\n" + monster_tables(room["setups"])).strip()
+        if room.get("history"):
+            body = (body + "\n\n" + history_section(room["history"])).strip()
         parts.append((heading + "\n\n" + body).rstrip())
     return "\n\n".join(parts) + "\n" if parts else ""
 
