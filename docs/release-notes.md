@@ -10,6 +10,13 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.6.2 — 2026-12-16
+
+### Fixed
+
+- When the room panel's setup list scrolls, the scrollbar no longer covers the
+  end of the monsters' HP values.
+
 ## 2.6.1 — 2026-12-16
 
 ### Fixed

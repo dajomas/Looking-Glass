@@ -80,6 +80,11 @@ layout was checked in a 300 px panel with long names, temporary HP and
 defeated monsters. CI for 2.6.0: run 49886906519 green; e2e
 20261216T193009Z 60/60.
 
+The user confirmed the 2.6.1 layout looks much better. One remaining detail
+in the screenshots: with a scrolling list the scrollbar covered the end of
+"HP 1/1". 2.6.2 adds right padding and `scrollbar-gutter: stable` to
+`.scrying-match-list` (CSS `scrying-monsters-3`).
+
 ## Status
 
-Built in 2.6.0, layout in 2.6.1; awaiting the user's live test.
+Built in 2.6.0, layout in 2.6.1 and 2.6.2; awaiting the user's acceptance.
