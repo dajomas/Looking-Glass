@@ -35,12 +35,56 @@ def with_setups(raw, campaign_name, rooms, source=None):
     return {"enabled": True, "verified": True, "message": "", "rooms": base}
 
 
+def _cell(value):
+    text = "" if value is None else " ".join(str(value).split())
+    return text.replace("\\", "\\\\").replace("|", "\\|") or "–"
+
+
+def hp_text(monster):
+    if monster.get("hp") is None:
+        return None
+    text = f"{monster['hp']}/{monster['max_hp']}" if monster.get("max_hp") is not None else str(monster["hp"])
+    return text + (f" (+{monster['temp_hp']})" if monster.get("temp_hp") else "")
+
+
+def state_text(monster):
+    return " · ".join([monster["state"]] + (["ally"] if monster.get("ally") else [])
+                      + (["in battle"] if monster.get("in_battle") else []))
+
+
+def monster_tables(setups):
+    """Markdown for a room's battle setups (I10): one level-2 heading and table per setup."""
+    parts = []
+    for setup in setups:
+        heading = f"## Battle setup {_cell(setup['name'])}"
+        if setup.get("error"):
+            parts.append(f"{heading}\n\nMonsters unavailable: {_cell(setup['error'])}")
+            continue
+        if setup.get("live"):
+            heading += " (loaded in Scrying Glass; live values)"
+        rows = ["| Monster | Species | AC | HP | State |", "|---|---|---|---|---|"]
+        rows += [f"| {_cell(m['name'])} | {_cell(m['species'])} | {_cell(m['ac'])} | {_cell(hp_text(m))} | {_cell(state_text(m))} |"
+                 for m in setup["monsters"]]
+        body = "\n".join(rows) if setup["monsters"] else "No monsters."
+        if setup.get("truncated"):
+            body += "\n\nOnly the first monsters are listed."
+        parts.append(f"{heading}\n\n{body}")
+    return "\n\n".join(parts)
+
+
 def markdown(rooms):
-    """One level-1 heading per room with its notes, in the format the room-note import reads."""
+    """One level-1 heading per room with its notes, in the format the room-note import reads.
+
+    A room may carry ``setups`` (monster lists, I10): they follow the notes as level-2
+    sections, so a re-import keeps them as part of the notes.
+    """
     parts = []
     for room in rooms:
         heading = "# " + _SPECIAL.sub(r"\\\1", room["name"])
-        parts.append((heading + "\n\n" + room["markdown"].strip()).rstrip())
+        body = room["markdown"].strip()
+        if room.get("setups"):
+            body = (body + "\n\n" + monster_tables(room["setups"])).strip()
+        parts.append((heading + "\n\n" + body).rstrip())
     return "\n\n".join(parts) + "\n" if parts else ""
 
 

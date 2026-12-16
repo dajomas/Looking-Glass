@@ -146,9 +146,11 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `DELETE /api/maps/{id}/room-note-library/{entry_id}` | Delete an unassigned entry |
 | `POST /api/maps/{id}/room-list` | Named rooms with Scrying Glass setup matches |
 | `GET /api/maps/{id}/room-export.md` | Markdown export |
+| `POST /api/maps/{id}/room-export.md` | Markdown export with monster tables per battle setup (form, CSRF; campaign token connection; at most 100 setups) |
 | `GET /api/maps/{id}/room-note-archives` | Retained notes |
 | `POST /api/maps/{id}/room-note-archives/{archive_id}/recover` | Recover a retained note onto a room |
 | `POST /api/maps/{id}/scrying-glass/access`, `/check` | Scrying Glass availability and setup lookup; `/check` adds `can_create` |
+| `POST /api/maps/{id}/scrying-glass/monsters` | `{x, y, area_key, revision}`: monster lists of the room's matching setups (at most 8; `more`), `refresh_seconds` when one is live; `enabled: false` without a campaign token |
 | `POST /api/maps/{id}/scrying-glass/changes` | Setup-change `version` of the linked campaign from Scrying Glass's event feed (polled every `retry_after_seconds`, 15); `enabled: false` when not connected with a campaign token |
 | `POST /api/maps/{id}/scrying-glass/create-setup` | `{x, y, area_key, revision}` of a named room: create its empty setup in the linked campaign (write token); `{created, setup_name, message}` |
 

@@ -296,7 +296,7 @@ def save(conn, raw, campaign_id, origin, token_value, identity, user_id):
         (campaign_id, origin, cipher, identity.campaign_id, identity.campaign_name, identity.token_name,
          json.dumps(list(identity.scopes)), identity.expires_at, user_id))
     conn.execute("UPDATE campaigns SET scrying_glass_hint=NULL WHERE id=?", (campaign_id,))
-    cache.forget(campaign_id)
+    forget_campaign(campaign_id)
 
 
 def record_check(conn, campaign_id, status, message="", identity=None):
@@ -312,7 +312,7 @@ def record_check(conn, campaign_id, status, message="", identity=None):
 
 def delete(conn, campaign_id):
     removed = conn.execute("DELETE FROM scrying_glass_connections WHERE campaign_id=?", (campaign_id,)).rowcount
-    cache.forget(campaign_id)
+    forget_campaign(campaign_id)
     watcher.forget(campaign_id)
     return bool(removed)
 
@@ -425,6 +425,103 @@ def catalog(token, row, campaign_name, fetch=None):
     return {"campaigns": [{"id": row["sg_campaign_id"], "name": campaign_name, "setups": names}]}, ttl
 
 
+# -------------------------------------------------------------------- monsters
+
+MAX_MONSTERS = 2000          # Scrying Glass's own limit per setup
+LIVE_TTL = 15                # values of the setup loaded in Scrying Glass change during play
+SAVED_TTL = 60
+MAX_MONSTER_ENTRIES = 256
+
+
+def _opt_text(value, limit=200):
+    return value.strip()[:limit] if isinstance(value, str) and value.strip() else None
+
+
+def _opt_int(value):
+    return value if isinstance(value, int) and not isinstance(value, bool) and -10**6 < value < 10**6 else None
+
+
+def parse_monsters(payload):
+    """``GET .../setups/{name}/monsters`` → {"live", "truncated", "monsters": [...]}, read-only display fields."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("monsters"), list):
+        raise ConnectionError_("Scrying Glass returned an invalid monster list.", "error")
+    monsters = []
+    for item in payload["monsters"][:MAX_MONSTERS]:
+        if not isinstance(item, dict) or _opt_text(item.get("name")) is None:
+            raise ConnectionError_("Scrying Glass returned an invalid monster list.", "error")
+        defeated = item.get("defeated") is True
+        monsters.append({
+            "name": _opt_text(item["name"]), "species": _opt_text(item.get("species")),
+            "ac": _opt_int(item.get("ac")), "hp": _opt_int(item.get("hp")),
+            "max_hp": _opt_int(item.get("max_hp")), "temp_hp": _opt_int(item.get("temp_hp")),
+            "state": _opt_text(item.get("state"), 40) or ("defeated" if defeated else "alive"),
+            "defeated": defeated, "ally": item.get("ally") is True, "in_battle": item.get("in_battle") is True,
+        })
+    return {"live": payload.get("live") is True,
+            "truncated": payload.get("truncated") is True or len(payload["monsters"]) > MAX_MONSTERS,
+            "monsters": monsters}
+
+
+def setup_monsters(token, sg_campaign_id, setup, opener_factory=build_opener):
+    return parse_monsters(_request(
+        token, f"{API}/campaigns/{quote(sg_campaign_id, safe='')}/setups/{quote(setup, safe='')}/monsters",
+        opener_factory))
+
+
+class MonsterCache:
+    """Short-lived monster lists per (campaign, setup); live setups expire sooner."""
+
+    def __init__(self, clock=time.monotonic):
+        self.clock = clock
+        self.lock = threading.Lock()
+        self.entries = {}
+
+    def forget(self, campaign_id):
+        with self.lock:
+            self.entries = {k: v for k, v in self.entries.items() if k[0] != campaign_id}
+
+    def get(self, campaign_id, token, sg_campaign_id, setup, fetch=None):
+        key = (campaign_id, hashlib.sha256(json.dumps([token.origin, token.value, sg_campaign_id, setup]).encode()).hexdigest())
+        with self.lock:
+            now = self.clock()
+            self.entries = {k: v for k, v in self.entries.items() if v[0] > now}
+            entry = self.entries.get(key)
+        if entry is None:
+            # Outside the lock: one slow setup must not hold up other campaigns.
+            try:
+                value = (fetch or setup_monsters)(token, sg_campaign_id, setup)
+                entry = (self.clock() + (LIVE_TTL if value["live"] else SAVED_TTL), value, None)
+            except ConnectionError_ as exc:
+                entry = (self.clock() + FAILURE_TTL / 2, None, (str(exc), exc.status, exc.code))
+            with self.lock:
+                if len(self.entries) >= MAX_MONSTER_ENTRIES:
+                    del self.entries[next(iter(self.entries))]
+                self.entries[key] = entry
+        if entry[2] is not None:
+            raise ConnectionError_(*entry[2])
+        return entry[1]
+
+
+monsters = MonsterCache()
+
+
+def monsters_for(campaign_id, token, sg_campaign_id, setups, fetch=None):
+    """[{"name", "live", "truncated", "monsters"} or {"name", "error"}] for each setup name, in order."""
+    out = []
+    for name in setups:
+        try:
+            out.append({"name": name, **monsters.get(campaign_id, token, sg_campaign_id, name, fetch)})
+        except ConnectionError_ as exc:
+            out.append({"name": name, "error": str(exc)})
+    return out
+
+
+def forget_campaign(campaign_id):
+    """Setups of a campaign changed: forget everything read about them."""
+    cache.forget(campaign_id)
+    monsters.forget(campaign_id)
+
+
 # ---------------------------------------------------------------- change feed
 
 POLL_SECONDS = 15
@@ -512,7 +609,7 @@ class ChangeWatcher:
             entry["due"] = self.clock() + POLL_SECONDS
             if changed:
                 entry["version"] += 1
-                cache.forget(campaign_id)
+                forget_campaign(campaign_id)
             return entry["version"]
 
 

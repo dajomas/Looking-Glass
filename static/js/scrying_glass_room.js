@@ -7,7 +7,7 @@ window.LGScryingGlassRoom = class {
     this.status=document.getElementById("scrying-room-status");
     this.results=document.getElementById("scrying-room-results");
     this.createButton=document.getElementById("scrying-room-create");
-    this.creating=false;this.notice=null;
+    this.creating=false;this.notice=null;this.items=new Map();this.monsterData=null;this.monsterTimer=null;
     if(this.createButton)this.createButton.onclick=()=>this.create();
     // Setups changed (created here, or seen in Scrying Glass's event feed): look again.
     window.addEventListener?.("lg-scrying-setups-changed",()=>this.refreshAfterChange());
@@ -20,7 +20,7 @@ window.LGScryingGlassRoom = class {
     this.check();
   }
   render(result) {
-    this.results.replaceChildren();this.results.hidden=true;
+    this.results.replaceChildren();this.results.hidden=true;this.items=new Map();
     this.status.textContent=result.message||"";this.status.hidden=!this.status.textContent;
     // I9: offered only when the linked campaign's token may write and no setup matches.
     if(this.createButton) {
@@ -29,6 +29,7 @@ window.LGScryingGlassRoom = class {
     }
     const names=Array.isArray(result.setup_names) ? result.setup_names.filter(name=>typeof name==="string") : [];
     if(!result.matched || !names.length)return;
+    this.lastResult=result;
     this.status.hidden=true;
     if(this.notice && this.notice.key===this.key) {
       const notice=document.createElement("p");notice.className="scrying-created";
@@ -46,9 +47,69 @@ window.LGScryingGlassRoom = class {
         const exact=document.createElement("span");exact.className="scrying-exact-label";
         exact.textContent="Exact match";item.append(exact);
       }
+      const box=document.createElement("div");box.className="scrying-monsters";item.append(box);
+      this.items.set(name,box);
       list.append(item);
     }
     this.results.append(heading,list);this.results.hidden=false;
+    if(this.monsterData?.key===this.key)this.renderMonsters();
+  }
+  // I10: read-only monster lists per matching setup (campaign-token connections only).
+  static hpText(m) {
+    if(typeof m.hp!=="number")return "–";
+    return (typeof m.max_hp==="number"?`${m.hp}/${m.max_hp}`:String(m.hp))+(m.temp_hp?` (+${m.temp_hp})`:"");
+  }
+  static stateText(m) {return [m.state||"",...(m.ally?["ally"]:[]),...(m.in_battle?["in battle"]:[])].join(" · ");}
+  monsterTable(setup) {
+    const el=tag=>document.createElement(tag);
+    if(setup.error) {const p=el("p");p.className="small";p.textContent="Monsters unavailable: "+setup.error;return p;}
+    const details=el("details"),summary=el("summary"),monsters=Array.isArray(setup.monsters)?setup.monsters:[];
+    details.open=this.items.size===1;
+    summary.textContent=`${monsters.length} monster${monsters.length===1?"":"s"}`
+      +(setup.live?" · live (loaded in Scrying Glass)":"")+(setup.truncated?" · list shortened":"");
+    details.append(summary);
+    if(!monsters.length)return details;
+    const table=el("table"),head=el("thead"),body=el("tbody"),headRow=el("tr");
+    table.className="scrying-monster-table";
+    for(const label of ["Monster","Species","AC","HP","State"]){const th=el("th");th.textContent=label;headRow.append(th);}
+    head.append(headRow);
+    for(const m of monsters) {
+      const tr=el("tr");if(m.defeated)tr.className="scrying-defeated";
+      for(const value of [m.name,m.species||"–",typeof m.ac==="number"?String(m.ac):"–",this.constructor.hpText(m),this.constructor.stateText(m)]) {
+        const td=el("td");td.textContent=value;tr.append(td);
+      }
+      body.append(tr);
+    }
+    table.append(head,body);details.append(table);return details;
+  }
+  renderMonsters() {
+    const data=this.monsterData?.data;
+    if(!data || data.enabled===false)return;
+    for(const setup of data.setups||[]) {
+      const box=this.items.get(setup.name);
+      if(box)box.replaceChildren(this.monsterTable(setup));
+    }
+    const note=document.createElement("p");note.className="small scrying-monster-note";
+    note.textContent=data.error?"Monsters unavailable: "+data.error:data.more?`Monsters of ${data.more} more setups are not shown.`:"";
+    if(note.textContent)this.results.append(note);
+  }
+  async loadMonsters() {
+    if(!this.valid)return;
+    const gen=this.generation,key=this.key,room=this.room,point=this.point;
+    clearTimeout(this.monsterTimer);
+    let data;
+    try {
+      data=await LGApi.post(`/api/maps/${this.mapId}/scrying-glass/monsters`,{
+        x:point.x,y:point.y,area_key:room.area_key,revision:room.revision});
+    } catch(error) {data={enabled:true,setups:[],error:error.message};}
+    if(gen!==this.generation || key!==this.key)return;
+    this.monsterData={key,data};
+    if(!this.results.hidden)this.render(this.lastResult);
+    // Live values change during play: read them again while this room stays selected.
+    if(data.refresh_seconds) {
+      this.monsterTimer=setTimeout(()=>{if(gen===this.generation)this.loadMonsters();},
+        Math.max(5,Number(data.refresh_seconds))*1000*(document.hidden?4:1));
+    }
   }
   async create() {
     if(!this.valid || this.creating)return;
@@ -77,6 +138,7 @@ window.LGScryingGlassRoom = class {
     const key=JSON.stringify([room?.area_key,room?.revision,room?.name,valid]);
     if(key!==this.key) {
       this.key=key;this.generation++;this.inFlight=false;this.checkedUntil=0;
+      clearTimeout(this.monsterTimer);this.monsterData=null;
       this.render({message:""});
     }
     this.room=room;this.point=point;this.valid=valid;
@@ -84,7 +146,9 @@ window.LGScryingGlassRoom = class {
     const cached=this.cache.get(key);
     if(cached && cached.until>Date.now() && this.gate?.verified) {
       this.render(cached.result);
-      this.checkedUntil=cached.until;return;
+      this.checkedUntil=cached.until;
+      if(cached.result.matched)this.loadMonsters();
+      return;
     }
     this.check();
   }
@@ -115,6 +179,7 @@ window.LGScryingGlassRoom = class {
       const until=Math.min(this.gateUntil,Date.now()+this.ttl(result));
       this.checkedUntil=until;
       this.render(result);
+      if(result.matched)this.loadMonsters();
       if(result.enabled===false || result.verified===false) {
         this.gate=result;this.gateUntil=until;
       }

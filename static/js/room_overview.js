@@ -5,6 +5,17 @@ window.LGRoomOverview = class {
     this.$ = (id) => document.getElementById(id);
     this.dialog = this.$("room-list-dialog");
     this.$("room-export").href = `/api/maps/${mapId}/room-export.md`;
+    // I10: with monster tables the export calls Scrying Glass, so it is a CSRF-protected POST.
+    const withMonsters = document.getElementById("room-export-monsters");
+    const form = document.getElementById("room-export-monsters-form");
+    if (withMonsters && form) {
+      this.$("room-export").addEventListener("click", (event) => {
+        if (!withMonsters.checked) return;
+        event.preventDefault();
+        form.action = `/api/maps/${mapId}/room-export.md`;
+        form.submit();
+      });
+    }
     this.$("room-list-open").onclick = () => { this.dialog.showModal(); this.refresh(); };
     // Battle setups changed in Scrying Glass (or were created here): reload an open list.
     window.addEventListener("lg-scrying-setups-changed", () => { if (this.dialog.open) this.refresh(); });

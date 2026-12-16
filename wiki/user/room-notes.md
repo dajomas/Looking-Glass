@@ -141,6 +141,11 @@ At the top of the panel:
 - **Export rooms** downloads `<map name>-rooms.md` with one level-1 heading per
   named room and its notes. The file can be imported again. Use level-2 or lower
   headings inside notes, because level-1 headings would split rooms on import.
+  For a campaign connected with a campaign token, **Export with monsters from
+  Scrying Glass** adds each room's battle setups after its notes: a level-2
+  heading per setup and a table of its monsters (see
+  [Monsters in the room panel](#monsters-in-the-room-panel)). Up to 100 setups
+  are read per export. On a re-import these tables become part of the notes.
 
 Unnamed areas are not listed or exported.
 
@@ -166,6 +171,21 @@ room's panel, **Show named / unnamed areas** (when on) and an open **List
 rooms** window update within about 15 seconds. With the server-wide account,
 which has no change feed, an answer is kept for up to a minute; select the
 room again after that.
+
+### Monsters in the room panel
+
+For a campaign connected with a campaign token, each matching setup in the
+green panel shows its monsters, read-only: name, species, AC, HP (current / max,
+with temporary HP in brackets) and state (for example alive, defeated, captured
+or fled, plus "ally" and "in battle"). Defeated monsters are struck through. A
+single setup opens its table; with several, open the one you want. Up to eight
+setups per room are shown.
+
+For the setup currently loaded in Scrying Glass the values are live: the panel
+marks it "live (loaded in Scrying Glass)" and reads it again about every 15
+seconds while the room stays selected. Other setups show their saved values. A
+setup Scrying Glass cannot read says why, under its name. Nothing is shown with
+the server-wide account, and the player portal never shows monsters.
 
 ### Creating a battle setup from a room
 

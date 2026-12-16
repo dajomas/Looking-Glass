@@ -232,3 +232,58 @@ def test_change_feed_endpoint(creating, monkeypatch):
     post(dm, f"/campaigns/{cid}/scrying-glass/disconnect")
     assert sgc.watcher.entries == {}
     assert dm.post(path, headers=headers).json() == {"ok": True, "enabled": False, "error": None}
+
+
+def fake_monsters(monkeypatch, calls):
+    def fetch(token, sg_id, setup, opener_factory=None):
+        calls.append(setup)
+        return {"live": setup.endswith("silent-room"), "truncated": False,
+                "monsters": [{"name": "Goblin", "species": "goblin", "ac": 15, "hp": 7, "max_hp": 7, "temp_hp": None,
+                              "state": "alive", "defeated": False, "ally": False, "in_battle": False}]}
+    monkeypatch.setattr(sgc, "setup_monsters", fetch)
+    sgc.monsters.entries.clear()
+
+
+def test_room_monsters(creating, monkeypatch):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    calls = []
+    fake_monsters(monkeypatch, calls)
+    state["setups"] = ["04-silent-room", "04-silent-room-5"]
+    room = selected_room(dm, headers, mid)
+    path = f"/api/maps/{mid}/scrying-glass/monsters"
+    assert dm.post(path, json=room).status_code == 403                                      # CSRF
+    data = dm.post(path, json=room, headers=headers)
+    assert data.headers["cache-control"] == "no-store"
+    data = data.json()
+    assert data["enabled"] is True and data["more"] == 0 and data["refresh_seconds"] == sgc.LIVE_TTL
+    assert [s["name"] for s in data["setups"]] == ["04-silent-room", "04-silent-room-5"]
+    assert data["setups"][0]["live"] is True and data["setups"][0]["monsters"][0]["name"] == "Goblin"
+    assert sorted(calls) == ["04-silent-room", "04-silent-room-5"]
+    dm.post(path, json=room, headers=headers)
+    assert len(calls) == 2                                                                   # cached
+    stale = dm.post(path, json={**room, "revision": room["revision"] + 1}, headers=headers)
+    assert stale.status_code == 400
+    post(dm, f"/campaigns/{cid}/scrying-glass/disconnect")
+    assert dm.post(path, json=room, headers=headers).json() == {"ok": True, "enabled": False, "setups": []}
+
+
+def test_export_with_monsters(creating, monkeypatch):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    calls = []
+    fake_monsters(monkeypatch, calls)
+    state["setups"] = ["04-silent-room"]
+    page = dm.get(f"/maps/{mid}")
+    assert 'id="room-export-monsters"' in page.text and 'id="room-export-monsters-form"' in page.text
+    path = f"/api/maps/{mid}/room-export.md"
+    plain = dm.get(path)
+    assert plain.status_code == 200 and "Battle setup" not in plain.text and calls == []
+    assert dm.post(path).status_code == 403                                                  # CSRF
+    full = dm.post(path, data={"csrf_token": csrf_of(dm)})
+    assert full.status_code == 200 and full.headers["content-disposition"].startswith("attachment;")
+    assert "# 04 Silent Room" in full.text
+    assert "## Battle setup 04-silent-room (loaded in Scrying Glass; live values)" in full.text
+    assert "| Goblin | goblin | 15 | 7/7 | alive |" in full.text
+    post(dm, f"/campaigns/{cid}/scrying-glass/disconnect")
+    refused = dm.post(path, data={"csrf_token": csrf_of(dm)})
+    assert refused.status_code == 400 and "campaign token" in refused.text
+    assert 'id="room-export-monsters"' not in dm.get(f"/maps/{mid}").text

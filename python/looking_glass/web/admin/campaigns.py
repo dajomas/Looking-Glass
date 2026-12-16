@@ -240,14 +240,14 @@ async def test_scrying_glass(ctx: CtxDep, user: CsrfUserDep, campaign_id: int):
             conn.execute("BEGIN IMMEDIATE")
             if sgc.get(conn, campaign_id) is not None:
                 sgc.record_check(conn, campaign_id, exc.status, str(exc))
-        sgc.cache.forget(campaign_id)
+        sgc.forget_campaign(campaign_id)
         return _back(back, err=str(exc))
     with ctx.db.connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
         current = sgc.get(conn, campaign_id)
         if current is not None and current["sg_campaign_id"] == linked:
             sgc.record_check(conn, campaign_id, "ok", "", identity)
-    sgc.cache.forget(campaign_id)
+    sgc.forget_campaign(campaign_id)
     return _back(back, ok=f"Connection works: Scrying Glass campaign {identity.campaign_name}")
 
 

@@ -8,8 +8,8 @@ class Element {
  replaceChildren(...items){this.children=items;}
  set innerHTML(value){throw Error("Unsafe HTML rendering");}
 }
-function make(handler) {
- const status=new Element(),results=new Element(),create=new Element(),calls=[],events=[];let now=100000;
+function make(handler,monsters=()=>({enabled:false,setups:[]})) {
+ const status=new Element(),results=new Element(),create=new Element(),calls=[],events=[],monsterCalls=[];let now=100000;
  create.hidden=true;
  const listeners={},timers=[];
  const ctx={window:{dispatchEvent:e=>{events.push(e);(listeners[e.type]||[]).forEach(f=>f(e));},
@@ -19,8 +19,9 @@ function make(handler) {
   Date:{now:()=>now},document:{hidden:false,getElementById:id=>{
   if(id==="scrying-room-status")return status;if(id==="scrying-room-results")return results;
   if(id==="scrying-room-create")return create;throw Error(id);
- },createElement:()=>new Element()},LGApi:{post:(url,body)=>{calls.push({url,body});return Promise.resolve().then(()=>handler(url,body));}}};
- vm.runInNewContext(source,ctx);return {ui:new ctx.window.LGScryingGlassRoom(1),ctx,timers,status,results,create,calls,events,advance:ms=>now+=ms};
+ },createElement:()=>new Element()},LGApi:{post:(url,body)=>{if(url.endsWith("/monsters")){monsterCalls.push(body);return Promise.resolve().then(()=>monsters(body));}
+  calls.push({url,body});return Promise.resolve().then(()=>handler(url,body));}}};
+ vm.runInNewContext(source,ctx);return {ui:new ctx.window.LGScryingGlassRoom(1),ctx,timers,monsterCalls,status,results,create,calls,events,advance:ms=>now+=ms};
 }
 (async()=>{
  let x=make(()=>{throw Error("must not call");});
@@ -110,5 +111,47 @@ function make(handler) {
  x=make(()=>Promise.reject(Error("offline")));
  new x.ctx.window.LGScryingGlassChanges(9).start();x.timers[0].f();await flush();
  assert.equal(x.timers[1].ms,60000);
- console.log("Automatic gate/backoff/cache, prefix-list rendering, exact markers and safe stale-result, create and change-feed regressions passed");
+ // I10: monster tables under each matching setup; live setups are read again; errors are shown per setup.
+ const goblin={name:"Goblin 1",species:"goblin",ac:15,hp:4,max_hp:7,temp_hp:2,state:"alive",defeated:false,ally:false,in_battle:true};
+ const dead={name:"Wolf <b>",species:null,ac:null,hp:0,max_hp:11,temp_hp:0,state:"defeated",defeated:true,ally:true,in_battle:false};
+ let hp=4;
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   {matched:true,setup_name:"guard-room",setup_names:["guard-room","guard-room-5"],message:"two",retry_after_seconds:60},
+   ()=>({enabled:true,setups:[{name:"guard-room",live:true,truncated:false,monsters:[{...goblin,hp},dead]},
+                               {name:"guard-room-5",error:"Scrying Glass: setup gone"}],more:2,refresh_seconds:15}));
+ x.ui.set(room,{x:1,y:2},false,false);await flush();await flush();
+ assert.equal(x.monsterCalls.length,1);assert.equal(JSON.stringify(x.monsterCalls[0]),JSON.stringify({x:1,y:2,area_key:room.area_key,revision:1}));
+ const items=x.results.children[1].children;
+ const details=items[0].children[2].children[0];
+ assert.equal(details.children[0].textContent,"2 monsters · live (loaded in Scrying Glass)");assert.equal(details.open,false);
+ const rows=details.children[1].children[1].children;
+ assert.deepEqual(rows[0].children.map(c=>c.textContent),["Goblin 1","goblin","15","4/7 (+2)","alive · in battle"]);
+ assert.deepEqual(rows[1].children.map(c=>c.textContent),["Wolf <b>","–","–","0/11","defeated · ally"]);
+ assert.equal(rows[1].className,"scrying-defeated");
+ assert.equal(items[1].children[1].children[0].textContent,"Monsters unavailable: Scrying Glass: setup gone");
+ assert.equal(x.results.children.at(-1).textContent,"Monsters of 2 more setups are not shown.");
+ hp=1;const refresh=x.timers.at(-1);assert.equal(refresh.ms,15000);refresh.f();await flush();await flush();
+ assert.equal(x.monsterCalls.length,2);
+ assert.equal(x.results.children[1].children[0].children[2].children[0].children[1].children[1].children[0].children[3].textContent,"1/7 (+2)");
+ const oldTimer=x.timers.at(-1);
+ x.ui.set(other,{x:2,y:3},false,false);await flush();await flush();const afterSwitch=x.monsterCalls.length;
+ refresh.f();oldTimer.f();await flush();
+ assert.equal(x.monsterCalls.length,afterSwitch); // another room: the old room's timers do nothing
+ // A single setup opens its table; no monster API (server-wide account) shows nothing extra.
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   {matched:true,setup_name:"guard-room",setup_names:["guard-room"],message:"one",retry_after_seconds:60},
+   ()=>({enabled:true,setups:[{name:"guard-room",live:false,truncated:true,monsters:[]}],more:0,refresh_seconds:null}));
+ x.ui.set(room,{x:1,y:2},false,false);await flush();await flush();
+ const single=x.results.children[1].children[0].children[2].children[0];
+ assert.equal(single.open,true);assert.equal(single.children[0].textContent,"0 monsters · list shortened");
+ assert.equal(x.timers.filter(t=>t.ms===15000).length,0);
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   {matched:true,setup_name:"guard-room",setup_names:["guard-room"],message:"one",retry_after_seconds:60});
+ x.ui.set(room,{x:1,y:2},false,false);await flush();await flush();
+ assert.equal(x.results.children[1].children[0].children[2].children.length,0);assert.equal(x.results.children.length,2);
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   {matched:true,setup_name:"guard-room",setup_names:["guard-room"],message:"one",retry_after_seconds:60},()=>Promise.reject(Error("502")));
+ x.ui.set(room,{x:1,y:2},false,false);await flush();await flush();
+ assert.equal(x.results.children.at(-1).textContent,"Monsters unavailable: 502");
+ console.log("Automatic gate/backoff/cache, prefix-list rendering, exact markers and safe stale-result, create, change-feed and monster regressions passed");
 })().catch(e=>{console.error(e);process.exitCode=1;});

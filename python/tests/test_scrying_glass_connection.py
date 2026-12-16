@@ -534,3 +534,82 @@ def test_change_watcher(monkeypatch):
     watcher.forget(1)
     feed.pages = [([], "60", False)]
     assert watcher.poll(1, token, "7", feed) == 0
+
+
+MONSTERS = {"live": True, "truncated": False, "monsters": [
+    {"id": "m1", "name": "Goblin 1", "species": "goblin", "ac": 15, "hp": 4, "max_hp": 7, "temp_hp": 0, "state": "alive",
+     "alive": True, "defeated": False, "ally": False, "in_battle": True, "has_statblock": True},
+    {"id": "m2", "name": " Wolf ", "species": "", "ac": "x", "hp": True, "max_hp": None, "state": "captured",
+     "alive": True, "defeated": True, "ally": True}]}
+
+
+def test_parse_monsters_keeps_display_fields_only():
+    parsed = sgc.parse_monsters(MONSTERS)
+    assert parsed["live"] is True and parsed["truncated"] is False
+    assert parsed["monsters"] == [
+        {"name": "Goblin 1", "species": "goblin", "ac": 15, "hp": 4, "max_hp": 7, "temp_hp": 0, "state": "alive",
+         "defeated": False, "ally": False, "in_battle": True},
+        {"name": "Wolf", "species": None, "ac": None, "hp": None, "max_hp": None, "temp_hp": None, "state": "captured",
+         "defeated": True, "ally": True, "in_battle": False}]
+    assert sgc.parse_monsters({"monsters": [{"name": "x", "defeated": True}]})["monsters"][0]["state"] == "defeated"
+    many = sgc.parse_monsters({"monsters": [{"name": "x"}] * (sgc.MAX_MONSTERS + 1)})
+    assert many["truncated"] is True and len(many["monsters"]) == sgc.MAX_MONSTERS
+    for bad in ([], {"monsters": "x"}, {"monsters": [{"name": ""}]}, {"monsters": [3]}):
+        with pytest.raises(sgc.ConnectionError_, match="invalid monster list"):
+            sgc.parse_monsters(bad)
+
+
+def test_setup_monsters_request():
+    opener = PostFactory(MONSTERS)
+    assert sgc.setup_monsters(sgc.Token(ORIGIN, TOKEN), "7", "guard room/1", opener)["live"] is True
+    assert opener.requests[0].full_url == f"{ORIGIN}/api/integration/v1/campaigns/7/setups/guard%20room%2F1/monsters"
+    assert opener.requests[0].get_method() == "GET"
+
+
+def test_monster_cache_ttls_errors_and_forget():
+    now = [0.0]
+    cache = sgc.MonsterCache(clock=lambda: now[0])
+    token, calls = sgc.Token(ORIGIN, TOKEN), []
+
+    def fetch(token, sg_id, setup):
+        calls.append(setup)
+        if setup == "bad":
+            raise sgc.ConnectionError_("Scrying Glass: setup gone", "error", "setup_not_found")
+        return {"live": setup == "live", "truncated": False, "monsters": []}
+    for setup in ("live", "saved"):
+        cache.get(1, token, "7", setup, fetch)
+        cache.get(1, token, "7", setup, fetch)
+    assert calls == ["live", "saved"]
+    now[0] += sgc.LIVE_TTL
+    cache.get(1, token, "7", "live", fetch); cache.get(1, token, "7", "saved", fetch)
+    assert calls == ["live", "saved", "live"]
+    now[0] += sgc.SAVED_TTL
+    cache.get(1, token, "7", "saved", fetch)
+    assert calls[-1] == "saved"
+    for _ in range(2):
+        with pytest.raises(sgc.ConnectionError_, match="setup gone"):
+            cache.get(1, token, "7", "bad", fetch)
+    assert calls.count("bad") == 1
+    cache.forget(1)
+    cache.get(1, token, "7", "saved", fetch)
+    assert calls.count("saved") == 3
+
+
+def test_monsters_for_reports_each_setup(monkeypatch):
+    monkeypatch.setattr(sgc, "monsters", sgc.MonsterCache())
+
+    def fetch(token, sg_id, setup):
+        if setup == "gone":
+            raise sgc.ConnectionError_("Scrying Glass: setup gone", "error")
+        return {"live": False, "truncated": False, "monsters": [{"name": setup}]}
+    assert sgc.monsters_for(1, sgc.Token(ORIGIN, TOKEN), "7", ["a", "gone"], fetch) == [
+        {"name": "a", "live": False, "truncated": False, "monsters": [{"name": "a"}]},
+        {"name": "gone", "error": "Scrying Glass: setup gone"}]
+
+
+def test_forget_campaign_clears_setups_and_monsters(monkeypatch):
+    seen = []
+    monkeypatch.setattr(sgc.cache, "forget", lambda cid: seen.append(("setups", cid)))
+    monkeypatch.setattr(sgc.monsters, "forget", lambda cid: seen.append(("monsters", cid)))
+    sgc.forget_campaign(4)
+    assert seen == [("setups", 4), ("monsters", 4)]

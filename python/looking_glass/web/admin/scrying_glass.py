@@ -94,7 +94,7 @@ def create_setup(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
         return JSONResponse({"ok": False, "error": str(exc)}, status_code=502, headers={"Cache-Control": "no-store"})
     finally:
         # The setup list changed (or may have): room matches, List rooms and the overlay reload.
-        scrying_glass_connection.cache.forget(campaign["id"])
+        scrying_glass_connection.forget_campaign(campaign["id"])
     log.info("Campaign %s: battle setup %s %s in Scrying Glass campaign %s by user %s", campaign["id"], setup,
              "created" if created else "already existed", sg_campaign_id, user["id"])
     message = (f"Created battle setup {setup} in Scrying Glass." if created
@@ -128,3 +128,35 @@ def changes(ctx: CtxDep, user: CsrfUserDep, map_id: int):
                              "retry_after_seconds": scrying_glass_connection.POLL_SECONDS}, headers=headers)
     return JSONResponse({"ok": True, "enabled": True, "version": version,
                          "retry_after_seconds": scrying_glass_connection.POLL_SECONDS}, headers=headers)
+
+
+MAX_PANEL_SETUPS = 8
+
+
+@router.post("/monsters")
+def monsters(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
+    """I10: read-only monster lists of the selected room's matching setups (campaign-token connections only)."""
+    raw = ctx.settings.section("scrying_glass")
+    headers = {"Cache-Control": "no-store"}
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN")
+        _, campaign = map_for_manage(conn, user, map_id)
+        name = _room_name(ctx, conn, map_id, body)
+        try:
+            token, row = scrying_glass_connection.token_for(conn, raw, campaign["id"])
+        except scrying_glass_connection.ConnectionError_ as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=502, headers=headers)
+        if token is None:
+            # The server-wide account has no monster API: nothing to show.
+            return JSONResponse({"ok": True, "enabled": False, "setups": []}, headers=headers)
+        source = scrying_glass_connection.source_for(conn, raw, campaign["id"], campaign["name"])
+        sg_campaign_id = row["sg_campaign_id"]
+    try:
+        found = scrying_glass_access.lookup(raw, campaign["name"], name, source)
+    except scrying_glass.LookupError as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=502, headers=headers)
+    names = found.get("setup_names") or []
+    setups = scrying_glass_connection.monsters_for(campaign["id"], token, sg_campaign_id, names[:MAX_PANEL_SETUPS])
+    live = any(s.get("live") for s in setups)
+    return JSONResponse({"ok": True, "enabled": True, "setups": setups, "more": max(0, len(names) - MAX_PANEL_SETUPS),
+                         "refresh_seconds": scrying_glass_connection.LIVE_TTL if live else None}, headers=headers)

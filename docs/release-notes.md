@@ -10,6 +10,18 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.6.0 — 2026-12-16
+
+### Added
+
+- I10: monsters in the room panel. For a campaign connected with a campaign
+  token, each matching battle setup shows its monsters read-only (name,
+  species, AC, HP, state), defeated ones struck through. The setup loaded in
+  Scrying Glass is marked live and read again about every 15 seconds while the
+  room stays selected; other setups show saved values.
+- **Export with monsters from Scrying Glass** adds a monster table per battle
+  setup after each room's notes (up to 100 setups per export).
+
 ## 2.5.0 — 2026-12-16
 
 ### Added
