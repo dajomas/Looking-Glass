@@ -144,8 +144,8 @@ At the top of the panel:
 - **Export rooms** downloads `<map name>-rooms.md` with one level-1 heading per
   named room and its notes. The file can be imported again. Use level-2 or lower
   headings inside notes, because level-1 headings would split rooms on import.
-  For a campaign connected with a campaign token, **Export with Scrying Glass
-  details (monsters, battles)** adds, after each room's notes, its battle
+  For a campaign connected with a campaign token, **Include monsters and battles
+  from Scrying Glass** (below **Export rooms**) adds, after each room's notes, its battle
   setups (a level-2 heading per setup and a table of its monsters; see
   [Monsters in the room panel](#monsters-in-the-room-panel)) and, for rooms
   that saw battles, an **Encounter history** section. Up to 100 setups are read

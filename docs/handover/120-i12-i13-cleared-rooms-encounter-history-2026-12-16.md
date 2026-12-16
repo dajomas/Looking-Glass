@@ -86,6 +86,18 @@ battle history (`GET /api/integration/v1/campaigns/{id}/battles`):
 - `test_room_overview.js`, `test_room_name_overlay_battle.js`: the cleared
   cell and the legend.
 
+## Follow-ups
+
+- 2.7.1: the export checkbox label ("Export with Scrying Glass details
+  (monsters, battles)") was wider than the room panel because `label.check`
+  does not wrap (user screenshot). It is now "Include monsters and battles
+  from Scrying Glass", with class `room-export-option` and wrapping rules in
+  `scrying_glass.css` (`scrying-history-2`). It was checked in a 300 px panel.
+- CI run 49895059244: all code jobs green. The Recovery job's container build
+  failed twice (also on a re-run) because Docker Hub answered the anonymous
+  base-image token request with 401 "incorrect username or password". That is
+  external; the same build passed at 19:53.
+
 ## Status
 
-Built in 2.7.0; awaiting the user's live test.
+Built in 2.7.0, label in 2.7.1; awaiting the user's live test.

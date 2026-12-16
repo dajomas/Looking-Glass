@@ -2,7 +2,7 @@
 {% block title %}{{ map.name }} · fog editor{% endblock %}
 {% block body_class %}editor-page{% endblock %}
 {% block main_class %}editor{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=room-select-width-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-history-1">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=room-select-width-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-history-2">{% endblock %}
 {% block flash_messages %}{% endblock %}
 {% block content %}
 <aside class="sidebar" id="sidebar">
@@ -221,7 +221,7 @@
       <a id="room-export" class="button" href="#" download>Export rooms</a>
     </div>
     {% if sg_follow %}
-    <label class="check small"><input id="room-export-monsters" type="checkbox"> Export with Scrying Glass details (monsters, battles)</label>
+    <label class="check small room-export-option"><input id="room-export-monsters" type="checkbox"> <span>Include monsters and battles from Scrying Glass</span></label>
     <form id="room-export-monsters-form" method="post" hidden>{% include "partials/_csrf.html" %}</form>
     {% endif %}
     <label class="check"><input id="room-select-mode" type="checkbox"> Select room (fog unchanged)</label>

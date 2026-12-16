@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.7.1 — 2026-12-16
+
+### Fixed
+
+- The export option's label was too wide for the room panel, which pushed its
+  checkbox outside. It now wraps and reads "Include monsters and battles from
+  Scrying Glass".
+
 ## 2.7.0 — 2026-12-16
 
 ### Added
