@@ -179,3 +179,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [Scrying Glass change feed, version 2.5.0 (2026-12-16)](docs/handover/118-scrying-glass-change-feed-2026-12-16.md)
 - [I10: monsters in the room panel, version 2.6.0 (2026-12-16)](docs/handover/119-i10-monsters-in-room-panel-2026-12-16.md)
 - [I12 and I13: cleared rooms and encounter history, version 2.7.0 (2026-12-16)](docs/handover/120-i12-i13-cleared-rooms-encounter-history-2026-12-16.md)
+- [I11: paired checkpoints, version 2.8.0 (2026-12-16)](docs/handover/121-i11-paired-checkpoints-2026-12-16.md)

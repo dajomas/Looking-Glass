@@ -364,3 +364,101 @@ def test_export_with_battle_history(creating, monkeypatch):
     assert "## Encounter history" in full and "Cleared: the latest battle ended" in full
     assert "- 2026-12-16 19:14 UTC – 19:31 UTC · cleared · 3 rounds" in full and "  Defeated: Ghoul (200 XP)" in full
     assert "Include monsters and battles from Scrying Glass" in dm.get(f"/maps/{mid}").text
+
+
+@pytest.fixture
+def paired(flow, monkeypatch):
+    import re as _re
+    from looking_glass.services import scrying_glass_checkpoints as sgcp
+    ctx, dm, cid, mid, calls, answers = flow
+    post(dm, f"/campaigns/{cid}/scrying-glass/connect", origin=ORIGIN, token=TOKEN)
+    sg = {"error": None, "created": [], "restored": [], "preview": {"label": "Before", "setup": "crypt", "created_at": None,
+                                                                    "monsters": 2, "combatants": 3, "battle_running": False,
+                                                                    "revision": "17"}}
+
+    def create(token, sg_id, label, note="", request_id=None, opener_factory=None):
+        if sg["error"]:
+            raise sg["error"]
+        sg["created"].append((sg_id, label, note))
+        return {"checkpoint_id": "41", "created_at": "2026-12-16T20:00:00Z", "setup": "crypt", "battle_running": False}
+
+    def preview(token, sg_id, cp_id, opener_factory=None):
+        return sg["preview"]
+
+    def restore(token, sg_id, cp_id, revision, opener_factory=None):
+        if sg["error"]:
+            raise sg["error"]
+        sg["restored"].append((sg_id, cp_id, revision))
+        return True
+    monkeypatch.setattr(sgcp, "create", create)
+    monkeypatch.setattr(sgcp, "preview", preview)
+    monkeypatch.setattr(sgcp, "restore", restore)
+    with ctx.db.connect() as conn:
+        name = conn.execute("SELECT name FROM campaigns WHERE id=?", (cid,)).fetchone()[0]
+
+    def save(**extra):
+        response = post(dm, f"/campaigns/{cid}/checkpoints", name="Before", notes="n", **extra)
+        with ctx.db.connect() as conn:
+            checkpoint = conn.execute("SELECT MAX(id) FROM campaign_checkpoints WHERE campaign_id=?", (cid,)).fetchone()[0]
+        return response.headers["location"], checkpoint
+
+    def restore_with(checkpoint, **extra):
+        page = dm.get(f"/campaigns/{cid}/checkpoints/{checkpoint}")
+        state = _re.search(r'name="token" value="([a-f0-9]+)"', page.text).group(1)
+        return page, post(dm, f"/campaigns/{cid}/checkpoints/{checkpoint}/restore", token=state, confirm=name, **extra)
+    return ctx, dm, cid, sg, save, restore_with
+
+
+def test_paired_checkpoint_save_list_preview_restore(paired):
+    from urllib.parse import parse_qs, urlsplit
+    ctx, dm, cid, sg, save, restore_with = paired
+    page = dm.get(f"/campaigns/{cid}/checkpoints")
+    assert 'name="scrying_glass" value="1" checked' in page.text and "Crypt of Bones" in page.text
+    location, checkpoint = save(scrying_glass="1")
+    query = parse_qs(urlsplit(location).query)
+    assert query["ok"] == ["Session checkpoint saved with Scrying Glass checkpoint 41 (setup crypt). Player display unchanged."]
+    assert "err" not in query and sg["created"] == [("7", "Before", "n")]
+    assert "+ Scrying Glass · crypt" in dm.get(f"/campaigns/{cid}/checkpoints").text
+    preview_page, response = restore_with(checkpoint, scrying_glass="1", sg_revision="17")
+    assert "Paired Scrying Glass checkpoint" in preview_page.text and "2 monsters, 3 combatants" in preview_page.text
+    assert 'name="sg_revision" value="17"' in preview_page.text
+    query = parse_qs(urlsplit(response.headers["location"]).query)
+    assert query["ok"][0].endswith(", and Scrying Glass checkpoint 41 restored.") and "err" not in query
+    assert sg["restored"] == [("7", "41", "17")]
+
+
+def test_paired_checkpoint_failures_are_reported_separately(paired):
+    from urllib.parse import parse_qs, urlsplit
+    ctx, dm, cid, sg, save, restore_with = paired
+    location, plain = save()                                                 # box not ticked: no Scrying Glass call
+    assert sg["created"] == [] and "err=" not in location
+    sg["error"] = sgc.ConnectionError_("Scrying Glass: not active", "error", "campaign_not_active")
+    location, checkpoint = save(scrying_glass="1")
+    query = parse_qs(urlsplit(location).query)
+    assert query["ok"] == ["Session checkpoint saved. Player display unchanged."]
+    assert "not the active campaign in Scrying Glass" in query["err"][0]
+    with ctx.db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM scrying_glass_checkpoint_pairs").fetchone()[0] == 0
+    # Unpaired checkpoints offer no Scrying Glass restore; asking anyway says why.
+    page, response = restore_with(checkpoint, scrying_glass="1", sg_revision="17")
+    assert "Paired Scrying Glass checkpoint" not in page.text
+    assert "no paired Scrying Glass checkpoint" in parse_qs(urlsplit(response.headers["location"]).query)["err"][0]
+    sg["error"] = None
+    _, checkpoint = save(scrying_glass="1")
+    sg["error"] = sgc.ConnectionError_("Scrying Glass: changed", "error", "stale_revision")
+    _, response = restore_with(checkpoint, scrying_glass="1", sg_revision="17")
+    query = parse_qs(urlsplit(response.headers["location"]).query)
+    assert query["ok"][0].startswith("Session state restored.") and "changed after the preview" in query["err"][0]
+    sg["preview"] = None
+    page, _ = restore_with(checkpoint)
+    assert "no longer exists" in page.text and 'name="sg_revision"' not in page.text
+
+
+def test_read_only_token_cannot_pair(paired):
+    ctx, dm, cid, sg, save, restore_with = paired
+    with ctx.db.connect() as conn:
+        conn.execute("UPDATE scrying_glass_connections SET scopes='[\"read\"]' WHERE campaign_id=?", (cid,))
+    page = dm.get(f"/campaigns/{cid}/checkpoints")
+    assert 'name="scrying_glass"' not in page.text and "read-only" in page.text
+    location, _ = save(scrying_glass="1")
+    assert "read-only" in location and sg["created"] == []

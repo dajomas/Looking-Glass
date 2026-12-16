@@ -10,6 +10,18 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.8.0 — 2026-12-16
+
+### Added
+
+- I11: paired checkpoints. With a read-and-write campaign token, saving a
+  session checkpoint can also save a Scrying Glass checkpoint of the linked
+  campaign (ticked by default); the list marks paired checkpoints. Opening one
+  shows Scrying Glass's own preview and offers to restore both. Each side
+  reports separately: when Scrying Glass refuses (campaign not active, changed
+  since the preview, checkpoint cleaned up), the Looking Glass side still
+  succeeds and the page says what happened. Schema step 22 stores the pairing.
+
 ## 2.7.2 — 2026-12-16
 
 ### Changed

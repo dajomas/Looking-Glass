@@ -68,6 +68,30 @@ same images, walls, alignment, boundary settings and passage design. Renaming
 maps or rooms, editing notes and changing colours do not matter. There is no
 forced restore. A preview expires when the state changes; reload it.
 
+### Paired Scrying Glass checkpoints
+
+When the campaign is [connected to Scrying Glass](campaigns-and-maps.md#scrying-glass-connection)
+with a **Read and write** campaign token, saving offers **Also save a Scrying
+Glass checkpoint of …** (ticked by default). Looking Glass then also asks
+Scrying Glass to save a checkpoint of the linked campaign's working encounter,
+named and annotated like the session checkpoint. The list marks such
+checkpoints **+ Scrying Glass** with the setup that was loaded.
+
+- Scrying Glass only saves checkpoints of its active campaign. When the linked
+  campaign is not active there, the session checkpoint is still saved and the
+  page says that the Scrying Glass checkpoint was not.
+- Opening a paired checkpoint shows Scrying Glass's own preview (setup,
+  monsters, combatants) and offers **Also restore the paired Scrying Glass
+  checkpoint** (ticked). The typed campaign name confirms both. Looking Glass
+  restores first; then Scrying Glass restores its checkpoint, if it has not
+  changed since the preview.
+- Each side reports on its own: if one side fails, the page says what was and
+  was not saved or restored, and the other side is not rolled back.
+- Scrying Glass keeps its 50 newest checkpoints, including one at every battle
+  start, so an older paired checkpoint can disappear there; the preview then
+  says so and only the Looking Glass side can be restored.
+- The automatic safety checkpoint is never paired.
+
 The list shows 50 checkpoints per page, including safety checkpoints. Delete a
 checkpoint by typing its name. Checkpoints are stored in the database (up to
 64 MiB each) and are not included in campaign backups.

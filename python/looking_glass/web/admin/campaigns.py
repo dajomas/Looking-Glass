@@ -33,10 +33,10 @@ router = APIRouter()
 
 def _back(path: str, ok: str | None = None, err: str | None = None) -> RedirectResponse:
     path, hash_mark, fragment = path.partition("#")  # the query must precede a fragment
-    if ok:
-        path += f"?ok={quote_plus(ok)}"
-    elif err:
-        path += f"?err={quote_plus(err)}"
+    # Both may be given: one side of a paired action succeeded and the other did not (I11).
+    query = [f"{key}={quote_plus(value)}" for key, value in (("ok", ok), ("err", err)) if value]
+    if query:
+        path += "?" + "&".join(query)
     return RedirectResponse(path + hash_mark + fragment, status_code=303)
 
 

@@ -448,6 +448,18 @@ MIGRATIONS: list[str] = [
         PRIMARY KEY (campaign_id, room_slug)
     );
     """,
+    # 22: I11 — a session checkpoint saved together with a Scrying Glass checkpoint.
+    """
+    CREATE TABLE scrying_glass_checkpoint_pairs (
+        checkpoint_id    INTEGER PRIMARY KEY REFERENCES campaign_checkpoints(id) ON DELETE CASCADE,
+        sg_campaign_id   TEXT NOT NULL,
+        sg_checkpoint_id TEXT NOT NULL,
+        sg_created_at    TEXT,
+        sg_setup         TEXT,
+        battle_running   INTEGER NOT NULL DEFAULT 0,
+        paired_at        TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    """,
 ]
 
 

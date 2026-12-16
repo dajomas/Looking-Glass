@@ -9,10 +9,13 @@
 {% include "partials/_csrf.html" %}
 <label>Name<input name="name" required maxlength="120" placeholder="Before session 12"></label>
 <label>Notes<textarea name="notes" maxlength="2000" rows="2"></textarea></label>
+{% if sg_connection %}{% if sg_problem %}<p class="muted">Scrying Glass checkpoint unavailable: {{ sg_problem }}</p>
+{% else %}<label class="check"><input type="checkbox" name="scrying_glass" value="1" checked> Also save a Scrying Glass checkpoint of {{ sg_connection.sg_campaign_name }}</label>
+<p class="muted small">Only works while that campaign is the active campaign in Scrying Glass. If the Scrying Glass side fails, the session checkpoint is still saved and the page says why.</p>{% endif %}{% endif %}
 <button type="submit">Save session checkpoint</button></form>
 </section>
 <section class="card"><h2>Saved checkpoints</h2>
-{% if checkpoints %}<ul>{% for c in checkpoints %}<li style="margin-bottom:1rem"><a href="/campaigns/{{ campaign.id }}/checkpoints/{{ c.id }}">{{ c.name }}</a> · #{{ c.id }} · {{ c.created_at }} UTC{% if c.automatic %} <span class="pill">Automatic safety</span>{% endif %}
+{% if checkpoints %}<ul>{% for c in checkpoints %}<li style="margin-bottom:1rem"><a href="/campaigns/{{ campaign.id }}/checkpoints/{{ c.id }}">{{ c.name }}</a> · #{{ c.id }} · {{ c.created_at }} UTC{% if c.automatic %} <span class="pill">Automatic safety</span>{% endif %}{% if pairs and pairs.get(c.id) %} <span class="pill" title="Scrying Glass checkpoint {{ pairs[c.id].sg_checkpoint_id }}{% if pairs[c.id].sg_setup %}, setup {{ pairs[c.id].sg_setup }}{% endif %}">+ Scrying Glass{% if pairs[c.id].sg_setup %} · {{ pairs[c.id].sg_setup }}{% endif %}</span>{% endif %}
 {% if c.notes %}<p>{{ c.notes }}</p>{% endif %}</li>{% endfor %}</ul>{% else %}<p>No checkpoints on this page.</p>{% endif %}
 {% if page > 1 %}<a href="?page={{ page-1 }}">Newer checkpoints</a>{% endif %}
 {% if has_more %}<a href="?page={{ page+1 }}">Older checkpoints</a>{% endif %}

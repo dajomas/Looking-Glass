@@ -4,6 +4,12 @@
 <p class="crumbs"><a href="/campaigns/{{ campaign.id }}/checkpoints">Session checkpoints</a> / Preview</p>
 <h1>{{ checkpoint.name }}</h1><p>#{{ checkpoint.id }} · {{ checkpoint.created_at }} UTC{% if checkpoint.automatic %} · Automatic safety checkpoint{% endif %}</p>
 {% if checkpoint.notes %}<p>{{ checkpoint.notes }}</p>{% endif %}
+{% if pair %}<section class="card" id="scrying-glass-checkpoint"><h2>Paired Scrying Glass checkpoint</h2>
+<p>Checkpoint {{ pair.sg_checkpoint_id }}{% if pair.sg_created_at %} · saved {{ pair.sg_created_at }}{% endif %}{% if pair.sg_setup %} · setup {{ pair.sg_setup }}{% endif %}{% if pair.battle_running %} · a battle was running{% endif %}.</p>
+{% if sg_preview %}<p>Scrying Glass preview: {% if sg_preview.label %}“{{ sg_preview.label }}”, {% endif %}setup {{ sg_preview.setup or "none" }}{% if sg_preview.monsters is not none %}, {{ sg_preview.monsters }} monsters{% endif %}{% if sg_preview.combatants is not none %}, {{ sg_preview.combatants }} combatants{% endif %}{% if sg_preview.battle_running %}, battle running{% endif %}.</p>
+<p class="muted">Restoring it replaces the working encounter of the linked campaign in Scrying Glass, which must be the active campaign there.</p>
+{% elif sg_problem %}<p role="alert">{{ sg_problem }}</p>{% endif %}
+</section>{% endif %}
 <section class="card"><h2>Restore preview</h2>
 {% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
 {% if view %}
@@ -16,6 +22,8 @@
 <p>Restore replaces campaign-wide fog and runtime states and the active player map. It clears travel retry records and refreshes viewers. Images, walls, authored connections, notes, appearance settings, campaign name, owner and viewer assignments are not replaced.</p>
 {% if view and not view.conflicts %}<form method="post" action="/campaigns/{{ campaign.id }}/checkpoints/{{ checkpoint.id }}/restore" class="stack" data-confirm="Restore this campaign's play state? Connected players will see the restored state. An automatic safety checkpoint will be saved.">
 {% include "partials/_csrf.html" %}<input type="hidden" name="token" value="{{ view.token }}">
+{% if sg_preview %}<input type="hidden" name="sg_revision" value="{{ sg_preview.revision }}">
+<label class="check"><input type="checkbox" name="scrying_glass" value="1" checked> Also restore the paired Scrying Glass checkpoint</label>{% endif %}
 <label>Type <strong>{{ campaign.name }}</strong> to confirm<input name="confirm" required maxlength="120" autocomplete="off"></label>
 <button class="danger" type="submit">Save safety checkpoint and restore</button></form>{% endif %}
 <p class="muted">Any campaign state change after this preview requires a fresh preview. Checkpoint restore is not a fog Undo action; use the automatic safety checkpoint to return to the pre-restore state.</p>

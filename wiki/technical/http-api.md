@@ -68,7 +68,7 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `GET /campaigns/{id}/readiness`, `/readiness/maps/{map_id}` | Readiness report and inspection |
 | `GET /campaigns/{id}/search`, `/inspect/maps/{map_id}` | Search page and DM inspection |
 | `GET /campaigns/{id}/checkpoints[/{checkpoint_id}]` | Checkpoint list and restore preview |
-| `POST /campaigns/{id}/checkpoints`, `/{checkpoint_id}/restore`, `/{checkpoint_id}/delete` | Save, restore, delete |
+| `POST /campaigns/{id}/checkpoints`, `/{checkpoint_id}/restore`, `/{checkpoint_id}/delete` | Save, restore, delete; save and restore take `scrying_glass=1` to pair with Scrying Glass (restore also `sg_revision` from the preview) |
 | `GET /maps/{id}` | Fog editor |
 | `GET /maps/{id}/walls` | Wall editor |
 | `GET /maps/{id}/room-note-recovery` | Retained notes workspace |
