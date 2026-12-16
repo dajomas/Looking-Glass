@@ -100,4 +100,13 @@ battle history (`GET /api/integration/v1/campaigns/{id}/battles`):
 
 ## Status
 
-Built in 2.7.0, label in 2.7.1; awaiting the user's live test.
+Built in 2.7.0, label in 2.7.1. Accepted by the user on 2026-12-16:
+
+- **Live tests:** all four passed (cleared marker, not cleared or in
+  progress, remove and show the marker, history and export).
+- **Label:** the 2.7.1 label fits the panel.
+
+I12 and I13 closed. CI run 49897421636 for 2.7.1: the code jobs are green; the
+Recovery container build is still blocked by Docker Hub, now with 429 "too
+many failed login attempts for username" (the runner's own stored login; the
+workflow does not log in).
