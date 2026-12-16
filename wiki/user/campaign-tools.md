@@ -90,7 +90,8 @@ checkpoints **+ Scrying Glass** with the setup that was loaded.
 - Scrying Glass keeps its 50 newest checkpoints, including one at every battle
   start, so an older paired checkpoint can disappear there; the preview then
   says so and only the Looking Glass side can be restored.
-- The automatic safety checkpoint is never paired.
+- The automatic safety checkpoint is never paired. Opening a checkpoint
+  without a pair says so: restoring it changes Looking Glass only.
 
 The list shows 50 checkpoints per page, including safety checkpoints. Delete a
 checkpoint by typing its name. Checkpoints are stored in the database (up to

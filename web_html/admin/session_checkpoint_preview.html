@@ -9,7 +9,8 @@
 {% if sg_preview %}<p>Scrying Glass preview: {% if sg_preview.label %}“{{ sg_preview.label }}”, {% endif %}setup {{ sg_preview.setup or "none" }}{% if sg_preview.monsters is not none %}, {{ sg_preview.monsters }} monsters{% endif %}{% if sg_preview.combatants is not none %}, {{ sg_preview.combatants }} combatants{% endif %}{% if sg_preview.battle_running %}, battle running{% endif %}.</p>
 <p class="muted">Restoring it replaces the working encounter of the linked campaign in Scrying Glass, which must be the active campaign there.</p>
 {% elif sg_problem %}<p role="alert">{{ sg_problem }}</p>{% endif %}
-</section>{% endif %}
+</section>{% elif sg_connected %}<section class="card" id="scrying-glass-checkpoint"><h2>Scrying Glass</h2>
+<p>This checkpoint has no paired Scrying Glass checkpoint{% if checkpoint.automatic %} (automatic safety checkpoints are never paired){% endif %}. Restoring it changes Looking Glass only; Scrying Glass stays as it is.</p></section>{% endif %}
 <section class="card"><h2>Restore preview</h2>
 {% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
 {% if view %}

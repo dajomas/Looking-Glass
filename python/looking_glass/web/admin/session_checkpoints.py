@@ -65,6 +65,7 @@ def checkpoint_preview(request:Request,ctx:CtxDep,user:UserDep,campaign_id:int,c
         except (ValueError,KeyError,TypeError):problem='Checkpoint data or current campaign state could not be validated. Restore is blocked.'
         pair=sg_checkpoints.pair_of(conn,checkpoint_id)
         token,row,sg_problem=_sg_link(ctx,conn,campaign_id) if pair else (None,None,None)
+        sg_connected=sgc.get(conn,campaign_id) is not None
     # I11: Scrying Glass's own preview of the paired checkpoint, read after the DB connection closed.
     sg_preview=None
     if pair is not None and token is not None:
@@ -78,7 +79,7 @@ def checkpoint_preview(request:Request,ctx:CtxDep,user:UserDep,campaign_id:int,c
     elif pair is not None and sg_problem is None:
         sg_problem='This campaign is no longer connected to Scrying Glass with a campaign token.'
     return _page(request,'admin/session_checkpoint_preview.html',campaign=campaign,checkpoint=saved,view=view,problem=problem,
-                 pair=pair,sg_preview=sg_preview,sg_problem=sg_problem)
+                 pair=pair,sg_preview=sg_preview,sg_problem=sg_problem,sg_connected=sg_connected)
 
 
 @router.post('/campaigns/{campaign_id}/checkpoints')

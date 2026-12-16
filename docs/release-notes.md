@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.8.1 — 2026-12-16
+
+### Fixed
+
+- The preview of a checkpoint without a paired Scrying Glass checkpoint (one
+  saved while the pairing failed or was not ticked, or an automatic safety
+  checkpoint) now says so for connected campaigns: restoring it changes
+  Looking Glass only. Before, the page said nothing about Scrying Glass.
+
 ## 2.8.0 — 2026-12-16
 
 ### Added

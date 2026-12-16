@@ -60,6 +60,19 @@ For a campaign connected with a read-and-write campaign token (I14):
   restoring an unpaired checkpoint; a stale revision; a cleaned-up
   checkpoint; a read-only token.
 
+## Live test and follow-up (2.8.1)
+
+Steps 1–3 passed (paired save, paired restore, not-active message). In step 4
+(preview, change HP in Scrying Glass, restore) only Looking Glass was
+restored. The result message had no Scrying Glass part, so the form was sent
+without `scrying_glass`. That means the checkpoint opened was not paired
+(step 3's checkpoint, whose pairing Scrying Glass refused, or a safety
+checkpoint), and its preview had no Scrying Glass section, which was correct
+but silent. 2.8.1 adds an explicit "no paired Scrying Glass checkpoint …
+Looking Glass only" card on the preview when the campaign is connected
+(`sg_connected`). Step 4 is to be repeated on a checkpoint marked "+ Scrying
+Glass".
+
 ## Status
 
-Built in 2.8.0; awaiting the user's live test.
+Built in 2.8.0, preview note in 2.8.1; step 4 to be repeated by the user.

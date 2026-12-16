@@ -442,6 +442,7 @@ def test_paired_checkpoint_failures_are_reported_separately(paired):
     # Unpaired checkpoints offer no Scrying Glass restore; asking anyway says why.
     page, response = restore_with(checkpoint, scrying_glass="1", sg_revision="17")
     assert "Paired Scrying Glass checkpoint" not in page.text
+    assert "has no paired Scrying Glass checkpoint" in page.text and "Scrying Glass stays as it is" in page.text
     assert "no paired Scrying Glass checkpoint" in parse_qs(urlsplit(response.headers["location"]).query)["err"][0]
     sg["error"] = None
     _, checkpoint = save(scrying_glass="1")
