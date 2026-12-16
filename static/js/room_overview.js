@@ -6,6 +6,8 @@ window.LGRoomOverview = class {
     this.dialog = this.$("room-list-dialog");
     this.$("room-export").href = `/api/maps/${mapId}/room-export.md`;
     this.$("room-list-open").onclick = () => { this.dialog.showModal(); this.refresh(); };
+    // Battle setups changed in Scrying Glass (or were created here): reload an open list.
+    window.addEventListener("lg-scrying-setups-changed", () => { if (this.dialog.open) this.refresh(); });
     this.$("room-list-close").onclick = () => this.dialog.close();
     this.$("room-list-refresh").onclick = () => this.refresh();
     this.dialog.addEventListener("close", () => { this.generation++; });

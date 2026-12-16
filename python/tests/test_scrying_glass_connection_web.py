@@ -201,3 +201,26 @@ def test_room_panel_has_the_create_button(creating):
     ctx, dm, cid, mid, headers, state, answers = creating
     page = dm.get(f"/maps/{mid}")
     assert 'id="scrying-room-create"' in page.text and "Create battle setup in Scrying Glass" in page.text
+
+
+def test_change_feed_endpoint(creating, monkeypatch):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    sgc.watcher.entries.clear()
+    pages = [([], "5", False), (["setup-created"], "6", False)]
+    monkeypatch.setattr(sgc, "campaign_events", lambda token, sg_id, after, opener_factory=None: pages.pop(0))
+    path = f"/api/maps/{mid}/scrying-glass/changes"
+    assert dm.post(path).status_code == 403                                               # CSRF
+    first = dm.post(path, headers=headers)
+    assert first.headers["cache-control"] == "no-store"
+    assert first.json() == {"ok": True, "enabled": True, "version": 0, "retry_after_seconds": sgc.POLL_SECONDS}
+    for entry in sgc.watcher.entries.values():
+        entry["due"] = 0
+    assert dm.post(path, headers=headers).json()["version"] == 1
+    for entry in sgc.watcher.entries.values():
+        entry["due"] = 0
+    pages.append(sgc.ConnectionError_("Scrying Glass: The token was revoked.", "rejected"))
+    failed = dm.post(path, headers=headers).json()
+    assert failed["enabled"] is True and failed["version"] is None and "revoked" in failed["error"]
+    post(dm, f"/campaigns/{cid}/scrying-glass/disconnect")
+    assert sgc.watcher.entries == {}
+    assert dm.post(path, headers=headers).json() == {"ok": True, "enabled": False, "error": None}

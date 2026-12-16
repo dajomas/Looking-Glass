@@ -313,6 +313,7 @@ def record_check(conn, campaign_id, status, message="", identity=None):
 def delete(conn, campaign_id):
     removed = conn.execute("DELETE FROM scrying_glass_connections WHERE campaign_id=?", (campaign_id,)).rowcount
     cache.forget(campaign_id)
+    watcher.forget(campaign_id)
     return bool(removed)
 
 
@@ -422,6 +423,100 @@ def catalog(token, row, campaign_name, fetch=None):
     except ConnectionError_ as exc:
         raise sg.LookupError(str(exc)) from None
     return {"campaigns": [{"id": row["sg_campaign_id"], "name": campaign_name, "setups": names}]}, ttl
+
+
+# ---------------------------------------------------------------- change feed
+
+POLL_SECONDS = 15
+MAX_EVENT_PAGES = 5
+# Event types after which the linked campaign's setup list must be read again.
+SETUP_EVENTS = frozenset({"setup-created", "setup-renamed", "setup-deleted"})
+
+
+def _cursor(value):
+    if isinstance(value, bool) or not isinstance(value, (str, int)) or len(str(value)) > 200:
+        raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
+    return str(value)
+
+
+def parse_events(payload):
+    """(event types, next cursor, more) from ``GET .../events``."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("events", []), list):
+        raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
+    types = []
+    for event in payload.get("events", []):
+        if not isinstance(event, dict) or not isinstance(event.get("type"), str):
+            raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
+        types.append(event["type"])
+    return types, _cursor(payload.get("next")), payload.get("more") is True
+
+
+def campaign_events(token, sg_campaign_id, after=None, opener_factory=build_opener):
+    path = f"{API}/campaigns/{quote(sg_campaign_id, safe='')}/events"
+    if after is not None:
+        path += "?after=" + quote(after, safe="")
+    return parse_events(_request(token, path, opener_factory))
+
+
+class ChangeWatcher:
+    """Follows each linked campaign's event feed, at most once per POLL_SECONDS.
+
+    ``version`` goes up when setups changed (or may have: an expired cursor), and
+    the campaign's setup cache is forgotten then, so the next lookup reads the
+    new list. Clients compare versions; the number has no meaning across restarts.
+    """
+
+    def __init__(self, clock=time.monotonic):
+        self.clock = clock
+        self.lock = threading.Lock()
+        self.entries = {}  # (campaign_id, sg campaign, token hash) -> dict
+
+    def forget(self, campaign_id):
+        with self.lock:
+            self.entries = {k: v for k, v in self.entries.items() if k[0] != campaign_id}
+
+    def poll(self, campaign_id, token, sg_campaign_id, fetch=None):
+        fetch = fetch or campaign_events
+        key = (campaign_id, sg_campaign_id, hashlib.sha256(json.dumps([token.origin, token.value]).encode()).hexdigest())
+        with self.lock:
+            entry = self.entries.get(key)
+            if entry is None:
+                if len(self.entries) >= MAX_ENTRIES:
+                    del self.entries[next(iter(self.entries))]
+                entry = self.entries[key] = {"cursor": None, "version": 0, "due": 0.0, "error": None}
+            if self.clock() < entry["due"]:
+                if entry["error"]:
+                    raise ConnectionError_(*entry["error"])
+                return entry["version"]
+            changed = False
+            try:
+                if entry["cursor"] is None:
+                    # Without ``after`` Scrying Glass returns only the current cursor.
+                    _, entry["cursor"], _ = fetch(token, sg_campaign_id, None)
+                else:
+                    for _ in range(MAX_EVENT_PAGES):
+                        types, entry["cursor"], more = fetch(token, sg_campaign_id, entry["cursor"])
+                        changed |= bool(SETUP_EVENTS.intersection(types))
+                        if not more:
+                            break
+                    else:
+                        changed = True  # more than we read: assume setups changed
+                entry["error"] = None
+            except ConnectionError_ as exc:
+                if exc.code != "cursor_expired":
+                    entry["due"] = self.clock() + POLL_SECONDS
+                    entry["error"] = (str(exc), exc.status, exc.code)
+                    raise
+                # Events were dropped (410): start again from the current cursor.
+                entry["cursor"], changed, entry["error"] = None, True, None
+            entry["due"] = self.clock() + POLL_SECONDS
+            if changed:
+                entry["version"] += 1
+                cache.forget(campaign_id)
+            return entry["version"]
+
+
+watcher = ChangeWatcher()
 
 
 def source_for(conn, raw, campaign_id, campaign_name):

@@ -469,3 +469,68 @@ def test_get_requests_stay_bodyless():
 def test_writable(scopes, expected):
     assert sgc.writable({"scopes": scopes}) is expected
     assert sgc.writable(None) is False
+
+
+def test_parse_events_and_request_url():
+    assert sgc.parse_events({"events": [], "next": 41, "more": False}) == ([], "41", False)
+    assert sgc.parse_events({"events": [{"cursor": 42, "type": "setup-created", "name": "x"}], "next": "42", "more": True}) == \
+        (["setup-created"], "42", True)
+    for bad in ([], {"events": [{"type": 3}], "next": 1}, {"events": [], "next": None}, {"events": [], "next": True},
+                {"events": "x", "next": 1}, {"events": [], "next": "x" * 201}):
+        with pytest.raises(sgc.ConnectionError_):
+            sgc.parse_events(bad)
+    opener = PostFactory({"events": [], "next": "9", "more": False})
+    sgc.campaign_events(sgc.Token(ORIGIN, TOKEN), "7/x", "8 a", opener)
+    assert opener.requests[0].full_url == f"{ORIGIN}/api/integration/v1/campaigns/7%2Fx/events?after=8%20a"
+    sgc.campaign_events(sgc.Token(ORIGIN, TOKEN), "7", None, opener)
+    assert opener.requests[1].full_url.endswith("/campaigns/7/events") and opener.requests[1].get_method() == "GET"
+
+
+class Feed:
+    def __init__(self):
+        self.pages, self.calls = [], []
+
+    def __call__(self, token, sg_id, after):
+        self.calls.append(after)
+        page = self.pages.pop(0)
+        if isinstance(page, Exception):
+            raise page
+        return page
+
+
+def test_change_watcher(monkeypatch):
+    now = [0.0]
+    watcher = sgc.ChangeWatcher(clock=lambda: now[0])
+    forgotten = []
+    monkeypatch.setattr(sgc.cache, "forget", forgotten.append)
+    feed, token = Feed(), sgc.Token(ORIGIN, TOKEN)
+    feed.pages = [([], "10", False)]
+    assert watcher.poll(1, token, "7", feed) == 0 and feed.calls == [None]          # baseline: cursor only
+    assert watcher.poll(1, token, "7", feed) == 0 and len(feed.calls) == 1          # throttled
+    now[0] += sgc.POLL_SECONDS
+    feed.pages = [(["battle-started", "battle-ended"], "12", False)]
+    assert watcher.poll(1, token, "7", feed) == 0 and feed.calls[-1] == "10" and forgotten == []
+    now[0] += sgc.POLL_SECONDS
+    feed.pages = [(["battle-ended"], "13", True), (["setup-deleted"], "14", False)]
+    assert watcher.poll(1, token, "7", feed) == 1 and feed.calls[-2:] == ["12", "13"] and forgotten == [1]
+    now[0] += sgc.POLL_SECONDS
+    feed.pages = [(["setup-created"], str(i), True) for i in range(sgc.MAX_EVENT_PAGES)]
+    assert watcher.poll(1, token, "7", feed) == 2                                    # too many pages: assume a change
+    now[0] += sgc.POLL_SECONDS
+    feed.pages = [sgc.ConnectionError_("Scrying Glass: cursor too old", "error", "cursor_expired")]
+    assert watcher.poll(1, token, "7", feed) == 3 and forgotten[-1] == 1
+    now[0] += sgc.POLL_SECONDS
+    feed.pages = [([], "50", False)]
+    assert watcher.poll(1, token, "7", feed) == 3 and feed.calls[-1] is None         # cursor fetched again
+    now[0] += sgc.POLL_SECONDS
+    feed.pages = [sgc.ConnectionError_("Scrying Glass rejected the token.", "rejected")]
+    for _ in range(2):  # the failure is kept until the next poll is due
+        with pytest.raises(sgc.ConnectionError_, match="rejected"):
+            watcher.poll(1, token, "7", feed)
+    calls = len(feed.calls)
+    now[0] += sgc.POLL_SECONDS
+    feed.pages = [(["setup-renamed"], "51", False)]
+    assert watcher.poll(1, token, "7", feed) == 4 and len(feed.calls) == calls + 1
+    watcher.forget(1)
+    feed.pages = [([], "60", False)]
+    assert watcher.poll(1, token, "7", feed) == 0

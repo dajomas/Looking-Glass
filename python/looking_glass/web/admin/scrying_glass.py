@@ -103,3 +103,28 @@ def create_setup(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
         message += f" Scrying Glass named it differently from this room ({slug}), so it does not match."
     return JSONResponse({"ok": True, "created": created, "setup_name": setup, "message": message},
                         headers={"Cache-Control": "no-store"})
+
+@router.post("/changes")
+def changes(ctx: CtxDep, user: CsrfUserDep, map_id: int):
+    """Setup-change version of the linked campaign, from Scrying Glass's event feed (polled by the editor)."""
+    raw = ctx.settings.section("scrying_glass")
+    with ctx.db.connect() as conn:
+        _, campaign = map_for_manage(conn, user, map_id)
+        try:
+            token, row = scrying_glass_connection.token_for(conn, raw, campaign["id"])
+        except scrying_glass_connection.ConnectionError_ as exc:
+            token, row, error = None, None, str(exc)
+        else:
+            error = None
+        sg_campaign_id = row["sg_campaign_id"] if row is not None else None
+    headers = {"Cache-Control": "no-store"}
+    if token is None:
+        # Not connected (or the key changed): nothing to follow; the server-wide account has no event feed.
+        return JSONResponse({"ok": True, "enabled": False, "error": error}, headers=headers)
+    try:
+        version = scrying_glass_connection.watcher.poll(campaign["id"], token, sg_campaign_id)
+    except scrying_glass_connection.ConnectionError_ as exc:
+        return JSONResponse({"ok": True, "enabled": True, "version": None, "error": str(exc),
+                             "retry_after_seconds": scrying_glass_connection.POLL_SECONDS}, headers=headers)
+    return JSONResponse({"ok": True, "enabled": True, "version": version,
+                         "retry_after_seconds": scrying_glass_connection.POLL_SECONDS}, headers=headers)

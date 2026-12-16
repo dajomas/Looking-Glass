@@ -10,6 +10,18 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.5.0 — 2026-12-16
+
+### Added
+
+- Battle setups created, renamed or deleted in Scrying Glass now show up in
+  Looking Glass by themselves. For a campaign connected with a campaign token,
+  the map editor follows the Scrying Glass event feed (through Looking Glass,
+  at most every 15 seconds per campaign). On a setup change, the selected
+  room's panel, the named-areas overlay and an open List rooms window update.
+  An expired feed position counts as a change. The server-wide account has no
+  feed; its answers are still kept for up to a minute.
+
 ## 2.4.0 — 2026-12-16
 
 ### Added

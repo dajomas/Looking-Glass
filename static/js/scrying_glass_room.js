@@ -9,7 +9,15 @@ window.LGScryingGlassRoom = class {
     this.createButton=document.getElementById("scrying-room-create");
     this.creating=false;this.notice=null;
     if(this.createButton)this.createButton.onclick=()=>this.create();
+    // Setups changed (created here, or seen in Scrying Glass's event feed): look again.
+    window.addEventListener?.("lg-scrying-setups-changed",()=>this.refreshAfterChange());
     this.render({message:""});
+  }
+  refreshAfterChange() {
+    this.cache.clear();this.checkedUntil=0;
+    if(!this.valid || this.creating)return;
+    this.generation++;this.inFlight=false; // drop an answer that may predate the change
+    this.check();
   }
   render(result) {
     this.results.replaceChildren();this.results.hidden=true;
@@ -50,14 +58,10 @@ window.LGScryingGlassRoom = class {
     try {
       const result=await LGApi.post(`/api/maps/${this.mapId}/scrying-glass/create-setup`,{
         x:point.x,y:point.y,area_key:room.area_key,revision:room.revision});
-      this.cache.clear();
-      // Room list and the named-areas overlay read the same (now forgotten) setup list.
+      if(gen===this.generation) {this.notice={key,message:result.message};this.status.textContent=result.message;}
+      this.creating=false;
+      // This panel, List rooms and the named-areas overlay read the same (now forgotten) setup list.
       window.dispatchEvent(new CustomEvent("lg-scrying-setups-changed",{detail:result}));
-      if(gen!==this.generation)return;
-      this.notice={key,message:result.message};
-      this.creating=false;this.checkedUntil=0;this.inFlight=false;
-      this.status.textContent=result.message;
-      await this.check();
     } catch(error) {
       if(gen!==this.generation)return;
       this.status.textContent="Scrying Glass: "+error.message;this.status.hidden=false;
@@ -126,5 +130,33 @@ window.LGScryingGlassRoom = class {
         this.checkedUntil=this.gateUntil;this.render({message:this.gate.message});
       }
     } finally {if(gen===this.generation)this.inFlight=false;}
+  }
+};
+
+/* Follows the linked campaign's Scrying Glass event feed (through Looking Glass) while the editor is open. */
+window.LGScryingGlassChanges = class {
+  constructor(mapId) {
+    this.mapId=mapId;this.version=null;this.timer=null;this.stopped=false;
+    document.addEventListener?.("visibilitychange",()=>{if(!document.hidden&&!this.stopped)this.schedule(0);});
+  }
+  start() {this.schedule(0);return this;}
+  stop() {this.stopped=true;clearTimeout(this.timer);}
+  schedule(seconds) {
+    clearTimeout(this.timer);
+    if(!this.stopped)this.timer=setTimeout(()=>this.poll(),seconds*1000);
+  }
+  async poll() {
+    if(this.stopped)return;
+    if(document.hidden){this.schedule(60);return;} // a visible tab polls again at once
+    let result;
+    try {result=await LGApi.post(`/api/maps/${this.mapId}/scrying-glass/changes`,{});}
+    catch(error) {this.schedule(60);return;}
+    if(!result.enabled){this.stop();return;} // not connected with a campaign token
+    if(result.version!==null && result.version!==undefined) {
+      if(this.version!==null && result.version!==this.version)
+        window.dispatchEvent(new CustomEvent("lg-scrying-setups-changed",{detail:{source:"scrying-glass"}}));
+      this.version=result.version;
+    }
+    this.schedule(Math.min(300,Math.max(5,Number(result.retry_after_seconds)||15)));
   }
 };

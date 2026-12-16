@@ -176,3 +176,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [Bugs 33 and 34: Scrying Glass config traceback, Python version mismatch, version 2.3.1 (2026-12-15)](docs/handover/115-bugs-33-34-config-errors-python-version-2026-12-15.md)
 - [Bug 35: failed backup inspection does not say why, version 2.3.4 (2026-12-15)](docs/handover/116-bug-35-backup-failure-reason-2026-12-15.md)
 - [I9: create battle setup from room, version 2.4.0 (2026-12-16)](docs/handover/117-i9-create-setup-from-room-2026-12-16.md)
+- [Scrying Glass change feed, version 2.5.0 (2026-12-16)](docs/handover/118-scrying-glass-change-feed-2026-12-16.md)

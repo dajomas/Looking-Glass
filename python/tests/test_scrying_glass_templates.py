@@ -7,7 +7,7 @@ def test_admin_only_and_script_order():
     assert 'id="scrying-room-check"' not in html
     assert 'aria-live="polite" hidden></p>' in html
     assert 'href="/static/css/scrying_glass.css?v=scrying-create-1"' in html
-    assert 'src="/static/js/scrying_glass_room.js?v=scrying-create-1"' in html
+    assert 'src="/static/js/scrying_glass_room.js?v=scrying-changes-1"' in html
     app=(ROOT/"python/looking_glass/web/app_factory.py").read_text()
     assert "admin_scrying_glass.router" in app.split("def create_admin_app",1)[1].split("def create_viewer_app",1)[0]
     assert "admin_scrying_glass.router" not in app.split("def create_viewer_app",1)[1]

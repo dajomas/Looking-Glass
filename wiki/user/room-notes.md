@@ -158,6 +158,15 @@ uses its linked Scrying Glass campaign, whatever either campaign is called;
 otherwise the campaign is matched by its exact display name. The lookup only
 reads; it never loads or changes a setup.
 
+Changes in Scrying Glass show up by themselves. For a connected campaign, the
+map editor follows the Scrying Glass campaign's change feed about every 15
+seconds while it is open (and at once when its browser tab becomes visible
+again). When a battle setup is created, renamed or deleted there, the selected
+room's panel, **Show named / unnamed areas** (when on) and an open **List
+rooms** window update within about 15 seconds. With the server-wide account,
+which has no change feed, an answer is kept for up to a minute; select the
+room again after that.
+
 ### Creating a battle setup from a room
 
 When the campaign is connected with a **Read and write** campaign token and no

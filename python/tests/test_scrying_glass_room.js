@@ -11,12 +11,16 @@ class Element {
 function make(handler) {
  const status=new Element(),results=new Element(),create=new Element(),calls=[],events=[];let now=100000;
  create.hidden=true;
- const ctx={window:{dispatchEvent:e=>events.push(e)},CustomEvent:class{constructor(type,init){this.type=type;this.detail=init?.detail;}},
-  Date:{now:()=>now},document:{getElementById:id=>{
+ const listeners={},timers=[];
+ const ctx={window:{dispatchEvent:e=>{events.push(e);(listeners[e.type]||[]).forEach(f=>f(e));},
+   addEventListener:(type,f)=>(listeners[type]=listeners[type]||[]).push(f)},
+  CustomEvent:class{constructor(type,init){this.type=type;this.detail=init?.detail;}},
+  setTimeout:(f,ms)=>{timers.push({f,ms});return timers.length;},clearTimeout:()=>{},
+  Date:{now:()=>now},document:{hidden:false,getElementById:id=>{
   if(id==="scrying-room-status")return status;if(id==="scrying-room-results")return results;
   if(id==="scrying-room-create")return create;throw Error(id);
  },createElement:()=>new Element()},LGApi:{post:(url,body)=>{calls.push({url,body});return Promise.resolve().then(()=>handler(url,body));}}};
- vm.runInNewContext(source,ctx);return {ui:new ctx.window.LGScryingGlassRoom(1),status,results,create,calls,events,advance:ms=>now+=ms};
+ vm.runInNewContext(source,ctx);return {ui:new ctx.window.LGScryingGlassRoom(1),ctx,timers,status,results,create,calls,events,advance:ms=>now+=ms};
 }
 (async()=>{
  let x=make(()=>{throw Error("must not call");});
@@ -76,5 +80,35 @@ function make(handler) {
  assert.equal(x.status.textContent,"Scrying Glass: The token is read-only.");assert.equal(x.create.disabled,false);
  x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:{matched:false,setup_name:"guard-room",message:"none",retry_after_seconds:60});
  x.ui.set(room,{x:1,y:2},false,false);await flush();assert.equal(x.create.hidden,true);
- console.log("Automatic gate/backoff/cache, prefix-list rendering, exact markers and safe stale-result regressions passed");
+ // Setups changed in Scrying Glass: the selected room is checked again and the new result shown.
+ let setups=[];
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   setups.length?{matched:true,setup_name:"guard-room",setup_names:setups,message:"one",retry_after_seconds:60}:
+   {matched:false,can_create:true,setup_name:"guard-room",message:"none",retry_after_seconds:60});
+ x.ui.set(room,{x:1,y:2},false,false);await flush();assert.equal(x.results.hidden,true);
+ setups=["guard-room"];x.ctx.window.dispatchEvent(new x.ctx.CustomEvent("lg-scrying-setups-changed"));await flush();
+ assert.equal(x.results.hidden,false);assert.equal(x.create.hidden,true);
+ setups=[];x.ctx.window.dispatchEvent(new x.ctx.CustomEvent("lg-scrying-setups-changed"));await flush();
+ assert.equal(x.results.hidden,true);assert.equal(x.create.hidden,false);
+ assert.deepEqual(x.calls.map(c=>c.url.split("/").pop()),["access","check","check","check"]);
+ // A change while a check is in flight discards that answer.
+ let release;x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   x.calls.length===2?new Promise(r=>release=r):{matched:true,setup_name:"guard-room",setup_names:["guard-room"],message:"new",retry_after_seconds:60});
+ x.ui.set(room,{x:1,y:2},false,false);await flush();
+ x.ctx.window.dispatchEvent(new x.ctx.CustomEvent("lg-scrying-setups-changed"));await flush();
+ release({matched:false,message:"OLD",retry_after_seconds:60});await flush();
+ assert.equal(x.results.hidden,false);assert.notEqual(x.status.textContent,"OLD");
+ // The change poller: first version is the baseline, a new version announces a change, not connected stops.
+ const answers=[{enabled:true,version:3,retry_after_seconds:15},{enabled:true,version:3,retry_after_seconds:15},
+   {enabled:true,version:4,retry_after_seconds:15},{enabled:true,version:null,error:"down",retry_after_seconds:15},{enabled:false}];
+ x=make(url=>answers.shift());
+ const poller=new x.ctx.window.LGScryingGlassChanges(9).start();
+ for(let i=0;i<5;i++){x.timers.at(-1).f();await flush();}
+ assert.equal(x.calls.filter(c=>c.url==="/api/maps/9/scrying-glass/changes").length,5);
+ assert.deepEqual(x.events.map(e=>e.type),["lg-scrying-setups-changed"]);
+ assert.equal(poller.stopped,true);assert.equal(x.timers.length,5);assert.equal(x.timers[1].ms,15000);
+ x=make(()=>Promise.reject(Error("offline")));
+ new x.ctx.window.LGScryingGlassChanges(9).start();x.timers[0].f();await flush();
+ assert.equal(x.timers[1].ms,60000);
+ console.log("Automatic gate/backoff/cache, prefix-list rendering, exact markers and safe stale-result, create and change-feed regressions passed");
 })().catch(e=>{console.error(e);process.exitCode=1;});
