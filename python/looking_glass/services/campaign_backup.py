@@ -13,7 +13,7 @@ import io
 import json
 import uuid
 import zipfile
-from . import images
+from . import images, scrying_glass_connection
 from .backup_room_notes import normalize_backup, validate_room_note_rows
 from ..db import MIGRATIONS
 
@@ -22,12 +22,63 @@ WALL_TABLES = ("door_runtime_states", "passage_runtime_states")
 TABLES = ("maps", "wall_sources") + MAP_TABLES + WALL_TABLES
 
 
+# Unused maps columns kept on databases created before migration 7; fresh databases never
+# had them. Backups leave them out, so they move between old and fresh databases (bug 35).
+LEGACY_MAP_COLUMNS = {"disabled_wall_types": "[]", "viewer_center_enabled": 1, "viewer_fit_enabled": 1}
+
+
+def _legacy_wall_types(value):
+    """A legacy disabled_wall_types value, validated; None when it disables nothing."""
+    from .wall_type_settings import WALL_TYPES
+    if value in (None, "", "[]"):
+        return None
+    try:
+        kinds = json.loads(value) if isinstance(value, str) else None
+    except ValueError:
+        kinds = None
+    if not isinstance(kinds, list) or any(k not in WALL_TYPES for k in kinds):
+        raise ValueError("Invalid legacy wall-type setting in table maps")
+    return json.dumps(sorted(set(kinds))) if kinds else None
+
+
+def _move_legacy_wall_types(tables):
+    """Carry a legacy-only wall-type setting into map_wall_type_settings (it still applies, see
+    wall_type_settings.disabled_for_map); return {map id: disabled_types}."""
+    settings = tables.get("map_wall_type_settings")
+    if not isinstance(settings, list):
+        return {}
+    known = {r.get("map_id"): r.get("disabled_types") for r in settings if isinstance(r, dict)}
+    for row in tables.get("maps", []):
+        if isinstance(row, dict) and "disabled_wall_types" in row and row.get("id") not in known:
+            value = _legacy_wall_types(row["disabled_wall_types"])
+            if value is not None:
+                settings.append({"map_id": row["id"], "disabled_types": value})
+                known[row["id"]] = value
+    return known
+
+
+def align_legacy_map_columns(conn, tables):
+    """Fit backup map rows to this database's legacy columns before the exact column check."""
+    columns = {r[1] for r in conn.execute("PRAGMA table_info(maps)")}
+    settings = _move_legacy_wall_types(tables)
+    for row in tables.get("maps", []):
+        if not isinstance(row, dict):
+            continue
+        for name, default in LEGACY_MAP_COLUMNS.items():
+            if name in row and name not in columns:
+                del row[name]
+            elif name in columns and name not in row:
+                row[name] = (settings.get(row.get("id")) or default) if name == "disabled_wall_types" else default
+
+
 def campaign_payload(conn, campaign_id):
     """Serialize campaign rows without writes; caller owns the read transaction."""
     campaign = dict(conn.execute("SELECT * FROM campaigns WHERE id=?", (campaign_id,)).fetchone())
     data = {"format": "looking-glass-campaign", "version": 1, "schema": len(MIGRATIONS),
             "campaign": {**{k: campaign[k] for k in ("name", "description", "active_map_id")},
-                         "background": bool(campaign["background_file"])}, "tables": {}}
+                         "background": bool(campaign["background_file"]),
+                         # Where the campaign was linked, never the token (I14).
+                         "scrying_glass_link": scrying_glass_connection.hint_of(conn, campaign_id)}, "tables": {}}
     for table in TABLES:
         if table in ("maps", "wall_sources"):
             where = "campaign_id=?"
@@ -42,6 +93,10 @@ def campaign_payload(conn, campaign_id):
             if "created_by" in row:
                 row["created_by"] = None
         data["tables"][table] = rows
+    _move_legacy_wall_types(data["tables"])
+    for row in data["tables"]["maps"]:
+        for name in LEGACY_MAP_COLUMNS:
+            row.pop(name, None)
     return data
 
 
@@ -85,13 +140,16 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         tables = data["tables"]
         if set(tables) != set(TABLES):
             raise ValueError("Incomplete backup")
+        align_legacy_map_columns(conn, tables)
         for table, rows in tables.items():
             if not isinstance(rows, list) or len(rows) > 1000000:
                 raise ValueError("Invalid backup rows")
             columns = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
             for row in rows:
-                if not isinstance(row, dict) or set(row) != columns:
-                    raise ValueError("Backup columns do not match this version")
+                if not isinstance(row, dict):
+                    raise ValueError(f"Invalid backup row in table {table}")
+                if set(row) != columns:
+                    raise ValueError(_column_mismatch(table, set(row), columns))
         validate_room_note_rows(tables)
         for table, rows in tables.items():
             ids = [r["id"] for r in rows if "id" in r]
@@ -182,6 +240,8 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         if not isinstance(campaign["name"], str) or not 1 <= len(campaign["name"]) <= 120 or not isinstance(campaign["description"], str) or len(campaign["description"]) > 2000:
             raise ValueError("Invalid campaign details")
         conn.execute("UPDATE campaigns SET name=?,description=?,active_map_id=? WHERE id=?", (campaign["name"], campaign["description"], mapping.get(active), campaign_id))
+        # A connected target keeps its own connection and token; others get the hint (I14).
+        scrying_glass_connection.set_hint(conn, campaign_id, campaign["scrying_glass_link"])
         # The caller retires the previous background file; this only replaces the reference.
         if campaign["background"]:
             stored = images.store_map_image(archive.read("background.png"), maps_dir, campaign_id)
@@ -223,6 +283,42 @@ def verify_preview(conn, campaign_id, user_id, raw, token):
             raise ValueError("Preview expired or campaign/archive changed; inspect again")
     except (TypeError, KeyError, json.JSONDecodeError) as exc:
         raise ValueError("Invalid preview") from exc
+
+
+def _column_mismatch(table, backup, database):
+    """Name the table and up to five differing columns each way (names only, bounded)."""
+    def names(cols):
+        cols = sorted(str(c)[:40] for c in cols)
+        return ", ".join(cols[:5]) + (f" and {len(cols) - 5} more" if len(cols) > 5 else "")
+    parts = []
+    if backup - database:
+        parts.append(f"only in the backup: {names(backup - database)}")
+    if database - backup:
+        parts.append(f"only in this server's database: {names(database - backup)}")
+    return f"Backup columns do not match this version in table {table} ({'; '.join(parts)})"
+
+
+def failure_reason(exc):
+    """One-line, bounded (300 characters) reason for a failed inspection or restore, safe to show to the DM.
+
+    Messages of our own checks and of SQLite constraints are shown; file-system errors
+    only by type, so no server paths leak.
+    """
+    import sqlite3
+    if isinstance(exc, zipfile.BadZipFile):
+        text = "the file is not a valid ZIP archive"
+    elif isinstance(exc, json.JSONDecodeError):
+        text = "campaign.json is not valid JSON"
+    elif isinstance(exc, KeyError):
+        text = f"missing entry or field {exc.args[0]!r}" if exc.args else "missing entry or field"
+    elif isinstance(exc, OSError):
+        text = f"file error ({type(exc).__name__})"
+    elif isinstance(exc, sqlite3.DatabaseError):
+        text = f"database check failed: {exc}"
+    else:
+        text = str(exc) or type(exc).__name__
+    text = " ".join(text.split())
+    return text[:300] + ("…" if len(text) > 300 else "")
 
 
 def inspect_campaign(conn, campaign_id, raw, limit):

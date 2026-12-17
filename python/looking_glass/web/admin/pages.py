@@ -10,6 +10,7 @@ from ...repositories import fog_ops as fog_repo
 from ...repositories import maps as maps_repo
 from ...repositories import users as users_repo
 from ...rbac import Role
+from ...services import scrying_glass_connection
 from ..access import campaign_for_manage, map_for_manage
 from ..deps import CtxDep, UserDep
 from ..templating import render
@@ -34,7 +35,14 @@ def campaign_page(request: Request, ctx: CtxDep, user: UserDep, campaign_id: int
         assignable = campaigns_repo.list_assignable_users(conn, campaign_id, campaign["owner_id"])
         admins = [u for u in users_repo.list_all(conn) if u["role"] != Role.VIEWER] \
             if rbac.can_manage_users(user) else []
+        from ...services import scrying_glass_connection as sgc
+        sg_connection = sgc.public(sgc.get(conn, campaign_id))
+        sg_hint = None if sg_connection else sgc.hint(conn, campaign_id)
+    sg_raw = ctx.settings.section("scrying_glass")
+    sg_available, sg_reason = sgc.availability(sg_raw)
     return render(request, "admin/campaign.html", campaign=campaign, maps=maps, viewers=viewers,
+                  sg_connection=sg_connection, sg_hint=sg_hint, sg_available=sg_available, sg_reason=sg_reason,
+                  sg_origins=sgc.settings(sg_raw).origins,
                   recovery_files=sorted(p.name for p in (ctx.settings.data_dir / "recovery").glob(f"campaign-{campaign_id}-*.zip")),
                   assignable=assignable, admins=admins,
                   can_create_viewers=rbac.can_create_viewers(
@@ -49,8 +57,10 @@ def map_editor(request: Request, ctx: CtxDep, user: UserDep, map_id: int):
         m, campaign = map_for_manage(conn, user, map_id)
         siblings = maps_repo.list_for_campaign(conn, campaign["id"])
         ops = fog_repo.count(conn, map_id)
+        # Only a campaign-token connection has a change feed worth polling.
+        sg_follow = scrying_glass_connection.get(conn, campaign["id"]) is not None
     return render(request, "admin/map_editor.html", map=m, campaign=campaign, siblings=siblings, op_count=ops,
-                  fog_opacity=ctx.settings.section("fog")["admin_fog_opacity"])
+                  fog_opacity=ctx.settings.section("fog")["admin_fog_opacity"], sg_follow=sg_follow)
 
 
 @router.get("/campaigns/{campaign_id}/readiness")

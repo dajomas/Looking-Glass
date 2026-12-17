@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    if sys.version_info < (3, 12):
-        raise SystemExit("Looking Glass requires Python 3.12 or newer. Set LG_PYTHON to a suitable executable.")
+    if sys.version_info < (3, 14):  # same minimum as python/main.py (bug 34)
+        raise SystemExit("Looking Glass requires Python 3.14 or newer. Set LG_PYTHON to a suitable executable.")
     os.chdir(ROOT)
     args = sys.argv[1:]
     force = "--install" in args
@@ -25,7 +25,7 @@ def main():
         if offline:
             raise SystemExit("No .venv found. Run without --no-install to create it.")
         venv.EnvBuilder(with_pip=True).create(env_dir)
-    subprocess.run([str(python), "-c", "import sys; sys.exit(0 if sys.version_info >= (3,12) else 1)"], check=True)
+    subprocess.run([str(python), "-c", "import sys; sys.exit(0 if sys.version_info >= (3,14) else 1)"], check=True)
     requirements = ROOT / "requirements.txt"
     digest = hashlib.sha256(requirements.read_bytes()).hexdigest()
     stamp = env_dir / ".looking-glass-requirements.sha256"

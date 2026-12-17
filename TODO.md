@@ -73,6 +73,9 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [30. Doorway sliver of hidden-side artwork on the player image](docs/todo/019-acceptance-findings-2026-11-22.md#30-doorway-sliver-of-hidden-side-artwork-on-the-player-image) — closed 2026-11-23; see [accepted closure](docs/handover/103-bugs-30-31-and-i1-implementation-2026-11-23.md)
 - [31. Invalid fog colour crashes startup with a raw traceback](docs/todo/019-acceptance-findings-2026-11-22.md#31-invalid-fog-colour-crashes-startup-with-a-raw-traceback) — closed 2026-11-23; see [accepted closure](docs/handover/103-bugs-30-31-and-i1-implementation-2026-11-23.md)
 - [32. Uvicorn INFO messages are labelled "uvicorn.error"](docs/handover/111-bug-32-uvicorn-log-name-2026-12-04.md) — closed 2026-12-15; fixed in 2.0.1, accepted by the user
+- [33. Scrying Glass configuration errors end in a traceback](docs/handover/115-bugs-33-34-config-errors-python-version-2026-12-15.md#bug-33-traceback-for-scrying-glass-configuration-errors) — closed; fixed in 2.3.1, accepted 2026-12-15
+- [34. Launchers accept Python 3.12 while main.py requires 3.14](docs/handover/115-bugs-33-34-config-errors-python-version-2026-12-15.md#bug-34-launcher-accepts-python-312-mainpy-requires-314) — closed; fixed in 2.3.1, accepted 2026-12-15
+- [35. Backups fail between early-version and fresh databases (and the error did not say why)](docs/handover/116-bug-35-backup-failure-reason-2026-12-15.md) — closed; fixed in 2.3.6, accepted 2026-12-15
 - [I1. After a forced password change, continue to the map](docs/todo/019-acceptance-findings-2026-11-22.md#i1-after-a-forced-password-change-continue-to-the-map) — closed 2026-11-23; see [accepted closure](docs/handover/103-bugs-30-31-and-i1-implementation-2026-11-23.md)
 
 ## Improvements
@@ -83,6 +86,14 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I4. Room notes: List rooms and Export rooms](docs/handover/107-room-list-and-export-2026-11-29.md) — closed 2026-11-29; see [accepted closure](docs/handover/107-room-list-and-export-2026-11-29.md)
 - [I6. Show named / unnamed areas: battle setups in blue](docs/handover/112-i6-battle-setups-in-name-overlay-2026-12-07.md) — closed 2026-12-15; implemented in 2.1.0, accepted by the user
 - [I7. Campaign background image for the blank player screen](docs/todo/021-campaign-blank-screen-background-2026-12-12.md) — closed 2026-12-15; implemented in 2.2.0 (2.2.1 fixes), accepted by the user; see [handover 113](docs/handover/113-i7-blank-screen-background-2026-12-15.md)
+- [I8. Scrying Glass: link campaigns by ID](docs/todo/022-scrying-glass-integration-2026-12-15.md#i8-link-campaigns-by-id) — closed; built with I14 (2.3.0, 2.3.3), accepted 2026-12-15; API: [summary](docs/todo/024-scrying-glass-integration-api-2026-12-15.md)
+- [I9. Scrying Glass: create setup from room](docs/todo/022-scrying-glass-integration-2026-12-15.md#i9-create-setup-from-room) — built in 2.4.0 ([handover 117](docs/handover/117-i9-create-setup-from-room-2026-12-16.md)); setups changed in Scrying Glass show up by themselves since 2.5.0 ([handover 118](docs/handover/118-scrying-glass-change-feed-2026-12-16.md)) — closed; accepted 2026-12-16
+- [I10. Scrying Glass: monsters in the room panel](docs/todo/022-scrying-glass-integration-2026-12-15.md#i10-monsters-in-the-room-panel) — built in 2.6.0 ([handover 119](docs/handover/119-i10-monsters-in-room-panel-2026-12-16.md)), layout fixed in 2.6.1 and 2.6.2 — closed; accepted 2026-12-16
+- [I11. Scrying Glass: paired checkpoints](docs/todo/022-scrying-glass-integration-2026-12-15.md#i11-paired-checkpoints) — built in 2.8.0 ([handover 121](docs/handover/121-i11-paired-checkpoints-2026-12-16.md)), preview note 2.8.1, messages 2.8.2 — closed; accepted 2026-12-17
+- [I12. Scrying Glass: cleared rooms](docs/todo/022-scrying-glass-integration-2026-12-15.md#i12-cleared-rooms) — built in 2.7.0 ([handover 120](docs/handover/120-i12-i13-cleared-rooms-encounter-history-2026-12-16.md)) — closed; accepted 2026-12-16
+- [I13. Scrying Glass: encounter history per room](docs/todo/022-scrying-glass-integration-2026-12-15.md#i13-encounter-history-per-room) — built in 2.7.0 ([handover 120](docs/handover/120-i12-i13-cleared-rooms-encounter-history-2026-12-16.md)) — closed; accepted 2026-12-16
+- [I14. Scrying Glass: per-campaign connection by token](docs/todo/022-scrying-glass-integration-2026-12-15.md#i14-per-campaign-connection-by-token) — closed; built in 2.3.0, aligned with the Scrying Glass API v1 in 2.3.3 ([handover 114](docs/handover/114-i14-per-campaign-scrying-glass-connection-2026-12-15.md)), accepted 2026-12-15
+- [I15. Scrying Glass: setup display names (SG-TODO-046)](docs/handover/122-i15-scrying-glass-setup-display-names-2026-12-17.md) — closed; built in 2.9.0, accepted 2026-12-17
 
 ## Preservation
 

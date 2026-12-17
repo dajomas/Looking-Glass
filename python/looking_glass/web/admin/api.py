@@ -8,7 +8,7 @@ from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from ...services import room_notes
+from ...services import room_notes, scrying_glass, scrying_glass_connection, scrying_glass_history
 from ...repositories import campaigns as campaigns_repo
 from ...repositories import fog_ops as fog_repo
 from ...repositories import maps as maps_repo
@@ -452,23 +452,79 @@ def room_list(ctx: CtxDep, user: CsrfUserDep, map_id: int):
         room_notes.reconcile_map(ctx, conn, map_id)
         rooms = room_overview.named_rooms(conn, map_id)
         campaign_name = campaign["name"]
+        source = scrying_glass_connection.source_for(conn, ctx.settings.section("scrying_glass"), campaign["id"], campaign_name)
+        link = scrying_glass_history.linked(conn, ctx.settings.section("scrying_glass"), campaign["id"])
     # The DB connection is closed before any outbound request.
-    result = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms)
+    result = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms, source)
+    cleared = scrying_glass_history.cleared_names(scrying_glass_history.history_for(campaign["id"], link),
+                                                  [r["name"] for r in rooms])
+    if link is not None:  # I12: only a campaign-token connection has a battle history
+        for room in result["rooms"]:
+            room["cleared"] = room["name"] in cleared
     return JSONResponse({"ok": True, **result}, headers={"Cache-Control": "no-store"})
+
+
+MAX_EXPORT_SETUPS = 100
+
+
+def _export_response(m, rooms):
+    from urllib.parse import quote
+    from ...services import room_overview
+    name = room_overview.filename(m["name"])
+    return Response(room_overview.markdown(rooms), media_type="text/markdown; charset=utf-8",
+                    headers={"Cache-Control": "no-store",
+                             "Content-Disposition": f"attachment; filename=\"{name}\"; filename*=UTF-8''{quote(name)}"})
 
 
 @router.get("/maps/{map_id}/room-export.md")
 def room_export(ctx: CtxDep, user: UserDep, map_id: int):
-    from urllib.parse import quote
     from ...services import room_overview
     with ctx.db.connect() as conn:
         m, _ = map_for_manage(conn, user, map_id)
         room_notes.reconcile_map(ctx, conn, map_id)
         rooms = room_overview.named_rooms(conn, map_id)
-    name = room_overview.filename(m["name"])
-    return Response(room_overview.markdown(rooms), media_type="text/markdown; charset=utf-8",
-                    headers={"Cache-Control": "no-store",
-                             "Content-Disposition": f"attachment; filename=\"{name}\"; filename*=UTF-8''{quote(name)}"})
+    return _export_response(m, rooms)
+
+
+@router.post("/maps/{map_id}/room-export.md")
+def room_export_with_monsters(ctx: CtxDep, user: CsrfUserDep, map_id: int):
+    """I10: the export with each room's battle-setup monster tables; POST with CSRF as it calls Scrying Glass."""
+    from ...services import room_overview
+    raw = ctx.settings.section("scrying_glass")
+    with ctx.db.connect() as conn:
+        m, campaign = map_for_manage(conn, user, map_id)
+        room_notes.reconcile_map(ctx, conn, map_id)
+        rooms = room_overview.named_rooms(conn, map_id)
+        try:
+            token, row = scrying_glass_connection.token_for(conn, raw, campaign["id"])
+        except scrying_glass_connection.ConnectionError_ as exc:
+            raise BadRequest(str(exc)) from None
+        if token is None:
+            raise BadRequest("Monster tables need a Scrying Glass connection with a campaign token.")
+        source = scrying_glass_connection.source_for(conn, raw, campaign["id"], campaign["name"])
+        sg_campaign_id = row["sg_campaign_id"]
+        dismissed = scrying_glass_history.dismissals(conn, campaign["id"])
+    listed = room_overview.with_setups(raw, campaign["name"], rooms, source)
+    try:
+        battles = scrying_glass_history.history.get(campaign["id"], token, sg_campaign_id)["battles"]
+        history_error = None
+    except scrying_glass_connection.ConnectionError_ as exc:
+        battles, history_error = [], str(exc)
+    if not listed["verified"]:
+        raise BadRequest(listed["message"] or "Scrying Glass could not list the battle setups.")
+    budget = MAX_EXPORT_SETUPS
+    for room, status in zip(rooms, listed["rooms"]):
+        names = status.get("setup_names") or []
+        room["setups"] = scrying_glass_connection.monsters_for(campaign["id"], token, sg_campaign_id, names[:budget])
+        room["setups"] += [{"name": n, "error": "not read (export limit of 100 battle setups)"} for n in names[budget:]]
+        budget = max(0, budget - len(names))
+        slug = scrying_glass.setup_slug(room["name"])
+        state = scrying_glass_history.room_state(battles, slug, dismissed.get(slug))
+        if history_error and names:
+            room["history"] = {"error": history_error}
+        elif state["battles"]:
+            room["history"] = state   # rooms never fought in get no section
+    return _export_response(m, rooms)
 
 
 @router.post("/maps/{map_id}/room-note-library/import")
@@ -539,12 +595,17 @@ def room_name_overlay(ctx: CtxDep, user: CsrfUserDep, map_id: int):
         rows = [dict(r) for r in conn.execute("SELECT area_key,x,y,name FROM room_notes WHERE map_id=?", (map_id,))]
         rooms = room_overview.named_rooms(conn, map_id)
         campaign_name = campaign["name"]
+        source = scrying_glass_connection.source_for(conn, ctx.settings.section("scrying_glass"), campaign["id"], campaign_name)
+        link = scrying_glass_history.linked(conn, ctx.settings.section("scrying_glass"), campaign["id"])
     # The DB connection is closed before any outbound request.
-    setups = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms)
+    setups = room_overview.with_setups(ctx.settings.section("scrying_glass"), campaign_name, rooms, source)
     battle_names = frozenset(r["name"] for r in setups["rooms"] if r.get("setup_names"))
-    png, named, unnamed, battle = room_notes.name_status_png(area, rows, spec.width, spec.height, battle_names)
+    cleared_names = scrying_glass_history.cleared_names(scrying_glass_history.history_for(campaign["id"], link),
+                                                        [r["name"] for r in rooms])
+    png, named, unnamed, battle, cleared = room_notes.name_status_png(area, rows, spec.width, spec.height,
+                                                                      battle_names, cleared_names)
     return JSONResponse({"ok": True, "png": base64.b64encode(png).decode("ascii"),
-                         "named": named, "unnamed": unnamed, "battle": battle,
+                         "named": named, "unnamed": unnamed, "battle": battle, "cleared": cleared,
                          "scrying_glass": {k: setups[k] for k in ("enabled", "verified", "message")}},
                         headers={"Cache-Control": "no-store"})
 

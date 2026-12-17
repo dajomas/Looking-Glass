@@ -6,7 +6,7 @@ def normalize_backup(data):
     """Normalize only recognized legacy documents parsed privately from JSON."""
     if (not isinstance(data, dict) or data.get("format") != "looking-glass-campaign"
             or type(data.get("version")) is not int or data["version"] != 1
-            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19)):
+            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19, 20, 21, 22)):
         raise ValueError("Unsupported backup format or database schema")
     campaign = data.get("campaign")
     if not isinstance(campaign, dict):
@@ -17,6 +17,13 @@ def normalize_backup(data):
             raise ValueError("Unexpected background in a legacy backup")
     elif type(campaign.get("background")) is not bool:
         raise ValueError("Invalid backup background flag")
+    if data["schema"] < 20:
+        # Scrying Glass connection hints start at schema 20 (I14); tokens never travel.
+        if campaign.setdefault("scrying_glass_link", None) is not None:
+            raise ValueError("Unexpected Scrying Glass link in a legacy backup")
+    else:
+        from .scrying_glass_connection import validate_hint
+        campaign["scrying_glass_link"] = validate_hint(campaign.get("scrying_glass_link", "missing"))
     tables = data.get("tables")
     if not isinstance(tables, dict):
         raise ValueError("Invalid backup tables")

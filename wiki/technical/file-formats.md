@@ -93,7 +93,7 @@ Markdown characters in names escaped, followed by the note unchanged.
 
 | Entry | Content |
 |---|---|
-| `campaign.json` | Schema version, campaign name, description, active map and `background` flag, and the campaign's rows from every portable table |
+| `campaign.json` | Schema version, campaign name, description, active map, `background` flag and `scrying_glass_link` (origin, campaign ID and name of a Scrying Glass link, or `null`; never a token), and the campaign's rows from every portable table |
 | `images/<map id>.png` | Map artwork |
 | `alternate/<map id>.png` | Alternate artwork for double reveal |
 | `background.png` | The blank screen background, present exactly when `campaign.background` is `true` |
@@ -107,9 +107,16 @@ campaign's background with the backup's, or removes it when the backup has
 none.
 
 Restore accepts only the exact set of expected entries, allow-listed tables
-and exact column sets, and checks identities and references. No SQL from the
+and exact column sets, and checks identities and references. The one exception
+is three unused `maps` columns that databases created by early versions still
+carry (`disabled_wall_types`, `viewer_center_enabled`, `viewer_fit_enabled`):
+backups never include them, restore ignores them in older backups and fills
+them in on databases that have them. A wall-type setting that only exists in
+`disabled_wall_types` is carried as a wall-type settings row. A failed
+inspection or restore names the reason, for a column mismatch the table and
+columns. No SQL from the
 archive is executed and no path from the archive is extracted. Ids, file names
 and passage destinations are remapped. Backups of the current schema are
-accepted, as are backups from schema steps 15 to 18, which are converted while
-reading (they never carry a background; restoring one removes the target's
-background).
+accepted, as are backups from schema steps 15 to 21, which are converted while
+reading (before step 19 they never carry a background, and restoring one removes the
+target's background; before step 20 they carry no Scrying Glass link).

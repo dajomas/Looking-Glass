@@ -78,19 +78,22 @@ def edit_mask_png(area, label):
     return out.getvalue()
 
 
-NAME_COLORS = {"unnamed": (231, 76, 60, 90), "named": (46, 204, 113, 90), "battle": (52, 152, 219, 110)}
+NAME_COLORS = {"unnamed": (231, 76, 60, 90), "named": (46, 204, 113, 90), "battle": (52, 152, 219, 110),
+               "cleared": (149, 165, 166, 130)}
 
 
-def name_status_png(area, rows, width, height, battle_names=frozenset()):
+def name_status_png(area, rows, width, height, battle_names=frozenset(), cleared_names=frozenset()):
     """Color current areas by saved, geometry-matched names, independent of fog.
 
     Red: unnamed. Green: named. Blue: named with a Scrying Glass battle setup
-    (the room name is in ``battle_names``). Returns (png, named, unnamed, battle);
-    ``named`` counts all named areas, blue ones included.
+    (the room name is in ``battle_names``). Grey: cleared in Scrying Glass (I12,
+    ``cleared_names``), which wins over blue. Returns (png, named, unnamed, battle,
+    cleared); ``named`` counts all named areas, blue and grey ones included;
+    ``battle`` counts blue areas only.
     """
     import io
     from PIL import Image
-    named, battle = set(), set()
+    named, battle, cleared = set(), set(), set()
     h, w = area.labels.shape
     for row in rows:
         if not row["name"].strip() or not (0 <= row["x"] < width and 0 <= row["y"] < height):
@@ -101,16 +104,19 @@ def name_status_png(area, rows, width, height, battle_names=frozenset()):
         label = int(area.labels[py, px])
         if label and area_key(area, label, width, height) == row["area_key"]:
             named.add(label)
-            if row["name"] in battle_names:
+            if row["name"] in cleared_names:
+                cleared.add(label)
+            elif row["name"] in battle_names:
                 battle.add(label)
     palette = np.zeros((area.count + 1, 4), dtype=np.uint8)
     palette[1:] = NAME_COLORS["unnamed"]
+    battle -= cleared  # one area, two records: grey wins
     for label in named:
-        palette[label] = NAME_COLORS["battle" if label in battle else "named"]
+        palette[label] = NAME_COLORS["cleared" if label in cleared else "battle" if label in battle else "named"]
     rgba = palette[area.labels]
     out = io.BytesIO()
     Image.fromarray(rgba).save(out, "PNG")
-    return out.getvalue(), len(named), area.count - len(named), len(battle)
+    return out.getvalue(), len(named), area.count - len(named), len(battle), len(cleared)
 
 
 def _begin_note_transaction(conn):

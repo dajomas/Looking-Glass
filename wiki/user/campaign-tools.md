@@ -36,6 +36,8 @@ findings into errors, warnings and information:
 - room notes whose room no longer matches the current walls,
 - the blank screen background, if set: file present, inside storage and
   decodable,
+- the [Scrying Glass connection](campaigns-and-maps.md#scrying-glass-connection),
+  if any: a failed last check or an expired token,
 - whether the campaign fits within the backup restore limits.
 
 Each finding links to **Inspect map (DM only)**, a read-only page that highlights
@@ -66,6 +68,31 @@ same images, walls, alignment, boundary settings and passage design. Renaming
 maps or rooms, editing notes and changing colours do not matter. There is no
 forced restore. A preview expires when the state changes; reload it.
 
+### Paired Scrying Glass checkpoints
+
+When the campaign is [connected to Scrying Glass](campaigns-and-maps.md#scrying-glass-connection)
+with a **Read and write** campaign token, saving offers **Also save a Scrying
+Glass checkpoint of …** (ticked by default). Looking Glass then also asks
+Scrying Glass to save a checkpoint of the linked campaign's working encounter,
+named and annotated like the session checkpoint. The list marks such
+checkpoints **+ Scrying Glass** with the setup that was loaded.
+
+- Scrying Glass only saves checkpoints of its active campaign. When the linked
+  campaign is not active there, the session checkpoint is still saved and the
+  page says that the Scrying Glass checkpoint was not.
+- Opening a paired checkpoint shows Scrying Glass's own preview (setup,
+  monsters, combatants) and offers **Also restore the paired Scrying Glass
+  checkpoint** (ticked). The typed campaign name confirms both. Looking Glass
+  restores first; then Scrying Glass restores its checkpoint, if it has not
+  changed since the preview.
+- Each side reports on its own: if one side fails, the page says what was and
+  was not saved or restored, and the other side is not rolled back.
+- Scrying Glass keeps its 50 newest checkpoints, including one at every battle
+  start, so an older paired checkpoint can disappear there; the preview then
+  says so and only the Looking Glass side can be restored.
+- The automatic safety checkpoint is never paired. Opening a checkpoint
+  without a pair says so: restoring it changes Looking Glass only.
+
 The list shows 50 checkpoints per page, including safety checkpoints. Delete a
 checkpoint by typing its name. Checkpoints are stored in the database (up to
 64 MiB each) and are not included in campaign backups.
@@ -80,7 +107,9 @@ Under **Settings → Backup / Restore** on the campaign page:
    the imported library, wall sources and double-reveal state.
 2. To restore, choose a ZIP and press **Inspect campaign backup**. Nothing
    changes yet. The preview shows the source campaign, maps, contents and sizes,
-   or explains why the file cannot be restored.
+   or names why the file cannot be restored (for example "Backup columns do not
+   match this version" or "the file is not a valid ZIP archive"). The server log
+   records the same reason with details.
 3. Select the same ZIP again, type the current campaign name and press **Save
    recovery backup and restore**.
 

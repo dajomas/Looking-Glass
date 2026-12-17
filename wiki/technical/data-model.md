@@ -9,7 +9,7 @@
 | `<data_dir>/cache/` | Rendered player images, DM overlays and arrow images (disposable) |
 | `<data_dir>/recovery/` | Recovery backups saved before each campaign restore (kept until removed by hand) |
 
-The database schema has 19 steps. The current step is recorded in the
+The database schema has 22 steps. The current step is recorded in the
 `schema_version` table; start-up applies any missing steps in order.
 
 Images are stored under generated file names. The `maps/` directory must never
@@ -28,10 +28,13 @@ be served directly: artwork is only delivered through authorised routes.
 
 | Table | Content |
 |---|---|
-| `campaigns` | Name, description, owner, active map (null for the blank screen), `session_version`, and the blank screen background: `background_file`, `background_width`, `background_height`, `background_version` |
+| `campaigns` | Name, description, owner, active map (null for the blank screen), `session_version`, the blank screen background (`background_file`, `background_width`, `background_height`, `background_version`), and `scrying_glass_hint` (where a restored or copied campaign's original was linked, without a token) |
 | `campaign_viewers` | Users assigned to a campaign |
 | `campaign_checkpoints` | Named and automatic session checkpoints: name, notes, creator, serialized play state |
+| `scrying_glass_checkpoint_pairs` | A session checkpoint's paired Scrying Glass checkpoint: Scrying Glass campaign and checkpoint ID, its time and setup, whether a battle ran; removed with the checkpoint |
 | `wall_sources` | Saved wall files per campaign: file name, SHA-256, raw bytes, scene count |
+| `scrying_glass_connections` | One per connected campaign: Scrying Glass origin, encrypted token, linked campaign ID and name, token name, scopes, expiry, who connected it and when, last check status and message |
+| `scrying_glass_cleared_dismissals` | A room's removed "cleared" marker: campaign, room setup slug, the Scrying Glass battle it was removed for, who and when. Cleared state itself is never stored; not in backups or copies |
 
 ### Maps
 

@@ -187,3 +187,26 @@ def test_podman_only_installation_preflight_does_not_require_docker(engines, tmp
     assert engine.name == 'podman'
     engine.preflight(tmp_path / 'evidence')
     assert [json.loads(line)['argv'][1] for line in calls.read_text().splitlines()] == ['version','info']
+
+
+@pytest.mark.parametrize('name,variable,content', [('docker', 'DOCKER_CONFIG', {}),
+                                                    ('podman', 'REGISTRY_AUTH_FILE', {'auths': {}})])
+def test_registry_commands_run_without_stored_logins(tmp_path, monkeypatch, name, variable, content):
+    seen = []
+
+    def run(command, **kwargs):
+        env = kwargs['env']
+        if env is None:
+            seen.append((command[1], None))
+        else:
+            location = Path(env[variable])
+            config = location / 'config.json' if variable == 'DOCKER_CONFIG' else location
+            seen.append((command[1], json.loads(config.read_text())))
+            assert env['PATH'] == os.environ['PATH']        # everything else is inherited
+        return adapter.subprocess.CompletedProcess(command, 0, '', '')
+    monkeypatch.setattr(adapter.subprocess, 'run', run)
+    monkeypatch.setenv(variable, str(tmp_path / 'real-login'))
+    engine = adapter.Engine(name, sys.executable)
+    for command in ('build', 'pull', 'run', 'version'):
+        engine.run(tmp_path / 'evidence', command)
+    assert seen == [('build', content), ('pull', content), ('run', None), ('version', None)]

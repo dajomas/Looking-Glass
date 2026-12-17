@@ -35,6 +35,7 @@ not a mapping, a fog colour that is not `#rgb`/`#rrggbb`, a non-boolean
 | `LG_CONFIG` | Path of the YAML file |
 | `LG_SUPERADMIN_PASSWORD` | Password of the initial superadmin, used only when the database has no superadmin yet |
 | `LG_SCRYING_GLASS_PASSWORD` | Scrying Glass password (name configurable with `scrying_glass.password_env`) |
+| `LG_SECRET_KEY` | Encryption key for Scrying Glass campaign tokens, at least 32 characters (name configurable with `scrying_glass.secret_key_env`) |
 | `FORWARDED_ALLOW_IPS` | Uvicorn: proxy addresses whose `X-Forwarded-*` headers are trusted (default `127.0.0.1`) |
 
 ## Keys
@@ -103,19 +104,59 @@ incompatible.
 
 ### scrying_glass
 
-Optional read-only lookup of battle setups in a
-[Scrying Glass](../user/room-notes.md#scrying-glass-setup-lookup) server.
+Optional connection to a [Scrying Glass](../user/room-notes.md#scrying-glass-setup-lookup)
+server, used to find the battle setups that belong to rooms. There are two
+ways to connect, which can be combined:
+
+- **Per campaign, with a campaign token** (recommended). The DM pastes a token
+  created in Scrying Glass into the campaign settings
+  ([Campaigns and maps](../user/campaigns-and-maps.md#scrying-glass-connection)).
+  The operator allows the server addresses (`connection_origins`) and provides
+  the encryption key. This needs a Scrying Glass version with integration
+  tokens (integration API v1); use its admin address (port 3000 by default).
+- **One server-wide account** (`enabled`, `base_url`, `username`, password),
+  used for campaigns without a token. Campaigns are then matched by exact name.
+
+`enabled` only switches the server-wide account on. For per-campaign
+connections alone, leave `enabled: false` and set `connection_origins` and the
+key:
+
+```yaml
+scrying_glass:
+  enabled: false
+  connection_origins:
+    - "http://localhost:3000"
+```
+
+With `enabled: true`, `base_url`, `username` and a password are required;
+otherwise start-up stops with a configuration error that says so.
+
+When a campaign has a token, its connection is used and the server-wide account
+is ignored for that campaign.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `enabled` | `false` | Turn the lookup on |
+| `enabled` | `false` | Turn the server-wide account on (not needed for per-campaign connections) |
 | `base_url` | `""` | Scrying Glass admin origin, such as `https://scrying.example.net:8443` (no path, query or credentials) |
 | `username` | `""` | Scrying Glass account: an admin assigned to the matching campaigns (preferred) or a superadmin |
 | `password` | `""` | Password; prefer the environment variable |
 | `password_env` | `LG_SCRYING_GLASS_PASSWORD` | Environment variable holding the password; it wins over `password` |
-| `timeout_seconds` | `5` | Per-request timeout, 1 to 30 |
+| `timeout_seconds` | `5` | Per-request timeout, 1 to 30 (both ways of connecting) |
+| `connection_origins` | `[]` | Scrying Glass admin origins that campaigns may connect to, such as `["https://scrying.example.net:8443"]`. Empty: connecting campaigns is not available |
+| `secret_key_env` | `LG_SECRET_KEY` | Environment variable holding the key that encrypts stored campaign tokens |
 
-When enabled, an invalid configuration stops start-up. TLS certificates are
+`connection_origins` is always validated; an invalid entry stops start-up. The
+key must be a random string of at least 32 characters (for example the output
+of `openssl rand -base64 48`). It is never stored by Looking Glass. See
+[Scrying Glass connections](deployment.md#scrying-glass-connections) for how to
+provide it with systemd, the launcher scripts, Windows and Podman. Without it,
+campaigns cannot be connected. If it changes, stored tokens can no longer be
+decrypted: each campaign shows the error and must be connected again with a new
+token.
+
+When enabled, an invalid server-wide account configuration stops start-up.
+All Scrying Glass configuration errors are reported in one line, without a
+traceback, before anything is written. TLS certificates are
 always verified, redirects and environment proxies are not used, and catalog
 responses are limited to 2 MiB. Plain HTTP sends the password unencrypted and
 is only suitable on a trusted network. The browser never receives the

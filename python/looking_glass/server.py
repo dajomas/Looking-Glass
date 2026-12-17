@@ -82,6 +82,7 @@ async def serve(settings: Settings) -> None:
                         "browser - see docs/deployment.md.", name, port)
     log.info("Admin  portal: http://%s:%d", settings.host, settings.admin_port)
     log.info("Viewer portal: http://%s:%d", settings.host, settings.viewer_port)
+    _log_scrying_glass_connections(settings)
     try:
         await asyncio.gather(*(s.serve() for s in servers))
     finally:
@@ -90,3 +91,17 @@ async def serve(settings: Settings) -> None:
 
         for sig, previous_handler in previous_handlers.items():
             signal.signal(sig, previous_handler)
+
+
+def _log_scrying_glass_connections(settings) -> None:
+    """One start-up line saying whether campaigns can connect to Scrying Glass (never the key)."""
+    from .services import scrying_glass_connection as sgc
+    raw = settings.section("scrying_glass")
+    origins = sgc.settings(raw).origins
+    if not origins:
+        return  # feature not configured; nothing to report
+    available, reason = sgc.availability(raw)
+    if available:
+        log.info("Scrying Glass campaign connections: available for %s", ", ".join(origins))
+    else:
+        log.warning("Scrying Glass campaign connections: not available. %s", reason)

@@ -99,7 +99,10 @@ button.icon { padding: .2rem .45rem; font-size: .75rem; }
 .flash { padding: .7rem 1rem; border-radius: var(--radius); margin-bottom: 1rem; border: 1px solid; transition: opacity .6s; }
 .flash.fade { opacity: 0; }
 .flash-ok { background: color-mix(in srgb, var(--ok) 12%, transparent); border-color: var(--ok); }
-.flash-err { background: color-mix(in srgb, var(--err) 12%, transparent); border-color: var(--err); }
+.flash-err { background: color-mix(in srgb, var(--err) 12%, transparent); border-color: var(--err);
+  display: flex; align-items: flex-start; gap: .75rem; }
+.flash-close { margin-left: auto; flex: none; background: none; border: 0; color: inherit; font-size: 1.2rem;
+  line-height: 1; padding: 0 .2rem; cursor: pointer; }
 .flash-warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
 
 .login-card { margin-top: 8vh; }
@@ -169,3 +172,7 @@ form[aria-busy="true"] { cursor: progress; }
 
 /* Campaign page: blank screen background preview */
 .campaign-background-preview { display: block; max-width: min(100%, 480px); max-height: 270px; border: 1px solid var(--border); border-radius: 6px; background: #000; object-fit: contain; }
+
+/* Campaign page: Scrying Glass connection status */
+.sg-status-ok { color: var(--ok, #2ecc71); }
+.sg-status-rejected, .sg-status-forbidden, .sg-status-unreachable, .sg-status-error { color: var(--err); }

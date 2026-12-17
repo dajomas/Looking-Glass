@@ -55,6 +55,8 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `POST /campaigns/{id}/update`, `/delete` | Settings, deletion (name confirmation) |
 | `POST /campaigns/{id}/background`, `/background/delete` | Upload or replace (`image`), remove the blank screen background |
 | `GET /campaigns/{id}/background` | DM preview of the background exactly as players receive it |
+| `POST /campaigns/{id}/scrying-glass/connect` | Connect with a campaign token (`origin`, `token`); also replaces the token |
+| `POST /campaigns/{id}/scrying-glass/test`, `/scrying-glass/disconnect` | Check the stored token; delete it |
 | `POST /campaigns/{id}/active` | Show a map (`map_id`, `fog_action` restore or reset) or blank |
 | `POST /campaigns/{id}/viewers/add`, `/viewers/create`, `/viewers/{user_id}/remove` | Viewer assignment |
 | `POST /campaigns/{id}/maps` | Import a map (image, optional walls, name) |
@@ -66,7 +68,7 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `GET /campaigns/{id}/readiness`, `/readiness/maps/{map_id}` | Readiness report and inspection |
 | `GET /campaigns/{id}/search`, `/inspect/maps/{map_id}` | Search page and DM inspection |
 | `GET /campaigns/{id}/checkpoints[/{checkpoint_id}]` | Checkpoint list and restore preview |
-| `POST /campaigns/{id}/checkpoints`, `/{checkpoint_id}/restore`, `/{checkpoint_id}/delete` | Save, restore, delete |
+| `POST /campaigns/{id}/checkpoints`, `/{checkpoint_id}/restore`, `/{checkpoint_id}/delete` | Save, restore, delete; save and restore take `scrying_glass=1` to pair with Scrying Glass (restore also `sg_revision` from the preview) |
 | `GET /maps/{id}` | Fog editor |
 | `GET /maps/{id}/walls` | Wall editor |
 | `GET /maps/{id}/room-note-recovery` | Retained notes workspace |
@@ -144,9 +146,15 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `DELETE /api/maps/{id}/room-note-library/{entry_id}` | Delete an unassigned entry |
 | `POST /api/maps/{id}/room-list` | Named rooms with Scrying Glass setup matches |
 | `GET /api/maps/{id}/room-export.md` | Markdown export |
+| `POST /api/maps/{id}/room-export.md` | Markdown export with monster tables per battle setup and encounter history (form, CSRF; campaign token connection; at most 100 setups) |
 | `GET /api/maps/{id}/room-note-archives` | Retained notes |
 | `POST /api/maps/{id}/room-note-archives/{archive_id}/recover` | Recover a retained note onto a room |
-| `POST /api/maps/{id}/scrying-glass/access`, `/check` | Scrying Glass availability and setup lookup |
+| `POST /api/maps/{id}/scrying-glass/access`, `/check` | Scrying Glass availability and setup lookup; `/check` adds `can_create` |
+| `POST /api/maps/{id}/scrying-glass/monsters` | `{x, y, area_key, revision}`: monster lists of the room's matching setups (at most 8; `more`), `refresh_seconds` when one is live; `enabled: false` without a campaign token |
+| `POST /api/maps/{id}/scrying-glass/history` | `{x, y, area_key, revision}`: the room's battles (newest 20, `total`, `complete`, `notes`) and its `cleared`, `dismissed`, `running`, `latest_battle_id`; `enabled: false` without a campaign token |
+| `POST /api/maps/{id}/scrying-glass/cleared` | Room plus `battle_id` (the latest) and `show`: remove (`false`) or restore (`true`) the cleared marker |
+| `POST /api/maps/{id}/scrying-glass/changes` | Setup-change `version` of the linked campaign from Scrying Glass's event feed (polled every `retry_after_seconds`, 15); `enabled: false` when not connected with a campaign token |
+| `POST /api/maps/{id}/scrying-glass/create-setup` | `{x, y, area_key, revision}` of a named room: create its empty setup in the linked campaign (write token); `{created, setup_name, message}` |
 
 ### Double reveal
 

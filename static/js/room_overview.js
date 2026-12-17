@@ -5,7 +5,20 @@ window.LGRoomOverview = class {
     this.$ = (id) => document.getElementById(id);
     this.dialog = this.$("room-list-dialog");
     this.$("room-export").href = `/api/maps/${mapId}/room-export.md`;
+    // I10: with monster tables the export calls Scrying Glass, so it is a CSRF-protected POST.
+    const withMonsters = document.getElementById("room-export-monsters");
+    const form = document.getElementById("room-export-monsters-form");
+    if (withMonsters && form) {
+      this.$("room-export").addEventListener("click", (event) => {
+        if (!withMonsters.checked) return;
+        event.preventDefault();
+        form.action = `/api/maps/${mapId}/room-export.md`;
+        form.submit();
+      });
+    }
     this.$("room-list-open").onclick = () => { this.dialog.showModal(); this.refresh(); };
+    // Battle setups changed in Scrying Glass (or were created here): reload an open list.
+    window.addEventListener("lg-scrying-setups-changed", () => { if (this.dialog.open) this.refresh(); });
     this.$("room-list-close").onclick = () => this.dialog.close();
     this.$("room-list-refresh").onclick = () => this.refresh();
     this.dialog.addEventListener("close", () => { this.generation++; });
@@ -15,8 +28,10 @@ window.LGRoomOverview = class {
     if (!data.enabled) return ["Lookup off", "muted"];
     if (!data.verified) return ["Unknown", "muted"];
     const names = room.setup_names || [];
-    if (!names.length) return ["No", ""];
-    return [names.length === 1 ? `Yes · ${names[0]}` : `Yes · ${names.length} setups`, "pill pill-live"];
+    const cleared = room.cleared ? " · cleared" : "";  // I12
+    if (!names.length) return room.cleared ? ["No · cleared", "muted"] : ["No", ""];
+    const display = (room.setup_display_names || {})[names[0]] || names[0];  // shown, never matched
+    return [(names.length === 1 ? `Yes · ${display}` : `Yes · ${names.length} setups`) + cleared, "pill pill-live"];
   }
   render(data) {
     const body = this.$("room-list-rows"); body.replaceChildren();

@@ -10,6 +10,297 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.0.0 — 2026-12-17
+
+Release of the work in 2.0.1 to 2.9.1 for `main`. The changes are listed in
+those sections below; this section gives the highlights and what to check
+when upgrading.
+
+### Highlights
+
+- Scrying Glass integration through a per-campaign campaign token (I8–I15):
+  - linking campaigns by ID
+  - creating a battle setup from a room
+  - setup changes that show up by themselves (change feed)
+  - monsters in the room panel, with live values
+  - cleared rooms and encounter history
+  - paired checkpoints
+  - setup display names
+  - an export with monsters and battles
+- A campaign background image for the players' blank screen (I7); named areas
+  with a battle setup shown in blue (I6).
+- Backups move between databases created by early and current versions, and
+  a failed inspection or restore names the reason (bug 35).
+- Clearer start-up and configuration errors (bugs 32–34); result messages
+  that can be closed and do not return on reload.
+- A user and technical wiki in `wiki/`.
+
+### Upgrading from 2.0.0
+
+- Python 3.14 or newer is required (the launchers check it).
+- New dependency `cryptography` (`pip install -r requirements.txt`).
+- The database migrates from schema step 18 to 22 on first start. Back up
+  first. Campaign backups made by 3.0.0 have schema 22 and cannot be restored
+  by older versions; 3.0.0 restores backups from schema 15 onwards.
+- Campaign tokens for Scrying Glass need `scrying_glass.connection_origins`
+  in the configuration and a token encryption key of at least 32 characters
+  in the environment variable `LG_SECRET_KEY` (see the wiki's deployment
+  page). With only campaign tokens, set `scrying_glass.enabled: false`;
+  `enabled: true` is the server-wide account and needs `base_url`, `username`
+  and a password.
+- Scrying Glass features need a Scrying Glass version with integration API v1
+  (setup display names need its SG-TODO-046).
+
+## 2.9.1 — 2026-12-17
+
+### Changed
+
+- The e2e journey for a voluntary password change expected `?ok=` in the
+  address after saving. Since 2.8.2 the page removes it once the message is
+  shown, so the journey now checks the message, the clean `/account` address,
+  and that a reload does not show the message again. Run 20261217T175238Z
+  failed only on this (58/60).
+
+## 2.9.0 — 2026-12-17
+
+### Changed
+
+- Scrying Glass battle setups are shown by their display name (the name as
+  typed in Scrying Glass), falling back to the setup name for Scrying Glass
+  versions without display names. This applies to the room panel (hover for
+  the setup name), its messages, List rooms, encounter history and the export.
+  Rooms are still matched on setup names only.
+- **Create battle setup in Scrying Glass** sends the room's own name, so the
+  new setup's display name is the room name as written; the setup name is
+  the same slug as before. An existing setup is left unchanged and shown with
+  its display name.
+
+## 2.8.2 — 2026-12-16
+
+### Fixed
+
+- Red error messages at the top of admin pages could not be dismissed and
+  came back on every reload; a faded green message left an empty gap. Error
+  messages now have a close button (×), faded success messages are removed,
+  and the messages are dropped from the page address after they are shown.
+
+## 2.8.1 — 2026-12-16
+
+### Fixed
+
+- The preview of a checkpoint without a paired Scrying Glass checkpoint (one
+  saved while the pairing failed or was not ticked, or an automatic safety
+  checkpoint) now says so for connected campaigns: restoring it changes
+  Looking Glass only. Before, the page said nothing about Scrying Glass.
+
+## 2.8.0 — 2026-12-16
+
+### Added
+
+- I11: paired checkpoints. With a read-and-write campaign token, saving a
+  session checkpoint can also save a Scrying Glass checkpoint of the linked
+  campaign (ticked by default); the list marks paired checkpoints. Opening one
+  shows Scrying Glass's own preview and offers to restore both. Each side
+  reports separately: when Scrying Glass refuses (campaign not active, changed
+  since the preview, checkpoint cleaned up), the Looking Glass side still
+  succeeds and the page says what happened. Schema step 22 stores the pairing.
+
+## 2.7.2 — 2026-12-16
+
+### Changed
+
+- Container tests build and pull images without any stored registry login, so
+  the public Python base image is fetched anonymously. Docker Hub had been
+  rejecting the CI runner's own stored login (401, then 429), which blocked the
+  Recovery job's container build. The Containerfile is unchanged.
+
+## 2.7.1 — 2026-12-16
+
+### Fixed
+
+- The export option's label was too wide for the room panel, which pushed its
+  checkbox outside. It now wraps and reads "Include monsters and battles from
+  Scrying Glass".
+
+## 2.7.0 — 2026-12-16
+
+### Added
+
+- I12: cleared rooms. For a campaign connected with a campaign token, a room
+  whose latest battle in Scrying Glass ended cleared shows **✓ Cleared** in the
+  room panel, is grey in **Show named / unnamed areas** and says "cleared" in
+  **List rooms**. The DM can remove the marker for that battle (and show it
+  again); a newer cleared battle marks the room again. Cleared state is always
+  read from Scrying Glass; only a removed marker is stored (schema step 21).
+- I13: encounter history per room in the room panel: outcome, start and end
+  time, rounds and defeated foes with XP, newest 20 of the room's battles; and
+  a "Battle in progress" line. The export with Scrying Glass details adds an
+  Encounter history section per room that saw battles.
+- The change feed now also follows battle starts and ends, history changes
+  and restored checkpoints.
+
+## 2.6.2 — 2026-12-16
+
+### Fixed
+
+- When the room panel's setup list scrolls, the scrollbar no longer covers the
+  end of the monsters' HP values.
+
+## 2.6.1 — 2026-12-16
+
+### Fixed
+
+- Monsters in the room panel were a five-column table too wide for the panel:
+  AC and HP broke mid-word and defeated monsters were hard to read struck
+  through. Each monster is now two lines (name with HP on the right; species,
+  AC and state below), and defeated monsters are dimmed instead of struck
+  through. The setup list may grow taller before it scrolls.
+
+## 2.6.0 — 2026-12-16
+
+### Added
+
+- I10: monsters in the room panel. For a campaign connected with a campaign
+  token, each matching battle setup shows its monsters read-only (name,
+  species, AC, HP, state), defeated ones struck through. The setup loaded in
+  Scrying Glass is marked live and read again about every 15 seconds while the
+  room stays selected; other setups show saved values.
+- **Export with monsters from Scrying Glass** adds a monster table per battle
+  setup after each room's notes (up to 100 setups per export).
+
+## 2.5.0 — 2026-12-16
+
+### Added
+
+- Battle setups created, renamed or deleted in Scrying Glass now show up in
+  Looking Glass by themselves. For a campaign connected with a campaign token,
+  the map editor follows the Scrying Glass event feed (through Looking Glass,
+  at most every 15 seconds per campaign). On a setup change, the selected
+  room's panel, the named-areas overlay and an open List rooms window update.
+  An expired feed position counts as a change. The server-wide account has no
+  feed; its answers are still kept for up to a minute.
+
+## 2.4.0 — 2026-12-16
+
+### Added
+
+- I9: **Create battle setup in Scrying Glass** in the room panel. For a named
+  room without a matching setup, in a campaign connected with a read-and-write
+  campaign token, it creates an empty setup named after the room's slug in the
+  linked Scrying Glass campaign (`POST /api/integration/v1/campaigns/{id}/setups`
+  with `if_absent`). The panel then shows the match with a notice; List rooms
+  and the named-areas overlay show it too. A repeated click reports that the
+  setup already exists. Scrying Glass's active campaign, loaded setup, running
+  battle and Client Display are never changed.
+
+## 2.3.6 — 2026-12-15
+
+### Fixed
+
+- Bug 35: backups could not move between a database created by an early
+  version and a fresh one. Early databases keep three unused `maps` columns
+  (`disabled_wall_types`, `viewer_center_enabled`, `viewer_fit_enabled`), and
+  restore demanded an exact column match. Backups now leave these columns out;
+  restore ignores them in older backups and fills them in where the database
+  has them. A wall-type setting kept only in `disabled_wall_types` travels as a
+  wall-type settings row; an invalid one is refused.
+
+## 2.3.5 — 2026-12-15
+
+### Changed
+
+- Bug 35: when a backup's columns do not match, the message names the table
+  and the columns found only in the backup or only in this server's database
+  (at most five each way).
+
+## 2.3.4 — 2026-12-15
+
+### Fixed
+
+- Bug 35: a failed backup inspection or restore only said "invalid,
+  incompatible or oversized backup". The message now names the reason (one
+  bounded line; file-system errors only by type, never a server path), and the
+  server log records it with the traceback at WARNING level.
+
+## 2.3.3 — 2026-12-15
+
+### Changed
+
+- The Scrying Glass campaign connection now follows the published integration
+  API v1 (no longer provisional). Scrying Glass's own error messages (for
+  example a revoked or expired token, or a token of a campaign whose owner
+  changed) are shown to the DM, bounded to one line and never containing a
+  token; unusable error bodies fall back to Looking Glass's text.
+
+## 2.3.2 — 2026-12-15
+
+### Changed
+
+- Start-up logs whether Scrying Glass campaign connections are available when
+  `scrying_glass.connection_origins` is set: `INFO … available for <origins>`, or
+  a WARNING with the reason (for example that the server process does not see
+  `LG_SECRET_KEY`). The key itself is never logged.
+- The campaign page's "not available" message says that the variable must be
+  set in the environment of the running server and that the server must be
+  restarted.
+
+### Fixed
+
+- The launcher's check of the virtual environment still accepted Python 3.12
+  (rest of bug 34); it now requires 3.14 like everything else.
+
+## 2.3.1 — 2026-12-15
+
+### Fixed
+
+- **Scrying Glass configuration errors** stop start-up with a one-line
+  `Configuration error: … scrying_glass: …` message instead of a Python
+  traceback (bug 33). `enabled: true` without `base_url` now explains that
+  `enabled` is only for the server-wide account and that per-campaign
+  connections work with `enabled: false`.
+- **Python version checks agree** (bug 34): `run.sh`, `run.ps1`, `run.bat` and the
+  launcher required Python 3.12 while `python/main.py` refuses anything older
+  than 3.14. All now require 3.14 and say so before creating the virtual
+  environment.
+
+## 2.3.0 — 2026-12-15
+
+Minor version: a new, backward-compatible feature.
+
+### Added
+
+- **Per-campaign Scrying Glass connection (I14, Looking Glass side).** Campaign
+  page → Settings → **Scrying Glass connection**: paste a Scrying Glass campaign
+  token and press **Connect**; **Test connection**, **Replace token** and
+  **Disconnect**. The campaigns are then linked by the Scrying Glass campaign
+  ID (I8), and room matching (green panel, **List rooms**, blue areas) uses the
+  linked campaign. The server-wide account remains the fallback.
+- Tokens are stored encrypted (Fernet, key derived from `LG_SECRET_KEY`), never
+  sent to a browser or logged, and never copied into backups, campaign copies or
+  checkpoints. A restored or copied campaign shows where the original was
+  linked and needs a new token; a connected campaign keeps its connection when a
+  backup is restored into it.
+- **Check campaign** warns about a failed or expired connection.
+
+### Provisional
+
+- The Scrying Glass calls follow the proposed integration API
+  (`GET /api/integration/v1/whoami`, `GET /api/integration/v1/campaigns/{id}`).
+  They will be aligned with the Scrying Glass project's published API; until a
+  Scrying Glass version with campaign tokens exists, **Connect** reports that
+  Scrying Glass does not offer the integration API yet.
+
+### Upgrade notes
+
+- New requirement: `cryptography` (installed by `pip install -r requirements.txt`;
+  the container image includes it).
+- New settings `scrying_glass.connection_origins` (default empty: connecting is
+  off) and `scrying_glass.secret_key_env` (default `LG_SECRET_KEY`). Provide the
+  key through the service environment and back it up separately.
+- Database schema step 20 adds `scrying_glass_connections` and
+  `campaigns.scrying_glass_hint`. Campaign backups are schema 20 with an
+  optional `scrying_glass_link`; schema 15 to 19 backups still restore.
+
 ## 2.2.1 — 2026-12-15
 
 ### Fixed

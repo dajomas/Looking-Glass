@@ -14,10 +14,11 @@ window.LGRoomNameOverlay = class {
   }
   // Blue only when Scrying Glass answered; green then counts named rooms without a setup.
   static legendText(result) {
-    const sg=result.scrying_glass||{},battle=sg.verified?(result.battle||0):0;
+    const sg=result.scrying_glass||{},battle=sg.verified?(result.battle||0):0,cleared=result.cleared||0;
     const parts=[];
     if(sg.verified)parts.push(`Blue: battle setup (${battle})`);
-    parts.push(`Green: named (${result.named-battle})`,`Red: unnamed (${result.unnamed})`);
+    if(cleared)parts.push(`Grey: cleared (${cleared})`); // I12: from the battle history, wins over blue
+    parts.push(`Green: named (${result.named-battle-cleared})`,`Red: unnamed (${result.unnamed})`);
     if(sg.enabled&&!sg.verified)parts.push(`Battle setups unavailable${sg.message?`: ${sg.message}`:""}`);
     return parts.join(" · ");
   }

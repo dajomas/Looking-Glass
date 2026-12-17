@@ -18,6 +18,7 @@ from ...repositories import users as users_repo
 from ...repositories import walls as walls_repo
 from ...repositories import wall_sources as sources_repo
 from ...services import images, campaign_backup, campaign_background, image_retirement
+from ...services import scrying_glass_connection as sgc
 from ...services.map_display import activate
 from ...services.foundry_import import WallImportError, parse_wall_file
 from ..access import campaign_for_manage, map_for_manage
@@ -32,10 +33,10 @@ router = APIRouter()
 
 def _back(path: str, ok: str | None = None, err: str | None = None) -> RedirectResponse:
     path, hash_mark, fragment = path.partition("#")  # the query must precede a fragment
-    if ok:
-        path += f"?ok={quote_plus(ok)}"
-    elif err:
-        path += f"?err={quote_plus(err)}"
+    # Both may be given: one side of a paired action succeeded and the other did not (I11).
+    query = [f"{key}={quote_plus(value)}" for key, value in (("ok", ok), ("err", err)) if value]
+    if query:
+        path += "?" + "&".join(query)
     return RedirectResponse(path + hash_mark + fragment, status_code=303)
 
 
@@ -184,6 +185,83 @@ async def preview_background(ctx: CtxDep, user: UserDep, campaign_id: int):
     except (OSError, ValueError) as exc:
         raise NotFound("The background image file is missing or unreadable.") from exc
     return Response(content, media_type=ctx.fog.viewer_media_type, headers={"Cache-Control": "no-store"})
+
+
+SG_BACK = "#scrying-glass-connection"
+
+
+@router.post("/campaigns/{campaign_id}/scrying-glass/connect")
+async def connect_scrying_glass(ctx: CtxDep, user: CsrfUserDep, campaign_id: int,
+                                origin: Annotated[str, Form()] = "", token: Annotated[str, Form()] = ""):
+    """Connect (or reconnect) this campaign with a Scrying Glass campaign token (I14)."""
+    raw = ctx.settings.section("scrying_glass")
+    back = f"/campaigns/{campaign_id}{SG_BACK}"
+    with ctx.db.connect() as conn:
+        campaign_for_manage(conn, user, campaign_id)
+    available, reason = sgc.availability(raw)
+    if not available:
+        return _back(back, err=reason)
+    try:
+        canonical = sgc.allowed_origin(raw, origin)
+        value = sgc.check_token_text(token)
+        identity = await asyncio.to_thread(sgc.whoami, sgc.Token(canonical, value, sgc.settings(raw).timeout))
+    except sgc.ConnectionError_ as exc:
+        return _back(back, err=str(exc))
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        campaign_for_manage(conn, user, campaign_id)
+        sgc.save(conn, raw, campaign_id, canonical, value, identity, user["id"])
+    log.info("Campaign %s connected to Scrying Glass campaign %s at %s by user %s",
+             campaign_id, identity.campaign_id, canonical, user["id"])
+    return _back(back, ok=f"Connected to Scrying Glass campaign {identity.campaign_name}")
+
+
+@router.post("/campaigns/{campaign_id}/scrying-glass/test")
+async def test_scrying_glass(ctx: CtxDep, user: CsrfUserDep, campaign_id: int):
+    raw = ctx.settings.section("scrying_glass")
+    back = f"/campaigns/{campaign_id}{SG_BACK}"
+    with ctx.db.connect() as conn:
+        campaign_for_manage(conn, user, campaign_id)
+        try:
+            token, row = sgc.token_for(conn, raw, campaign_id)
+        except sgc.ConnectionError_ as exc:
+            sgc.record_check(conn, campaign_id, exc.status, str(exc))
+            return _back(back, err=str(exc))
+    if token is None:
+        return _back(back, err="This campaign is not connected to Scrying Glass.")
+    linked = row["sg_campaign_id"]
+    try:
+        identity = await asyncio.to_thread(sgc.whoami, token)
+        if identity.campaign_id != linked:
+            raise sgc.ConnectionError_("The token now belongs to another Scrying Glass campaign. "
+                                       "Connect again with a token of the linked campaign.", "error")
+    except sgc.ConnectionError_ as exc:
+        with ctx.db.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if sgc.get(conn, campaign_id) is not None:
+                sgc.record_check(conn, campaign_id, exc.status, str(exc))
+        sgc.forget_campaign(campaign_id)
+        return _back(back, err=str(exc))
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        current = sgc.get(conn, campaign_id)
+        if current is not None and current["sg_campaign_id"] == linked:
+            sgc.record_check(conn, campaign_id, "ok", "", identity)
+    sgc.forget_campaign(campaign_id)
+    return _back(back, ok=f"Connection works: Scrying Glass campaign {identity.campaign_name}")
+
+
+@router.post("/campaigns/{campaign_id}/scrying-glass/disconnect")
+async def disconnect_scrying_glass(ctx: CtxDep, user: CsrfUserDep, campaign_id: int):
+    back = f"/campaigns/{campaign_id}{SG_BACK}"
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        campaign_for_manage(conn, user, campaign_id)
+        removed = sgc.delete(conn, campaign_id)
+    if removed:
+        log.info("Campaign %s disconnected from Scrying Glass by user %s", campaign_id, user["id"])
+    return _back(back, ok="Disconnected from Scrying Glass; the token was deleted" if removed
+                 else "This campaign was not connected")
 
 
 @router.post("/campaigns/{campaign_id}/delete")
@@ -390,8 +468,10 @@ async def inspect_backup(request: Request, ctx: CtxDep, user: CsrfUserDep, campa
             conn.execute("BEGIN")
             report = campaign_backup.inspect_campaign(conn, campaign_id, raw, limit)
             token = campaign_backup.preview_token(conn, campaign_id, user["id"], raw)
-        except (ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError, zipfile.BadZipFile, RuntimeError, OverflowError):
-            return _back(f"/campaigns/{campaign_id}", err="Inspection failed: invalid, incompatible or oversized backup; nothing changed")
+        except (ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError, zipfile.BadZipFile, RuntimeError, OverflowError) as exc:
+            reason = campaign_backup.failure_reason(exc)
+            log.warning("Backup inspection for campaign %s failed: %s", campaign_id, reason, exc_info=True)
+            return _back(f"/campaigns/{campaign_id}", err=f"Inspection failed: {reason}. Nothing changed")
     response = render(request, "admin/backup_inspect.html", campaign=campaign, report=report, preview=token)
     response.headers["Cache-Control"] = "no-store"
     return response
@@ -439,10 +519,12 @@ async def restore_campaign(request: Request, ctx: CtxDep, user: CsrfUserDep, cam
             conn.execute("UPDATE campaigns SET session_version=session_version+1 WHERE id=?", (campaign_id,))
             if conn.execute("PRAGMA foreign_key_check").fetchone():
                 raise ValueError("Invalid restored references")
-    except (ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError, zipfile.BadZipFile, RuntimeError, OverflowError):
+    except (ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError, zipfile.BadZipFile, RuntimeError, OverflowError) as exc:
         for path in created_files:
             images.delete_map_image(ctx.settings.maps_dir, path)
-        return _back(f"/campaigns/{campaign_id}", err="Restore blocked: inspect the same ZIP again, check its compatibility and limits, and ensure recovery storage is writable")
+        reason = campaign_backup.failure_reason(exc)
+        log.warning("Backup restore for campaign %s failed: %s", campaign_id, reason, exc_info=True)
+        return _back(f"/campaigns/{campaign_id}", err=f"Restore blocked: {reason}. Nothing changed; inspect the same ZIP again and ensure recovery storage is writable")
     except BaseException:
         for path in created_files:
             images.delete_map_image(ctx.settings.maps_dir, path)

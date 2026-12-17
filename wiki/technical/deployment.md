@@ -1,9 +1,8 @@
 # Installation and deployment
 
 Looking Glass is one Python process that serves the admin portal (port 5000)
-and the viewer portal (port 5100). It needs Python 3.12 or newer (3.14 is the
-tested version), stores its data in SQLite and in image files, and needs no
-other services.
+and the viewer portal (port 5100). It needs Python 3.14 or newer, stores its
+data in SQLite and in image files, and needs no other services.
 
 Run exactly one server process per data directory. Never run two installations
 (for example a native one and a container) against the same data.
@@ -90,6 +89,9 @@ security:
 The server does not look in `/etc` by itself: pass `--config` or set
 `LG_CONFIG`. See [Configuration](configuration.md) for all keys.
 
+To let DMs connect campaigns to Scrying Glass, see
+[Scrying Glass connections](#scrying-glass-connections) after the installation.
+
 ### Run as a service
 
 ```bash
@@ -142,6 +144,106 @@ podman logs looking-glass
 uses its mount. Behind a reverse proxy on the same host, publish
 `-p 127.0.0.1:5000:5000 -p 127.0.0.1:5100:5100` instead. For start at boot, use a
 Podman Quadlet unit; the supplied systemd unit is for the native installation.
+
+## Scrying Glass connections
+
+DMs can connect a campaign to Scrying Glass with a campaign token
+([Campaigns and maps](../user/campaigns-and-maps.md#scrying-glass-connection)).
+Looking Glass stores those tokens encrypted. Two things are needed, and the
+campaign page explains which one is missing until both are in place.
+
+### 1. Allow the Scrying Glass address
+
+In `config.yaml`, list the Scrying Glass **admin origin**: scheme, host and port,
+without a path. Use the address exactly as the Looking Glass server reaches
+Scrying Glass; list several if it is reachable under several names.
+
+```yaml
+scrying_glass:
+  connection_origins:
+    - "http://192.168.1.20:3000"
+```
+
+### 2. Provide the encryption key
+
+The key is a random secret of at least 32 characters, passed to the server in
+the environment variable `LG_SECRET_KEY` (another name can be set with
+`scrying_glass.secret_key_env`). It is never written to `config.yaml` or the
+database. Generate one with either command:
+
+```bash
+openssl rand -base64 48
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Then give it to the server in the way that matches how you run it.
+
+**systemd service** (after [Run as a service](#run-as-a-service)): put the key in
+a file only root can read, and point the service at it with a drop-in.
+
+```bash
+sudo install -o root -g root -m 0600 /dev/null /etc/looking-glass/secrets.env
+echo "LG_SECRET_KEY=$(openssl rand -base64 48)" | sudo tee /etc/looking-glass/secrets.env >/dev/null
+sudo mkdir -p /etc/systemd/system/looking-glass.service.d
+printf '[Service]\nEnvironmentFile=/etc/looking-glass/secrets.env\n' | \
+  sudo tee /etc/systemd/system/looking-glass.service.d/secrets.conf >/dev/null
+sudo systemctl daemon-reload
+sudo systemctl restart looking-glass.service
+```
+
+systemd reads the file as root before starting the service, so the
+`lookingglass` account does not need access to it.
+
+**`run.sh` or `python python/main.py` (Linux, macOS)**: export the variable in the
+shell that starts the server, or put it on the same line.
+
+```bash
+export LG_SECRET_KEY='paste-the-generated-key-here'
+./run.sh
+```
+
+To keep it between sessions without typing it, store it in a file outside the
+repository that only you can read, and load it before starting:
+
+```bash
+(umask 077; openssl rand -base64 48 | sed 's/^/LG_SECRET_KEY=/' > ~/.looking-glass.env)
+set -a; . ~/.looking-glass.env; set +a; ./run.sh
+```
+
+**Windows**: in PowerShell, `$env:LG_SECRET_KEY = 'paste-the-generated-key-here'`
+before `.\run.ps1`; in cmd, `set LG_SECRET_KEY=paste-the-generated-key-here`
+before `run.bat`. For a permanent setting use **System Properties → Environment
+Variables** (a user variable of the account that runs Looking Glass).
+
+**Podman**: pass it from a file with `--env-file`, or as a Podman secret.
+
+```bash
+podman run … --env-file /etc/looking-glass/secrets.env …
+# or
+openssl rand -base64 48 | tr -d '\n' | podman secret create lg_secret_key -
+podman run … --secret lg_secret_key,type=env,target=LG_SECRET_KEY …
+```
+
+Use one key per installation and keep using the same one: every way above must
+give the server exactly the same value (no extra spaces or line breaks), or
+stored tokens can no longer be decrypted.
+
+### Check and keep it
+
+- Look at the start-up log. With `connection_origins` set, it shows either
+  `Scrying Glass campaign connections: available for …` or a warning with the
+  reason. The server reads its environment only when it starts: after setting
+  or changing the key, restart it from a shell (or service) that has the
+  variable. `export` matters: a plain `LG_SECRET_KEY=…` line without `export`
+  is not passed on to the server.
+- Open a campaign page, **Settings → Scrying Glass connection**. It shows the
+  connect form when both settings are in place; otherwise it says what is
+  missing (no allowed address, no key, or a key that is too short).
+- Keep a copy of the key with your backups, separately from the data
+  directory. If the key is lost or changed, stored tokens cannot be decrypted:
+  each connected campaign shows an error and must be connected again with a new
+  token.
+- Never put the key in `config.yaml`, the repository, or a campaign backup.
 
 ## Networking
 

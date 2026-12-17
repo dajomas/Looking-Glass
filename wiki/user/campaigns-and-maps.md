@@ -28,13 +28,56 @@ Open a campaign to see:
 - **Map passage connections**: every cross-map passage endpoint, its direction,
   state and any broken links ([Map passages](map-passages.md)).
 - **Settings**: campaign name, description and (for superadmins) owner;
-  **Blank screen background**; **Duplicate campaign**; **Backup / Restore**;
-  **Delete campaign**.
+  **Scrying Glass connection**; **Blank screen background**; **Duplicate
+  campaign**; **Backup / Restore**; **Delete campaign**.
 - Links to **Check campaign**, **Search campaign** and **Session checkpoints**
   ([Campaign tools](campaign-tools.md)).
 
 Deleting a campaign requires typing its name and removes all its maps, notes,
 checkpoints, saved wall sources and its background image.
+
+## Scrying Glass connection
+
+A campaign can be connected to one campaign in
+[Scrying Glass](room-notes.md#scrying-glass-setup-lookup), the encounter
+manager, so that rooms find their battle setups there.
+
+1. In Scrying Glass, the owner of the campaign (or a superadmin) opens
+   **Campaign Setup → Integration tokens (Looking Glass)**, gives the token a
+   name, chooses **Read only** or **Read and write** (needed for features that
+   create things in Scrying Glass), optionally an expiry, and presses **Create
+   token**. Copy it: Scrying Glass shows it only once.
+2. In Looking Glass, open **Settings → Scrying Glass connection** on the
+   campaign page, choose the Scrying Glass server, paste the token and press
+   **Connect**.
+
+Looking Glass asks Scrying Glass which campaign the token belongs to and shows
+it: name, ID, server, token name, permissions, expiry, and when the connection
+was made and last checked. From then on the campaigns are linked by that ID, so
+renaming either one does not break the link.
+
+- **Test connection** checks the token again and shows the result.
+- **Replace token** (the same form) connects with a new token, for example
+  after rotating it in Scrying Glass.
+- **Disconnect** deletes the stored token.
+
+The token is stored encrypted on the server. It is never shown again, never sent
+to a browser, and never copied into backups, campaign copies or checkpoints.
+A restored backup or a campaign copy is therefore not connected: the section
+shows which Scrying Glass campaign the original was linked to, and you connect
+it with a new token. Restoring a backup into a campaign that is already
+connected keeps its connection.
+
+Messages from Scrying Glass, for example about a revoked or expired token, are
+shown as Scrying Glass wrote them. Changing a campaign's owner in Scrying Glass
+revokes its tokens; connect again with a token from the new owner.
+
+The section is available to the campaign's DM and superadmins. Connecting needs
+the server operator to allow the Scrying Glass address and to provide an
+encryption key ([configuration](../technical/configuration.md#scrying_glass));
+otherwise the section explains what is missing. A connection that stops
+working (revoked or expired token, unreachable server) is shown in the section
+and reported by [Check campaign](campaign-tools.md#readiness-check).
 
 ## Blank screen background
 
