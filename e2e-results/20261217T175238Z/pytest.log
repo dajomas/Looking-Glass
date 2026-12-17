@@ -1,0 +1,107 @@
+.....................F.....................F................             [100%]
+=================================== FAILURES ===================================
+______ test_voluntary_password_change_stays_on_the_account_page[firefox] _______
+
+table = <support.Table object at 0x730c042212e0>
+
+    def test_voluntary_password_change_stays_on_the_account_page(table):
+        page = table.player.page
+        page.goto(f"{table.server.viewer}/account")
+        page.locator('input[name="current_password"]').fill(table.password)
+        page.locator('input[name="new_password"]').fill("player-password-2")
+        page.locator('input[name="confirm_password"]').fill("player-password-2")
+        page.locator('form[action="/account"] button[type="submit"]').click()
+>       expect(page).to_have_url(re.compile(r"/account\?ok="))
+E       AssertionError: Page URL expected to be 're.compile('/account\\?ok=')'
+E       Actual value: http://127.0.0.1:46869/account 
+E       Call log:
+E         - Expect "to_have_url" with timeout 15000ms
+E           33 × locator resolved to <html lang="en">…</html>
+E              - unexpected value "http://127.0.0.1:46869/account"
+E       
+E       Aria snapshot:
+E       - banner:
+E         - link "Looking Glass Players":
+E           - /url: /
+E         - navigation:
+E           - link "Campaigns":
+E             - /url: /?pick=1
+E           - link "player-6ab54a8e viewer":
+E             - /url: /account
+E           - button "Log out"
+E       - main:
+E         - heading "Your account" [level=1]
+E         - text: Username
+E         - textbox "Username" [disabled]: player-6ab54a8e
+E         - text: Display name
+E         - textbox "Display name"
+E         - group "Change password":
+E           - text: Change password Current password
+E           - textbox "Current password"
+E           - text: New password
+E           - textbox "New password"
+E           - text: Repeat new password
+E           - textbox "Repeat new password"
+E         - button "Save"
+
+e2e/test_journeys.py:67: AssertionError
+______ test_voluntary_password_change_stays_on_the_account_page[chromium] ______
+
+table = <support.Table object at 0x730bfff72e90>
+
+    def test_voluntary_password_change_stays_on_the_account_page(table):
+        page = table.player.page
+        page.goto(f"{table.server.viewer}/account")
+        page.locator('input[name="current_password"]').fill(table.password)
+        page.locator('input[name="new_password"]').fill("player-password-2")
+        page.locator('input[name="confirm_password"]').fill("player-password-2")
+        page.locator('form[action="/account"] button[type="submit"]').click()
+>       expect(page).to_have_url(re.compile(r"/account\?ok="))
+E       AssertionError: Page URL expected to be 're.compile('/account\\?ok=')'
+E       Actual value: http://127.0.0.1:46869/account 
+E       Call log:
+E         - Expect "to_have_url" with timeout 15000ms
+E           34 × locator resolved to <html lang="en">…</html>
+E              - unexpected value "http://127.0.0.1:46869/account"
+E       
+E       Aria snapshot:
+E       - banner:
+E         - link "Looking Glass Players":
+E           - /url: /
+E         - navigation:
+E           - link "Campaigns":
+E             - /url: /?pick=1
+E           - link "player-9a6d5e5f viewer":
+E             - /url: /account
+E           - button "Log out"
+E       - main:
+E         - heading "Your account" [level=1]
+E         - text: Username
+E         - textbox "Username" [disabled]: player-9a6d5e5f
+E         - text: Display name
+E         - textbox "Display name"
+E         - group "Change password":
+E           - text: Change password Current password
+E           - textbox "Current password"
+E           - text: New password
+E           - textbox "New password"
+E           - text: Repeat new password
+E           - textbox "Repeat new password"
+E         - button "Save"
+
+e2e/test_journeys.py:67: AssertionError
+=============================== warnings summary ===============================
+test_campaign_features.py::test_passage_travel_switches_the_player_to_the_destination_map[chromium]
+  /mnt/d/git/Looking-Glass/.venv-e2e/lib64/python3.14/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Session-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'base_url' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- Generated html report: file:///mnt/d/git/Looking-Glass/e2e-results/20261217T175238Z/report.html -
+=========================== short test summary info ============================
+FAILED e2e/test_journeys.py::test_voluntary_password_change_stays_on_the_account_page[firefox]
+FAILED e2e/test_journeys.py::test_voluntary_password_change_stays_on_the_account_page[chromium]
+2 failed, 58 passed, 1 warning in 353.40s (0:05:53)
