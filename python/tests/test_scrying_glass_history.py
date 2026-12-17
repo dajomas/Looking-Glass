@@ -22,7 +22,7 @@ def test_parse_battles():
                                                                     "foes": [{"xp": True}, 3]}],
                                                 "next": 12, "notes": "Older battles are estimated."})
     assert cursor == "12" and notes == ["Older battles are estimated."]
-    assert battles[0] == {"battle_id": "9", "setup": "crypt", "current_setup": "crypt-5",
+    assert battles[0] == {"battle_id": "9", "setup": "crypt", "current_setup": "crypt-5", "setup_display": None,
                           "started_at": "2026-12-16T19:14:00Z", "ended_at": "2026-12-16T19:31:00Z", "rounds": 4,
                           "outcome": "cleared", "estimated": False,
                           "foes": [{"name": "Ghoul", "species": "ghoul", "state": "dead", "defeated": True, "xp": 200}]}
@@ -107,3 +107,12 @@ def test_cleared_names():
 
 def test_change_feed_follows_battle_events():
     assert {"battle-started", "battle-ended", "history-changed", "checkpoint-restored"} <= sgc.SETUP_EVENTS
+
+
+
+def test_battle_keeps_the_current_display_name():
+    battles, _, _ = sgh.parse_battles({"battles": [{**BATTLE, "current_setup_display_name": "Crypt  (west)"}]})
+    assert battles[0]["setup_display"] == "Crypt (west)"
+    from looking_glass.services import room_overview
+    assert "setup Crypt (west)" in room_overview.battle_line(battles[0])
+    assert "setup crypt-5" in room_overview.battle_line({**battles[0], "setup_display": None})

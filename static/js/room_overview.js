@@ -30,7 +30,8 @@ window.LGRoomOverview = class {
     const names = room.setup_names || [];
     const cleared = room.cleared ? " · cleared" : "";  // I12
     if (!names.length) return room.cleared ? ["No · cleared", "muted"] : ["No", ""];
-    return [(names.length === 1 ? `Yes · ${names[0]}` : `Yes · ${names.length} setups`) + cleared, "pill pill-live"];
+    const display = (room.setup_display_names || {})[names[0]] || names[0];  // shown, never matched
+    return [(names.length === 1 ? `Yes · ${display}` : `Yes · ${names.length} setups`) + cleared, "pill pill-live"];
   }
   render(data) {
     const body = this.$("room-list-rows"); body.replaceChildren();

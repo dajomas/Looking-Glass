@@ -15,7 +15,17 @@ def expand_matches(result, payload):
                     if name == slug or (name.startswith(prefix) and len(name) > len(prefix))},
                    key=lambda name: (name != slug, name.casefold(), name))
     count = len(names)
-    message = (f"Matching battle setup found: {names[0]}." if count == 1 else
+    # Display names (SG-TODO-046) are only shown, never matched.
+    known = campaign.get("setup_display_names")
+    known = known if isinstance(known, dict) else {}
+    displays = {}
+    for name in names:
+        text = " ".join(known[name].split())[:100] if isinstance(known.get(name), str) else ""
+        if text and text != name:
+            displays[name] = text
+    if displays:
+        out["setup_display_names"] = displays
+    message = (f"Matching battle setup found: {displays.get(names[0], names[0])}." if count == 1 else
                f"{count} matching battle setups found." if count else
                f"No battle setup matches room prefix {slug} in the matching campaign.")
     return {**out, "matched": bool(names), "status": "matched" if names else "setup_not_found",

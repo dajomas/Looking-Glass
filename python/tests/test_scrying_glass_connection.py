@@ -435,12 +435,14 @@ class PostFactory:
 
 @pytest.mark.parametrize("created,status", [(True, 201), (False, 200)])
 def test_create_setup_posts_if_absent_and_parses(created, status):
-    opener = PostFactory({"created": created, "name": "04-silent-room", "id": "12", "campaign_id": "7/x"})
-    assert sgc.create_setup(sgc.Token(ORIGIN, TOKEN), "7/x", "04-silent-room", opener) == (created, "04-silent-room")
+    opener = PostFactory({"created": created, "name": "04-silent-room", "display_name": "04  Silent Room", "id": "12",
+                          "campaign_id": "7/x"})
+    assert sgc.create_setup(sgc.Token(ORIGIN, TOKEN), "7/x", "04 Silent Room", opener) == \
+        (created, "04-silent-room", "04 Silent Room")
     request = opener.requests[0]
     assert request.get_method() == "POST"
     assert request.full_url == f"{ORIGIN}/api/integration/v1/campaigns/7%2Fx/setups"
-    assert json.loads(request.data) == {"name": "04-silent-room", "if_absent": True}
+    assert json.loads(request.data) == {"name": "04 Silent Room", "if_absent": True}
     assert request.get_header("Content-type") == "application/json"
     assert request.get_header("Authorization") == f"Bearer {TOKEN}"
 
@@ -613,3 +615,60 @@ def test_forget_campaign_clears_setups_and_monsters(monkeypatch):
     monkeypatch.setattr(sgc.monsters, "forget", lambda cid: seen.append(("monsters", cid)))
     sgc.forget_campaign(4)
     assert seen == [("setups", 4), ("monsters", 4)]
+
+
+
+def test_create_setup_without_display_name_falls_back_and_422_is_shown():
+    older = PostFactory({"created": True, "name": "04-silent-room"})
+    assert sgc.create_setup(sgc.Token(ORIGIN, TOKEN), "7", "04 Silent Room", older) == (True, "04-silent-room", "04-silent-room")
+    invalid = PostFactory(status=422, error={"error": "invalid_name", "message": "A setup name needs letters or digits."})
+    with pytest.raises(sgc.ConnectionError_) as exc:
+        sgc.create_setup(sgc.Token(ORIGIN, TOKEN), "7", "!!!", invalid)
+    assert str(exc.value) == "Scrying Glass: A setup name needs letters or digits." and exc.value.code == "invalid_name"
+
+
+def test_display_names_ride_along_but_are_never_matched():
+    from looking_glass.services import scrying_glass as sg
+    from looking_glass.services.scrying_glass_matches import expand_matches
+    payload = {"id": "2", "name": "Curse of Strahd", "setups": [
+        {"id": "7", "name": "04-silent-room", "display_name": "Silent Room  (old wing)"},
+        {"id": "8", "name": "04-silent-room-reinforcements", "display_name": "04-silent-room-reinforcements"},
+        {"id": "9", "name": "silent-room-old-wing", "display_name": "04 Silent Room"}]}
+    names = sgc.parse_setups(payload)
+    assert names == ["04-silent-room", "04-silent-room-reinforcements", "silent-room-old-wing"]
+    assert names.display_names == {"04-silent-room": "Silent Room (old wing)", "silent-room-old-wing": "04 Silent Room"}
+    sgc.cache.forget(901)
+    row = {"campaign_id": 901, "sg_campaign_id": "2"}
+    catalog, _ = sgc.catalog(sgc.Token(ORIGIN, TOKEN), row, "LG campaign", fetch=lambda token, sg_id: names)
+    result = expand_matches(sg.match_catalog(catalog, "LG campaign", "04 Silent Room"), catalog)
+    # Matched on setup names only: the setup whose display name equals the room name does not match.
+    assert result["setup_names"] == ["04-silent-room", "04-silent-room-reinforcements"]
+    assert result["setup_display_names"] == {"04-silent-room": "Silent Room (old wing)"}
+    assert result["message"] == "2 matching battle setups found."
+    single = expand_matches(sg.match_catalog(catalog, "LG campaign", "Silent Room Old Wing"), catalog)
+    assert single["message"] == "Matching battle setup found: 04 Silent Room."
+
+
+def test_older_scrying_glass_without_display_names_still_works():
+    from looking_glass.services import scrying_glass as sg
+    from looking_glass.services.scrying_glass_matches import expand_matches
+    names = sgc.parse_setups({"setups": [{"id": "7", "name": "04-silent-room"}, "05-crypt"]})
+    assert names == ["04-silent-room", "05-crypt"] and names.display_names == {}
+    sgc.cache.forget(902)
+    catalog, _ = sgc.catalog(sgc.Token(ORIGIN, TOKEN), {"campaign_id": 902, "sg_campaign_id": "2"}, "C", fetch=lambda token, sg_id: names)
+    assert "setup_display_names" not in catalog["campaigns"][0]
+    result = expand_matches(sg.match_catalog(catalog, "C", "04 Silent Room"), catalog)
+    assert result["matched"] and "setup_display_names" not in result
+    assert result["message"] == "Matching battle setup found: 04-silent-room."
+    # The session-based account lookup: setup_display_names is optional, malformed entries are ignored.
+    account = {"campaigns": [{"id": 3, "name": "C", "setups": ["04-silent-room"],
+                              "setup_display_names": {"04-silent-room": "04 Silent Room", "x": 5}}]}
+    result = expand_matches(sg.match_catalog(account, "C", "04 Silent Room"), account)
+    assert result["setup_display_names"] == {"04-silent-room": "04 Silent Room"}
+    account["campaigns"][0]["setup_display_names"] = {"04-silent-room": 7}
+    assert "setup_display_names" not in expand_matches(sg.match_catalog(account, "C", "04 Silent Room"), account)
+
+
+def test_monster_list_keeps_the_setup_display_name():
+    assert sgc.parse_monsters({"monsters": [], "setup_display_name": " 04  Silent Room "})["display_name"] == "04 Silent Room"
+    assert sgc.parse_monsters({"monsters": []})["display_name"] is None

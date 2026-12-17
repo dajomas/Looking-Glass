@@ -198,5 +198,17 @@ function make(handler,monsters=()=>({enabled:false,setups:[]}),history=()=>({ena
  await x.history.children[0].children[1].onclick();
  assert.equal(x.history.children.at(-1).textContent,"Scrying Glass: The room's latest battle changed.");
  assert.equal(x.history.children[0].children[1].disabled,false);
+ // SG-TODO-046: setups are shown by display name (setup name as tooltip), falling back to the setup name.
+ x=make(url=>url.endsWith("/access")?{enabled:true,verified:true,retry_after_seconds:60}:
+   {matched:true,setup_name:"guard-room",setup_names:["guard-room","guard-room-2"],
+    setup_display_names:{"guard-room":"Guard Room (north)"},message:"two",retry_after_seconds:60});
+ x.ui.set(room,{x:1,y:2},false,false);await flush();
+ const labels=x.results.children[1].children.map(li=>li.children[0]);
+ assert.deepEqual(labels.map(l=>l.textContent),["Guard Room (north)","guard-room-2"]);
+ assert.deepEqual(labels.map(l=>l.title),["Setup name: guard-room","Setup name: guard-room-2"]);
+ assert.equal(x.results.children[1].children[0].children[1].textContent,"Exact match");
+ assert.equal(x.ui.constructor.battleDetail({setup_display:"Guard Room (north)",current_setup:"guard-room",rounds:2,foes:[]}),
+   "Setup: Guard Room (north) · 2 rounds");
+ assert.equal(x.ui.constructor.battleDetail({setup_display:null,current_setup:null,setup:"guard-room",foes:[]}),"Setup: guard-room");
  console.log("Automatic gate/backoff/cache, prefix-list rendering, exact markers and safe stale-result, create, change-feed, monster and battle-history regressions passed");
 })().catch(e=>{console.error(e);process.exitCode=1;});

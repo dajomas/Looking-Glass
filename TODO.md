@@ -93,6 +93,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I12. Scrying Glass: cleared rooms](docs/todo/022-scrying-glass-integration-2026-12-15.md#i12-cleared-rooms) — built in 2.7.0 ([handover 120](docs/handover/120-i12-i13-cleared-rooms-encounter-history-2026-12-16.md)) — closed; accepted 2026-12-16
 - [I13. Scrying Glass: encounter history per room](docs/todo/022-scrying-glass-integration-2026-12-15.md#i13-encounter-history-per-room) — built in 2.7.0 ([handover 120](docs/handover/120-i12-i13-cleared-rooms-encounter-history-2026-12-16.md)) — closed; accepted 2026-12-16
 - [I14. Scrying Glass: per-campaign connection by token](docs/todo/022-scrying-glass-integration-2026-12-15.md#i14-per-campaign-connection-by-token) — closed; built in 2.3.0, aligned with the Scrying Glass API v1 in 2.3.3 ([handover 114](docs/handover/114-i14-per-campaign-scrying-glass-connection-2026-12-15.md)), accepted 2026-12-15
+- [I15. Scrying Glass: setup display names (SG-TODO-046)](docs/handover/122-i15-scrying-glass-setup-display-names-2026-12-17.md) — built in 2.9.0, awaiting a live test
 
 ## Preservation
 

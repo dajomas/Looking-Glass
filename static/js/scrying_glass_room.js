@@ -41,9 +41,12 @@ window.LGScryingGlassRoom = class {
     badge.textContent="✓ "+(names.length===1 ? "Battle setup found" : `${names.length} battle setups found`);
     heading.append(badge);
     const list=document.createElement("ul");list.className="scrying-match-list";
+    // Matching uses setup names; the DM sees Scrying Glass's display names (falling back to the setup name).
+    const displays=result.setup_display_names&&typeof result.setup_display_names==="object"?result.setup_display_names:{};
     for(const name of names) {
-      const item=document.createElement("li"),code=document.createElement("code");
-      code.textContent=name;item.append(code);
+      const item=document.createElement("li"),label=document.createElement("span");
+      const display=typeof displays[name]==="string"&&displays[name]?displays[name]:name;
+      label.className="scrying-setup-name";label.textContent=display;label.title=`Setup name: ${name}`;item.append(label);
       if(name===result.setup_name) {
         const exact=document.createElement("span");exact.className="scrying-exact-label";
         exact.textContent="Exact match";item.append(exact);
@@ -146,7 +149,8 @@ window.LGScryingGlassRoom = class {
     return `${labels[b.outcome]||labels.unknown} · ${end?`${start||"?"} – ${end}`:(start||"time unknown")}`;
   }
   static battleDetail(b) {
-    const parts=[];
+    const parts=[],setup=b.setup_display||b.current_setup||b.setup;
+    if(setup)parts.push(`Setup: ${setup}`);
     if(typeof b.rounds==="number")parts.push(`${b.rounds} round${b.rounds===1?"":"s"}`);
     if(b.estimated)parts.push("estimated");
     const defeated=(b.foes||[]).filter(f=>f.defeated).map(f=>f.name+(typeof f.xp==="number"?` (${f.xp} XP)`:""));

@@ -71,8 +71,9 @@ def create_setup(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
     with ctx.db.connect() as conn:
         conn.execute("BEGIN")
         _, campaign = map_for_manage(conn, user, map_id)
-        slug = scrying_glass.setup_slug(_room_name(ctx, conn, map_id, body))
-        if not slug:
+        room_name = _room_name(ctx, conn, map_id, body)
+        slug = scrying_glass.setup_slug(room_name)
+        if not slug:  # Scrying Glass would answer 422; say it before asking
             raise BadRequest("Save a room name that produces a valid Scrying Glass setup name first.")
         try:
             token, row = scrying_glass_connection.token_for(conn, raw, campaign["id"])
@@ -86,7 +87,8 @@ def create_setup(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
                              "and replace it on the campaign page.")
         sg_campaign_id = row["sg_campaign_id"]
     try:
-        created, setup = scrying_glass_connection.create_setup(token, sg_campaign_id, slug)
+        # The room's own name: Scrying Glass derives the same setup name and keeps this as the display name.
+        created, setup, display = scrying_glass_connection.create_setup(token, sg_campaign_id, " ".join(room_name.split()))
     except scrying_glass_connection.ConnectionError_ as exc:
         if exc.status in ("rejected", "forbidden"):
             with ctx.db.connect() as conn:
@@ -97,11 +99,12 @@ def create_setup(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: RoomLookup):
         scrying_glass_connection.forget_campaign(campaign["id"])
     log.info("Campaign %s: battle setup %s %s in Scrying Glass campaign %s by user %s", campaign["id"], setup,
              "created" if created else "already existed", sg_campaign_id, user["id"])
-    message = (f"Created battle setup {setup} in Scrying Glass." if created
-               else f"Battle setup {setup} already exists in Scrying Glass.")
+    message = (f"Created battle setup {display} in Scrying Glass." if created
+               else f"Battle setup {display} already exists in Scrying Glass.")
     if setup != slug and not setup.startswith(slug + "-"):
         message += f" Scrying Glass named it differently from this room ({slug}), so it does not match."
-    return JSONResponse({"ok": True, "created": created, "setup_name": setup, "message": message},
+    return JSONResponse({"ok": True, "created": created, "setup_name": setup, "display_name": display,
+                         "message": message},
                         headers={"Cache-Control": "no-store"})
 
 @router.post("/changes")

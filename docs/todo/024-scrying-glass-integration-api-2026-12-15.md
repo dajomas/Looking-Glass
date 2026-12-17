@@ -94,3 +94,35 @@ At least one foe took part, and every foe still hostile at the end is defeated
   not change.
 - Failed-authentication limit configurable with
   `security.integration_failure_limit`.
+
+## Display names (SG-TODO-046, received 2026-12-17)
+
+A battle setup has two names:
+
+- **Setup name** (`name`): the identifier. It is the typed name trimmed and
+  lowercased, with every run of characters other than a–z and 0–9 replaced by
+  one `-`, leading and trailing `-` removed, and cut to 80 characters with no
+  trailing `-` (the unchanged `setup_slug` rule). It is unique within a
+  campaign, used in URLs and for matching.
+- **Display name** (`display_name`): the name as typed, with whitespace runs
+  collapsed, at most 100 characters. It equals `name` when there is no typed
+  name.
+
+New fields:
+
+| Where | New field |
+|---|---|
+| `GET /campaigns/{id}` | each `setups` item `{"id", "name", "display_name"}` |
+| `POST /campaigns/{id}/setups` | answer has `display_name`; the sent name becomes a new setup's display name; 422 for a name without letters or digits |
+| `GET .../setups/{name}/monsters` | `setup_display_name` |
+| `GET .../battles` | `current_setup_display_name` per battle |
+| Old `GET /api/campaigns` (session) | per campaign `setup_display_names`: {setup name: display name}, only where they differ |
+
+`active_setup`, battle `setup`/`current_setup`, event names and the `{name}`
+path segment are setup names. A rename to another spelling of the same setup
+name changes only the display name. That sends no `setup-renamed` event, but
+it does change the campaign revision.
+
+Looking Glass (2.9.0): matching stays on setup names; display names are only
+shown (with a fallback to the setup name); create from room sends the room's
+own name.

@@ -10,6 +10,20 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.9.0 — 2026-12-17
+
+### Changed
+
+- Scrying Glass battle setups are shown by their display name (the name as
+  typed in Scrying Glass), falling back to the setup name for Scrying Glass
+  versions without display names. This applies to the room panel (hover for
+  the setup name), its messages, List rooms, encounter history and the export.
+  Rooms are still matched on setup names only.
+- **Create battle setup in Scrying Glass** sends the room's own name, so the
+  new setup's display name is the room name as written; the setup name is
+  the same slug as before. An existing setup is left unchanged and shown with
+  its display name.
+
 ## 2.8.2 — 2026-12-16
 
 ### Fixed

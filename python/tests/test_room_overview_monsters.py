@@ -4,7 +4,7 @@ from looking_glass.services import room_overview
 
 def test_markdown_adds_monster_tables_after_the_notes():
     rooms = [{"name": "Crypt", "markdown": "Dusty.", "setups": [
-        {"name": "crypt", "live": True, "truncated": True, "monsters": [
+        {"name": "crypt", "display_name": "The Crypt", "live": True, "truncated": True, "monsters": [
             {"name": "Ghoul | 1", "species": "ghoul", "ac": 12, "hp": 3, "max_hp": 22, "temp_hp": 5,
              "state": "alive", "ally": False, "in_battle": True},
             {"name": "Rat", "species": None, "ac": None, "hp": None, "max_hp": None, "temp_hp": None,
@@ -16,7 +16,7 @@ def test_markdown_adds_monster_tables_after_the_notes():
 
 Dusty.
 
-## Battle setup crypt (loaded in Scrying Glass; live values)
+## Battle setup The Crypt (loaded in Scrying Glass; live values)
 
 | Monster | Species | AC | HP | State |
 |---|---|---|---|---|

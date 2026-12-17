@@ -220,16 +220,36 @@ def parse_identity(payload):
                     tuple(sorted({s for s in scopes if s in SCOPES})), expires)
 
 
+class SetupNames(list):
+    """Setup names (used for matching) with ``display_names``: {setup name: display name}, only where they differ."""
+
+    def __init__(self, names=(), display_names=None):
+        super().__init__(names)
+        self.display_names = dict(display_names or {})
+
+
+def display_text(value, limit=100):
+    """A Scrying Glass display name: whitespace runs collapsed, at most 100 characters; None when empty."""
+    if not isinstance(value, str):
+        return None
+    text = " ".join(value.split())[:limit]
+    return text or None
+
+
 def parse_setups(payload):
+    """Setup names of ``GET .../campaigns/{id}``; display names (SG-TODO-046) ride along, never used to match."""
     if not isinstance(payload, dict) or not isinstance(payload.get("setups"), list):
         raise ConnectionError_("Scrying Glass returned an invalid campaign.", "error")
-    names = []
+    names, displays = [], {}
     for item in payload["setups"]:
         name = item.get("name") if isinstance(item, dict) else item
         if not isinstance(name, str):
             raise ConnectionError_("Scrying Glass returned an invalid campaign.", "error")
         names.append(name)
-    return names
+        display = display_text(item.get("display_name")) if isinstance(item, dict) else None
+        if display and display != name:
+            displays[name] = display
+    return SetupNames(names, displays)
 
 
 def whoami(token, opener_factory=build_opener):
@@ -244,17 +264,21 @@ def campaign_setups(token, sg_campaign_id, opener_factory=build_opener):
 
 
 def create_setup(token, sg_campaign_id, name, opener_factory=build_opener):
-    """Create an empty battle setup unless one with this name exists (I9). Returns (created, name).
+    """Create an empty battle setup unless one with this setup name exists (I9). Returns (created, name, display name).
 
-    ``if_absent`` makes a repeated click harmless: Scrying Glass answers 200 with
-    ``"created": false``. It never changes the active campaign, the loaded setup,
-    a running battle or the Client Display.
+    ``name`` is the room's name as the DM wrote it: Scrying Glass derives the setup
+    name with the same slug rule and keeps the typed name as the display name of a
+    new setup. ``if_absent`` makes a repeated click harmless: Scrying Glass answers
+    200 with ``"created": false`` and leaves the existing setup as it is. It never
+    changes the active campaign, the loaded setup, a running battle or the Client
+    Display.
     """
     payload = _request(token, f"{API}/campaigns/{quote(sg_campaign_id, safe='')}/setups", opener_factory,
                        {"name": name, "if_absent": True})
     if not isinstance(payload, dict) or not isinstance(payload.get("created"), bool):
         raise ConnectionError_("Scrying Glass returned an invalid answer.", "error")
-    return payload["created"], _text(payload.get("name"), 200)
+    setup = _text(payload.get("name"), 200)
+    return payload["created"], setup, display_text(payload.get("display_name")) or setup
 
 
 def writable(row):
@@ -422,7 +446,11 @@ def catalog(token, row, campaign_name, fetch=None):
         names, ttl = cache.setups(row["campaign_id"], token, row["sg_campaign_id"], fetch)
     except ConnectionError_ as exc:
         raise sg.LookupError(str(exc)) from None
-    return {"campaigns": [{"id": row["sg_campaign_id"], "name": campaign_name, "setups": names}]}, ttl
+    campaign = {"id": row["sg_campaign_id"], "name": campaign_name, "setups": list(names)}
+    displays = getattr(names, "display_names", None)
+    if displays:  # same key as Scrying Glass's session lookup
+        campaign["setup_display_names"] = dict(displays)
+    return {"campaigns": [campaign]}, ttl
 
 
 # -------------------------------------------------------------------- monsters
@@ -459,6 +487,7 @@ def parse_monsters(payload):
         })
     return {"live": payload.get("live") is True,
             "truncated": payload.get("truncated") is True or len(payload["monsters"]) > MAX_MONSTERS,
+            "display_name": display_text(payload.get("setup_display_name")),
             "monsters": monsters}
 
 

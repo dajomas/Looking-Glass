@@ -90,3 +90,11 @@ test("cleared rooms say so in the setup column", async () => {
   await overview.refresh();
   assert.deepEqual(ids["room-list-rows"].children.map(cells), [["Crypt", "Yes", "Yes · crypt · cleared"], ["Ruin", "No", "No · cleared"]]);
 });
+
+test("the setup column shows display names, falling back to setup names", async () => {
+  const rooms = [{name: "Crypt", has_notes: true, setup_names: ["crypt"], setup_display_names: {crypt: "The Crypt"}},
+                 {name: "Hall", has_notes: true, setup_names: ["hall"]}];
+  const {overview, ids} = load(async () => ({enabled: true, verified: true, message: "", rooms}));
+  await overview.refresh();
+  assert.deepEqual(ids["room-list-rows"].children.map(cells), [["Crypt", "Yes", "Yes · The Crypt"], ["Hall", "Yes", "Yes · hall"]]);
+});

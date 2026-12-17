@@ -167,6 +167,17 @@ uses its linked Scrying Glass campaign, whatever either campaign is called;
 otherwise the campaign is matched by its exact display name. The lookup only
 reads; it never loads or changes a setup.
 
+A battle setup in Scrying Glass has two names. Its **setup name** (for example
+`04-silent-room`) identifies it and is the one rooms are matched against. Its
+**display name** is the name as typed in Scrying Glass (for example "04 Silent
+Room"). Looking Glass shows display names everywhere: the green panel (hover a
+name to see its setup name), messages, List rooms, encounter history and the
+export. Scrying Glass versions without display names show setup names. A setup
+whose display name equals the room name, but whose setup name does not match,
+is not a match. Renaming a setup in Scrying Glass to another spelling of the
+same setup name changes only its display name; Looking Glass shows the new
+display name within about a minute.
+
 Changes in Scrying Glass show up by themselves. For a connected campaign, the
 map editor follows the Scrying Glass campaign's change feed about every 15
 seconds while it is open (and at once when its browser tab becomes visible
@@ -224,9 +235,12 @@ DM only: nothing of this reaches the player portal.
 
 When the campaign is connected with a **Read and write** campaign token and no
 setup matches the selected room, the panel offers **Create battle setup in
-Scrying Glass**. It creates an empty setup named after the room in slug form
-(room "04 Silent Room" gives `04-silent-room`) in the linked Scrying Glass
-campaign, then shows the match with "Created battle setup … in Scrying Glass".
+Scrying Glass**. It sends the room's name as you wrote it: Scrying Glass
+creates an empty setup in the linked campaign with that display name and the
+matching setup name (room "04 Silent Room" gives setup name `04-silent-room`),
+then the panel shows the match with "Created battle setup 04 Silent Room in
+Scrying Glass". A room that already matches a setup, including a suffixed one
+such as `04-silent-room-reinforcements`, is not offered a second setup.
 **List rooms** and **Show named / unnamed areas** show it as well (the overlay
 refreshes at once when it is on).
 

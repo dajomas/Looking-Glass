@@ -136,12 +136,14 @@ def creating(flow, monkeypatch):
         return list(state["setups"])
 
     def create(token, sg_id, name, opener_factory=None):
+        from looking_glass.services.scrying_glass import setup_slug
         if state["error"]:
             raise state["error"]
         state["created"].append((token.value, sg_id, name))
-        fresh = name not in state["setups"]
-        state["setups"].append(name) if fresh else None
-        return fresh, name
+        slug = setup_slug(name)
+        fresh = slug not in state["setups"]
+        state["setups"].append(slug) if fresh else None
+        return fresh, slug, name if fresh else state.get("existing_display", slug)
     monkeypatch.setattr(sgc, "campaign_setups", setups)
     monkeypatch.setattr(sgc, "create_setup", create)
     headers = {"X-CSRF-Token": csrf_of(dm)}
@@ -156,9 +158,9 @@ def test_create_setup_from_room(creating):
     assert check["matched"] is False and check["can_create"] is True and check["setup_name"] == "04-silent-room"
     made = dm.post(f"/api/maps/{mid}/scrying-glass/create-setup", json=room, headers=headers)
     assert made.status_code == 200 and made.headers["cache-control"] == "no-store"
-    assert made.json() == {"ok": True, "created": True, "setup_name": "04-silent-room",
-                           "message": "Created battle setup 04-silent-room in Scrying Glass."}
-    assert state["created"] == [(TOKEN, "7", "04-silent-room")]
+    assert made.json() == {"ok": True, "created": True, "setup_name": "04-silent-room", "display_name": "04 Silent Room",
+                           "message": "Created battle setup 04 Silent Room in Scrying Glass."}
+    assert state["created"] == [(TOKEN, "7", "04 Silent Room")]            # the room's own name, not a slug
     # The cached setup list was forgotten: the match shows at once.
     check = dm.post(f"/api/maps/{mid}/scrying-glass/check", json=room, headers=headers).json()
     assert check["matched"] is True and check["can_create"] is False
@@ -166,6 +168,9 @@ def test_create_setup_from_room(creating):
     assert listing["rooms"][0]["setup_names"] == ["04-silent-room"]
     again = dm.post(f"/api/maps/{mid}/scrying-glass/create-setup", json=room, headers=headers).json()
     assert again["created"] is False and again["message"] == "Battle setup 04-silent-room already exists in Scrying Glass."
+    state["existing_display"] = "Silent Room (old wing)"
+    again = dm.post(f"/api/maps/{mid}/scrying-glass/create-setup", json=room, headers=headers).json()
+    assert again["display_name"] == "Silent Room (old wing)" and "Silent Room (old wing) already exists" in again["message"]
 
 
 def test_create_setup_refusals(creating, env):
@@ -463,3 +468,21 @@ def test_read_only_token_cannot_pair(paired):
     assert 'name="scrying_glass"' not in page.text and "read-only" in page.text
     location, _ = save(scrying_glass="1")
     assert "read-only" in location and sg["created"] == []
+
+
+def test_display_names_are_shown_not_matched(creating, monkeypatch):
+    ctx, dm, cid, mid, headers, state, answers = creating
+    sgc.cache.forget(cid)
+    monkeypatch.setattr(sgc, "campaign_setups", lambda token, sg_id, opener_factory=None: sgc.SetupNames(
+        ["04-silent-room-reinforcements", "silent-room-old-wing"],
+        {"04-silent-room-reinforcements": "Reinforcements", "silent-room-old-wing": "04 Silent Room"}))
+    room = selected_room(dm, headers, mid)
+    check = dm.post(f"/api/maps/{mid}/scrying-glass/check", json=room, headers=headers).json()
+    # The suffixed setup matches by setup name, so no second setup is offered; the display name equal
+    # to the room name belongs to a setup whose setup name does not match.
+    assert check["matched"] is True and check["can_create"] is False
+    assert check["setup_names"] == ["04-silent-room-reinforcements"]
+    assert check["setup_display_names"] == {"04-silent-room-reinforcements": "Reinforcements"}
+    assert check["message"] == "Matching battle setup found: Reinforcements."
+    room_list = dm.post(f"/api/maps/{mid}/room-list", headers=headers).json()["rooms"][0]
+    assert room_list["setup_display_names"] == {"04-silent-room-reinforcements": "Reinforcements"}

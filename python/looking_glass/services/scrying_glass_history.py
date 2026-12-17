@@ -57,6 +57,7 @@ def parse_battles(payload):
             "battle_id": str(battle_id).strip(),
             "setup": _opt_text(item.get("setup")),
             "current_setup": _opt_text(item.get("current_setup")),
+            "setup_display": sgc.display_text(item.get("current_setup_display_name")),
             "started_at": _opt_text(item.get("started_at"), 64),
             "ended_at": _opt_text(item.get("ended_at"), 64),
             "rounds": _opt_int(item.get("rounds")),

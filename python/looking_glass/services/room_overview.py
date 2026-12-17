@@ -32,6 +32,8 @@ def with_setups(raw, campaign_name, rooms, source=None):
     for room in base:
         found = expand_matches(sg.match_catalog(payload, campaign_name, room["name"]), payload)
         room.update(setup_names=found["setup_names"], exact_match=found["exact_match"])
+        if found.get("setup_display_names"):
+            room["setup_display_names"] = found["setup_display_names"]
     return {"enabled": True, "verified": True, "message": "", "rooms": base}
 
 
@@ -56,7 +58,7 @@ def monster_tables(setups):
     """Markdown for a room's battle setups (I10): one level-2 heading and table per setup."""
     parts = []
     for setup in setups:
-        heading = f"## Battle setup {_cell(setup['name'])}"
+        heading = f"## Battle setup {_cell(setup.get('display_name') or setup['name'])}"
         if setup.get("error"):
             parts.append(f"{heading}\n\nMonsters unavailable: {_cell(setup['error'])}")
             continue
@@ -90,11 +92,18 @@ def when(value):
     return moment.strftime("%Y-%m-%d %H:%M") + (" UTC" if moment.tzinfo is not None else "")
 
 
+def setup_label(battle):
+    """The battle's setup as Scrying Glass shows it now: display name, else setup name."""
+    return battle.get("setup_display") or battle.get("current_setup") or battle.get("setup")
+
+
 def battle_line(battle):
     start, end = when(battle["started_at"]), when(battle["ended_at"])
     if start and end and start[:10] == end[:10]:
         end = end[11:]
     parts = [f"{start or '?'} – {end}" if end else (start or "time unknown"), OUTCOME_LABELS[battle["outcome"]]]
+    if setup_label(battle):
+        parts.append(f"setup {setup_label(battle)}")
     if battle["rounds"] is not None:
         parts.append(f"{battle['rounds']} round{'' if battle['rounds'] == 1 else 's'}")
     if battle["estimated"]:
