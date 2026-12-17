@@ -81,4 +81,8 @@ None found:
 
 ## Status
 
-Built in 2.9.0; awaiting the user's live test with the updated Scrying Glass.
+Built in 2.9.0 (CI run 49989325397 green). The user's first live test ran
+2.8.1. That build sent the converted name, so new setups got the slug as
+display name, and it showed setup names. On 2.9.0 both work: create from
+room gives the typed room name as display name, and rooms with a setup show
+its display name. Accepted 2026-12-17. I15 closed.
