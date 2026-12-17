@@ -10,6 +10,47 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.0.0 — 2026-12-17
+
+Release of the work in 2.0.1 to 2.9.1 for `main`. The changes are listed in
+those sections below; this section gives the highlights and what to check
+when upgrading.
+
+### Highlights
+
+- Scrying Glass integration through a per-campaign campaign token (I8–I15):
+  - linking campaigns by ID
+  - creating a battle setup from a room
+  - setup changes that show up by themselves (change feed)
+  - monsters in the room panel, with live values
+  - cleared rooms and encounter history
+  - paired checkpoints
+  - setup display names
+  - an export with monsters and battles
+- A campaign background image for the players' blank screen (I7); named areas
+  with a battle setup shown in blue (I6).
+- Backups move between databases created by early and current versions, and
+  a failed inspection or restore names the reason (bug 35).
+- Clearer start-up and configuration errors (bugs 32–34); result messages
+  that can be closed and do not return on reload.
+- A user and technical wiki in `wiki/`.
+
+### Upgrading from 2.0.0
+
+- Python 3.14 or newer is required (the launchers check it).
+- New dependency `cryptography` (`pip install -r requirements.txt`).
+- The database migrates from schema step 18 to 22 on first start. Back up
+  first. Campaign backups made by 3.0.0 have schema 22 and cannot be restored
+  by older versions; 3.0.0 restores backups from schema 15 onwards.
+- Campaign tokens for Scrying Glass need `scrying_glass.connection_origins`
+  in the configuration and a token encryption key of at least 32 characters
+  in the environment variable `LG_SECRET_KEY` (see the wiki's deployment
+  page). With only campaign tokens, set `scrying_glass.enabled: false`;
+  `enabled: true` is the server-wide account and needs `base_url`, `username`
+  and a password.
+- Scrying Glass features need a Scrying Glass version with integration API v1
+  (setup display names need its SG-TODO-046).
+
 ## 2.9.1 — 2026-12-17
 
 ### Changed
