@@ -367,7 +367,7 @@ def test_export_with_battle_history(creating, monkeypatch):
     fake_history(monkeypatch, [history_battle("9", "cleared")])
     full = dm.post(f"/api/maps/{mid}/room-export.md", data={"csrf_token": csrf_of(dm)}).text
     assert "## Encounter history" in full and "Cleared: the latest battle ended" in full
-    assert "- 2026-12-16 19:14 UTC – 19:31 UTC · cleared · 3 rounds" in full and "  Defeated: Ghoul (200 XP)" in full
+    assert "- 2026-12-16 19:14 UTC – 19:31 UTC · cleared · setup 04-silent-room · 3 rounds" in full and "  Defeated: Ghoul (200 XP)" in full
     assert "Include monsters and battles from Scrying Glass" in dm.get(f"/maps/{mid}").text
 
 
