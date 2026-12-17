@@ -64,8 +64,12 @@ def test_voluntary_password_change_stays_on_the_account_page(table):
     page.locator('input[name="new_password"]').fill("player-password-2")
     page.locator('input[name="confirm_password"]').fill("player-password-2")
     page.locator('form[action="/account"] button[type="submit"]').click()
-    expect(page).to_have_url(re.compile(r"/account\?ok="))
     expect(page.locator(".flash-ok")).to_contain_text("Account updated")
+    # The message is shown once: the page drops ?ok= from the address, so a reload does not repeat it.
+    expect(page).to_have_url(re.compile(r"/account$"))
+    page.reload()
+    expect(page.locator("h1")).to_have_text("Your account")
+    expect(page.locator(".flash")).to_have_count(0)
 
 
 def test_player_cannot_use_the_admin_portal_and_can_log_out(table, actors):

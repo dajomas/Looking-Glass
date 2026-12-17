@@ -10,6 +10,16 @@ and are not summarized here.
 
 No changes yet.
 
+## 2.9.1 — 2026-12-17
+
+### Changed
+
+- The e2e journey for a voluntary password change expected `?ok=` in the
+  address after saving. Since 2.8.2 the page removes it once the message is
+  shown, so the journey now checks the message, the clean `/account` address,
+  and that a reload does not show the message again. Run 20261217T175238Z
+  failed only on this (58/60).
+
 ## 2.9.0 — 2026-12-17
 
 ### Changed

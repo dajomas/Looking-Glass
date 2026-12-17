@@ -100,3 +100,9 @@ the user on 2026-12-17:
   up, and a refresh clears both.
 
 I11 closed; with it all Scrying Glass integration items (I8–I15) are closed.
+
+E2E run 20261217T175238Z (commit a4cb605): 58/60. Both failures were
+`test_voluntary_password_change_stays_on_the_account_page` (Chromium,
+Firefox), which expected `/account?ok=`; 2.8.2 removes that from the address
+on purpose. 2.9.1 updates the journey: the flash text, then `/account$`, then
+a reload with no `.flash`.
