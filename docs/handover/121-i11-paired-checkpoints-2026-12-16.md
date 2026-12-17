@@ -92,5 +92,11 @@ run right after the redirect, well inside the 4 s fade.
 
 ## Status
 
-Built in 2.8.0, preview note in 2.8.1, flash messages in 2.8.2; awaiting the
-user's acceptance.
+Built in 2.8.0, preview note in 2.8.1, flash messages in 2.8.2. Accepted by
+the user on 2026-12-17:
+
+- **Live tests:** steps 1–4 pass.
+- **Messages:** red messages close with ×, green ones fade and the page moves
+  up, and a refresh clears both.
+
+I11 closed; with it all Scrying Glass integration items (I8–I15) are closed.
