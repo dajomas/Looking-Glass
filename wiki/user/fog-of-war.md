@@ -84,6 +84,11 @@ before.
 Changing the number applies at once: a smaller number covers the oldest areas.
 Turning labyrinth mode off keeps the map as it is: the areas uncovered at that
 moment stay uncovered, the others stay covered (and can be revealed as usual).
+When **Players see areas seen before, dimmed** is on and players see dimmed
+areas, turning off asks what to do with them: **Hide them** (full fog, as
+above) or **Reveal them** (they stay uncovered along with the current areas,
+including areas you hid by hand during the labyrinth, since the players saw
+those dimmed too).
 The players' automatic fit follows the uncovered areas, so it moves along as
 the oldest areas are covered.
 

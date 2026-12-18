@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.2.0 — 2026-12-18
+
+### Added
+
+- Turning labyrinth mode off while players see dimmed areas now asks whether
+  those areas are hidden (as before) or revealed; revealed, they stay
+  uncovered along with the current areas.
+
 ## 3.1.0 — 2026-12-18
 
 ### Added

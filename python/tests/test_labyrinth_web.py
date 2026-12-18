@@ -73,5 +73,21 @@ def test_editor_page_and_double_reveal_option(maze):
     ctx, dm, alice, cid, mid, headers = maze
     page = dm.get(f"/maps/{mid}").text
     for marker in ('id="labyrinth-controls"', 'id="labyrinth-enabled"', 'id="labyrinth-size"',
-                   'id="labyrinth-explored"', 'id="double-labyrinth-revert"', "admin_map_editor.js?v=labyrinth-1"):
+                   'id="labyrinth-explored"', 'id="double-labyrinth-revert"', "admin_map_editor.js?v=labyrinth-2"):
         assert marker in page
+
+
+def test_turning_off_with_dimmed_areas_revealed(maze):
+    ctx, dm, alice, cid, mid, headers = maze
+    path = f"/api/maps/{mid}/labyrinth"
+    dm.post(path, json={"enabled": True, "size": 2, "explored": True}, headers=headers)
+    for room in range(4):
+        reveal(dm, mid, headers, room)
+    assert dm.post(path, json={"enabled": False, "size": 2, "seen": "maybe"}, headers=headers).status_code == 422
+    off = dm.post(path, json={"enabled": False, "size": 2, "explored": True, "seen": "reveal"}, headers=headers)
+    assert off.status_code == 200 and off.json()["labyrinth"]["enabled"] is False
+    with ctx.db.connect() as conn:
+        ops = [r[0] for r in conn.execute("SELECT op FROM fog_ops WHERE map_id=? ORDER BY id", (mid,))]
+    assert ops == ["reveal"] * 4                                  # everything seen stays uncovered: nothing to add
+    page = dm.get(f"/maps/{mid}").text
+    assert 'id="labyrinth-off-dialog"' in page and ">Reveal them<" in page and ">Hide them<" in page

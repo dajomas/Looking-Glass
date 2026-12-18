@@ -86,7 +86,32 @@ uncovered areas stay uncovered for the players.
 
 Checked visually: a five-room strip with N=2 (DM tint, full fog, dimmed).
 
+## Live test and follow-up (3.2.0)
+
+The user's live test of 3.1.0 (CI run 50284632179 green):
+
+- **Steps 1–3:** pass (window and refresh; doors, hide, reveal all, reset;
+  dimmed view).
+- **Step 5 (reverting double-reveal rooms):** to be tested later.
+- **Step 4:** turning the mode off hid the dimmed areas. That was by design:
+  dimmed exists only in labyrinth mode, and turning off keeps only the window
+  uncovered. The user asked for a choice.
+
+3.2.0 adds the choice:
+
+- `labyrinth.freeze_points(..., reveal_seen)` returns `(op, x, y)`. The target
+  is the visible areas, plus `previously_seen` when `reveal_seen` is set. It
+  hides `plain - target` and reveals `target - plain`, so areas hidden by
+  hand during the labyrinth are revealed too, since players saw them dimmed.
+- `update(..., reveal_seen)`; `LabyrinthIn.seen` takes `"hide"` (default) or
+  `"reveal"`.
+- UI: `#labyrinth-off-dialog` (Hide them / Reveal them / Cancel) appears when
+  turning off with `explored` on and `previously_seen > 0`; otherwise the
+  confirm is as before. `admin_map_editor.js?v=labyrinth-2`.
+- Tests: `test_turning_off_can_reveal_the_areas_seen_before` and
+  `test_turning_off_with_dimmed_areas_revealed` (web).
+
 ## Status
 
-Built in 3.1.0; awaiting the user's live test. The shuffling labyrinth is
-shelved (TODO 025).
+Built in 3.1.0, the off choice in 3.2.0; step 5 to be tested by the user.
+The shuffling labyrinth is shelved (TODO 025).

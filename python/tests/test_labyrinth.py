@@ -217,3 +217,18 @@ def test_backups_keep_the_setting_and_older_backups_restore_with_it_off(tmp_path
                 body = json.dumps(data).encode()
             dst.writestr(name, body)
     assert restored(out.getvalue()) == (0, 3, 0)
+
+
+def test_turning_off_can_reveal_the_areas_seen_before(engine, tmp_path):
+    spec, segs = rooms_spec(tmp_path)
+    db = make_db(tmp_path, spec)                                  # rooms 0-4 revealed in order
+    with db.connect() as c:
+        fog_repo.add(c, 1, "hide", 450, 50, 1)                    # room 4 hidden by hand while plain
+        labyrinth.update(c, engine, spec, segs, 1, True, 2, True, 1)
+        # The window held rooms 3 and 4; room 4 was hidden afterwards, so only room 3 is uncovered.
+        assert labels(engine, spec, segs, fog_repo.list_for_map(c, 1))[0] == {3}
+        labyrinth.update(c, engine, spec, segs, 1, False, 2, True, 1, reveal_seen=True)
+        ops = fog_repo.list_for_map(c, 1)
+        # Rooms 0-2 and 4 were seen before (dimmed for players): all stay uncovered, room 4 included.
+        assert ops.labyrinth is None and labels(engine, spec, segs, ops)[0] == {0, 1, 2, 3, 4}
+        assert [op.op for op in ops[ROOMS + 1:]] == ["reveal"]    # only what the plain replay lacked

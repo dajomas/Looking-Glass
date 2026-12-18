@@ -34,11 +34,14 @@ def summary(engine, spec, segments, ops):
     return {"visible": len(state.visible), "previously_seen": len(state.previously_seen), "all_revealed": state.all_mode}
 
 
-def freeze_points(engine, spec, segments, ops):
-    """Hide points that make a plain replay show what labyrinth mode shows now.
+def freeze_points(engine, spec, segments, ops, reveal_seen=False):
+    """Operations that make a plain replay show what labyrinth mode shows now.
 
-    Plain ``hide`` operations, never ``hide_all``, which would also reset door and
-    passage runtime states.
+    Returns ``[(op, x, y)]``: plain ``hide`` operations for areas the plain replay
+    would show but the window does not (never ``hide_all``, which would also reset
+    door and passage runtime states). With ``reveal_seen`` the areas seen before
+    (the players' dimmed areas) stay uncovered as well: ``reveal`` operations for
+    those the plain replay would not show.
     """
     size = getattr(ops, "labyrinth", None)
     if not size:
@@ -46,25 +49,29 @@ def freeze_points(engine, spec, segments, ops):
     area = engine.area_map(spec, segments)
     state = engine.labyrinth_state(area, ops, size)
     plain = engine.revealed_labels(area, FogOps(ops, None))
-    points = []
-    for label in sorted(plain - state.visible):
-        point = state.seen.get(label) or label_point(area, label)
-        if point is not None and engine.label_at(area, *point) == label:
-            points.append(point)
-    return points
+    target = state.visible | (state.previously_seen if reveal_seen else set())
+    result = []
+    for op, labels in (("hide", plain - target), ("reveal", target - plain)):
+        for label in sorted(labels):
+            point = state.seen.get(label) or label_point(area, label)
+            if point is not None and engine.label_at(area, *point) == label:
+                result.append((op, *point))
+    return result
 
 
-def update(conn, engine, spec, segments, map_id, enabled, size, explored, user_id):
-    """Store the setting. Turning the mode off keeps the map as it is (only the window stays uncovered).
+def update(conn, engine, spec, segments, map_id, enabled, size, explored, user_id, reveal_seen=False):
+    """Store the setting. Turning the mode off keeps the map as it is: the window stays uncovered.
 
-    Returns the number of double-reveal rooms that reverted because they left the window.
+    ``reveal_seen`` (the DM's choice when the players saw dimmed areas) keeps those
+    uncovered too instead of hiding them. Returns the number of double-reveal rooms
+    that reverted because they left the window.
     """
     if not (MIN_SIZE <= size <= MAX_SIZE):
         raise ValueError(f"Choose between {MIN_SIZE} and {MAX_SIZE} areas.")
     before = fog_repo.list_for_map(conn, map_id)
     if before.labyrinth and not enabled:
-        for x, y in freeze_points(engine, spec, segments, before):
-            fog_repo.add(conn, map_id, "hide", x, y, user_id)
+        for op, x, y in freeze_points(engine, spec, segments, before, reveal_seen):
+            fog_repo.add(conn, map_id, op, x, y, user_id)
     conn.execute("UPDATE maps SET labyrinth_enabled=?, labyrinth_size=?, labyrinth_explored=?, "
                  "fog_version=fog_version+1 WHERE id=?", (int(enabled), size, int(explored), map_id))
     return revert_rooms(conn, engine, spec, segments, before)

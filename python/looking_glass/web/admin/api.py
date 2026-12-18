@@ -122,6 +122,8 @@ class LabyrinthIn(BaseModel):
     enabled: bool
     size: int = Field(ge=labyrinth.MIN_SIZE, le=labyrinth.MAX_SIZE)
     explored: bool = False
+    # Turning off: the areas seen before (dimmed for players) are hidden (default) or revealed.
+    seen: Literal["hide", "reveal"] = "hide"
 
 
 @router.post("/maps/{map_id}/labyrinth")
@@ -133,7 +135,7 @@ async def set_labyrinth(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: Labyr
         spec, segs, ops = fog_inputs(ctx, conn, map_id)
         try:
             reverted = labyrinth.update(conn, ctx.fog, spec, segs, map_id, body.enabled, body.size, body.explored,
-                                        user["id"])
+                                        user["id"], reveal_seen=body.seen == "reveal")
         except ValueError as exc:
             raise BadRequest(str(exc)) from None
         checkpoint_if_active(conn, map_id)

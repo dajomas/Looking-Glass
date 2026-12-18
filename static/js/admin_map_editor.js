@@ -303,6 +303,16 @@
     if (st.all_revealed) return `Everything revealed; the next reveal keeps the last ${lab.size} areas.`;
     return `${st.visible ?? 0} of ${lab.size} areas uncovered · ${st.previously_seen ?? 0} seen before (purple on your map)`;
   }
+  function askDimmed(count) {
+    const dialog = $("labyrinth-off-dialog");
+    $("labyrinth-off-text").textContent = `Turn labyrinth mode off? The players see ${count} area${count === 1 ? "" : "s"} dimmed. `
+      + "Should those be hidden, or revealed like the areas that are uncovered now?";
+    return new Promise((resolve) => {
+      dialog.addEventListener("close", () => resolve(dialog.returnValue || "cancel"), {once: true});
+      dialog.returnValue = "";
+      dialog.showModal();
+    });
+  }
   function syncLabyrinth(s) {
     const lab = s.labyrinth;
     if (!lab || !$("labyrinth-enabled")) return;
@@ -315,17 +325,27 @@
   }
   if ($("labyrinth-controls")) {
     $("labyrinth-controls").addEventListener("input", () => { $("labyrinth-controls").dataset.dirty = "1"; });
-    $("labyrinth-save").onclick = () => {
+    $("labyrinth-save").onclick = async () => {
       const enabled = $("labyrinth-enabled").checked, size = Number($("labyrinth-size").value);
       if (!Number.isInteger(size) || size < 1 || size > 99) { toast("Choose between 1 and 99 areas.", "error"); return; }
-      const was = !!state?.labyrinth?.enabled;
-      if (was && !enabled && !confirm("Turn labyrinth mode off? The map stays as it is now: only the currently uncovered areas remain uncovered.")) return;
+      const lab = state?.labyrinth, was = !!lab?.enabled;
+      let seen = "hide";
+      if (was && !enabled) {
+        const dimmed = lab.explored ? (lab.state?.previously_seen || 0) : 0;
+        if (dimmed) {
+          // The players see these areas dimmed: let the DM decide what happens to them.
+          seen = await askDimmed(dimmed);
+          if (seen === "cancel") return;
+        } else if (!confirm("Turn labyrinth mode off? The map stays as it is now: only the currently uncovered areas remain uncovered.")) return;
+      }
       run(async () => {
-        const result = await LGApi.post(`/api/maps/${MAP_ID}/labyrinth`, {enabled, size, explored: $("labyrinth-explored").checked});
+        const result = await LGApi.post(`/api/maps/${MAP_ID}/labyrinth`, {enabled, size, explored: $("labyrinth-explored").checked, seen});
         delete $("labyrinth-controls").dataset.dirty;
         applyState(result);
         const reverted = result.reverted_rooms ? ` ${result.reverted_rooms} room${result.reverted_rooms === 1 ? "" : "s"} returned to the initial look.` : "";
-        toast((enabled ? `Labyrinth mode: the last ${size} areas stay uncovered.` : "Labyrinth mode off; the map stays as it is.") + reverted);
+        toast((enabled ? `Labyrinth mode: the last ${size} areas stay uncovered.`
+          : seen === "reveal" ? "Labyrinth mode off; the areas seen before are uncovered too."
+          : "Labyrinth mode off; the map stays as it is.") + reverted);
       });
     };
   }
