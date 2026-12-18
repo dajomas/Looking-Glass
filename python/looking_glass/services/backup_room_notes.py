@@ -6,7 +6,7 @@ def normalize_backup(data):
     """Normalize only recognized legacy documents parsed privately from JSON."""
     if (not isinstance(data, dict) or data.get("format") != "looking-glass-campaign"
             or type(data.get("version")) is not int or data["version"] != 1
-            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19, 20, 21, 22)):
+            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19, 20, 21, 22, 23)):
         raise ValueError("Unsupported backup format or database schema")
     campaign = data.get("campaign")
     if not isinstance(campaign, dict):
@@ -43,6 +43,18 @@ def normalize_backup(data):
             if table in tables:
                 raise ValueError("Unexpected double reveal data in a legacy backup")
             tables[table] = []
+    if data["schema"] < 23:
+        # Labyrinth mode starts at schema 23 (I16): older maps restore with it off.
+        for row in maps:
+            if not isinstance(row, dict) or {"labyrinth_enabled", "labyrinth_size", "labyrinth_explored"} & set(row):
+                raise ValueError("Unexpected labyrinth settings in a legacy backup")
+            row.update(labyrinth_enabled=0, labyrinth_size=3, labyrinth_explored=0)
+        rooms = tables.get("double_reveal_rooms")
+        if isinstance(rooms, list):
+            for row in rooms:
+                if not isinstance(row, dict) or "labyrinth_revert" in row:
+                    raise ValueError("Unexpected labyrinth settings in a legacy backup")
+                row["labyrinth_revert"] = 0
     return data
 
 

@@ -52,6 +52,44 @@ reveal more than before.
 Fog actions on a map that is not shown to players are saved for that map; the
 editor shows a warning that the players do not see it.
 
+## Labyrinth mode
+
+In labyrinth mode only the last few areas you uncovered stay uncovered for the
+players. When one more area is uncovered, the oldest is covered again. It is a
+setting per map, in the **Labyrinth mode** box of the Fog panel:
+
+- **Only the last areas stay uncovered** turns it on; **Areas that stay
+  uncovered** is the number of areas (1 to 99, default 3). Press **Apply**.
+- **Players see areas seen before, dimmed** (off by default): instead of full
+  fog, areas uncovered earlier show to the players in grey, as they look now.
+
+How the window works:
+
+- Revealing an area that is still uncovered makes it the newest again; it does
+  not count as an extra area.
+- Revealing the area behind a door (an arrow click) or arriving through a
+  passage counts like any reveal.
+- **Hide area** covers an area and takes it out of the window.
+- **Reveal all** uncovers everything; the next reveal shrinks the map back to
+  the last areas (including that one).
+- **Reset** covers everything and starts the labyrinth over.
+- **Undo** undoes the last action, so an area covered by the last reveal comes
+  back.
+
+On your map, areas the players saw before but that are covered again are
+tinted purple; never-seen areas show the normal fog. **Player preview** hides
+the tint. The box shows how many areas are uncovered and how many were seen
+before.
+
+Changing the number applies at once: a smaller number covers the oldest areas.
+Turning labyrinth mode off keeps the map as it is: the areas uncovered at that
+moment stay uncovered, the others stay covered (and can be revealed as usual).
+The players' automatic fit follows the uncovered areas, so it moves along as
+the oldest areas are covered.
+
+Double-reveal rooms can return to their initial look when they are covered in
+labyrinth mode; see [Double reveal](double-reveal.md#labyrinth-mode).
+
 ## Showing maps to players
 
 The **Players** panel holds:

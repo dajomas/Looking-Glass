@@ -11,7 +11,7 @@
 
   let state = null;        // last payload from /api/maps/:id
   let rawWalls = [];       // walls in source coordinates (for live alignment preview)
-  let maskImg = null;
+  let maskImg = null, seenImg = null; // seenImg: I16 tint of areas seen before in labyrinth mode
   let maskKey = "";
   let busy = false;
   let stateGeneration = 0;
@@ -98,6 +98,11 @@
       ctx.globalCompositeOperation = "destination-out";
       ctx.drawImage(maskImg, 0, 0, w, h);
     }
+    if (seenImg && !$("show-preview").checked) {
+      // Labyrinth mode: areas seen before are fogged for players; tint them for the DM.
+      ctx.globalCompositeOperation = "source-over";
+      ctx.drawImage(seenImg, 0, 0, w, h);
+    }
     fogCanvas.style.opacity = $("show-preview").checked ? 1 : $("fog-opacity").value;
   }
 
@@ -111,10 +116,12 @@
       im.src = `/api/maps/${MAP_ID}/fog.png?v=${key}`;
       const arrows = new Image();
       arrows.src = `/api/maps/${MAP_ID}/door-arrows.png?v=${key}`;
-      await Promise.all([im.decode(), arrows.decode()]);
+      const seen = state.labyrinth?.enabled ? new Image() : null;
+      if (seen) seen.src = `/api/maps/${MAP_ID}/labyrinth.png?v=${key}`;
+      await Promise.all([im.decode(), arrows.decode(), ...(seen ? [seen.decode()] : [])]);
       if (!isCurrent()) return;
       arrowHit.set(arrows, key);
-      maskImg = im; maskKey = key;
+      maskImg = im; maskKey = key; seenImg = seen;
       $("door-arrows").src = arrows.src;
       portalCycle?.setMask(arrows.src);
       portalCycle?.setState(state,true);
@@ -157,6 +164,7 @@
     $("wall-count").textContent = s.walls.length;
     $("wall-source").textContent = s.walls_source || (s.walls.length ? "" : "- import a Foundry wall file to enable area reveal");
     $("op-count").textContent = s.op_count;
+    syncLabyrinth(s);
     updateLive(s);
     drawFog();
     loadMask();
@@ -287,6 +295,40 @@
     if (path === "reveal-all" && !result.is_active) toast("Warning: this map is NOT shown to players. Reveal all was saved on this map only.", "warn", 7000);
     else toast(msg);
   });
+
+  // ------------------------------------------------------------------ labyrinth mode (I16)
+  function labyrinthStatus(lab) {
+    if (!lab?.enabled) return "Off: every revealed area stays uncovered.";
+    const st = lab.state || {};
+    if (st.all_revealed) return `Everything revealed; the next reveal keeps the last ${lab.size} areas.`;
+    return `${st.visible ?? 0} of ${lab.size} areas uncovered · ${st.previously_seen ?? 0} seen before (purple on your map)`;
+  }
+  function syncLabyrinth(s) {
+    const lab = s.labyrinth;
+    if (!lab || !$("labyrinth-enabled")) return;
+    if (!$("labyrinth-controls").dataset.dirty) {
+      $("labyrinth-enabled").checked = lab.enabled;
+      $("labyrinth-size").value = lab.size;
+      $("labyrinth-explored").checked = lab.explored;
+    }
+    $("labyrinth-status").textContent = labyrinthStatus(lab);
+  }
+  if ($("labyrinth-controls")) {
+    $("labyrinth-controls").addEventListener("input", () => { $("labyrinth-controls").dataset.dirty = "1"; });
+    $("labyrinth-save").onclick = () => {
+      const enabled = $("labyrinth-enabled").checked, size = Number($("labyrinth-size").value);
+      if (!Number.isInteger(size) || size < 1 || size > 99) { toast("Choose between 1 and 99 areas.", "error"); return; }
+      const was = !!state?.labyrinth?.enabled;
+      if (was && !enabled && !confirm("Turn labyrinth mode off? The map stays as it is now: only the currently uncovered areas remain uncovered.")) return;
+      run(async () => {
+        const result = await LGApi.post(`/api/maps/${MAP_ID}/labyrinth`, {enabled, size, explored: $("labyrinth-explored").checked});
+        delete $("labyrinth-controls").dataset.dirty;
+        applyState(result);
+        const reverted = result.reverted_rooms ? ` ${result.reverted_rooms} room${result.reverted_rooms === 1 ? "" : "s"} returned to the initial look.` : "";
+        toast((enabled ? `Labyrinth mode: the last ${size} areas stay uncovered.` : "Labyrinth mode off; the map stays as it is.") + reverted);
+      });
+    };
+  }
 
   $("btn-undo").onclick = () => simple("undo", "Undone");
   $("btn-reveal-all").onclick = () => simple("reveal-all", "Whole map revealed");

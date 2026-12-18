@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 from scipy import ndimage
 
 from .wall_model import Calibration, FogOp, WallSegment
@@ -56,6 +56,7 @@ class MapSpec:
     viewer_transition_labels: bool = True
     alternate_image_path: Path | None = None
     double_reveal_rooms: tuple = ()
+    labyrinth_explored: bool = False  # I16: players see previously seen areas dimmed
 
     @property
     def viewer_arrows_enabled(self) -> bool:
@@ -67,7 +68,7 @@ class MapSpec:
     def identity(self) -> str:
         # Includes the random DB incarnation token: deleted IDs cannot alias new maps.
         data = (self.cache_token, str(self.image_path), self.width, self.height,
-                str(self.alternate_image_path), self.double_reveal_rooms,
+                str(self.alternate_image_path), self.double_reveal_rooms, "labyrinth-v1", self.labyrinth_explored,
                 self.calibration, self.doors_block, self.door_arrow_color, self.door_arrows_enabled, self.locked_door_arrow_color, self.viewer_arrows_enabled, "viewer-exceptions-v1", self.arrow_audience, self.viewer_portal_arrows_enabled, self.viewer_secret_arrows_enabled, "transitions-v1", self.transition_markers, self.viewer_transition_markers, self.viewer_transition_labels)
         return hashlib.sha256(repr(data).encode()).hexdigest()[:32]
 
@@ -89,6 +90,8 @@ class MapSpec:
             viewer_transition_markers=bool(row["viewer_transition_markers"]) if "viewer_transition_markers" in row.keys() else True,
             viewer_transition_labels=bool(row["viewer_transition_labels"]) if "viewer_transition_labels" in row.keys() else True,
             cache_token=row["cache_token"] if "cache_token" in row.keys() else "",
+            labyrinth_explored=bool(row["labyrinth_enabled"] and row["labyrinth_explored"])
+            if "labyrinth_explored" in row.keys() else False,
         )
 
 
@@ -104,6 +107,24 @@ class AreaMap:
     @property
     def shape(self) -> tuple[int, int]:
         return self.labels.shape  # (h, w)
+
+
+@dataclass(slots=True)
+class LabyrinthState:
+    """Replay result in labyrinth mode (I16).
+
+    ``window``: visible areas, oldest first, each with the point that last revealed it
+    (None after Reveal all). ``seen``: areas uncovered since the last Hide all;
+    ``previously_seen`` are those no longer visible.
+    """
+    visible: set
+    seen: dict
+    window: dict
+    all_mode: bool
+
+    @property
+    def previously_seen(self) -> set:
+        return set(self.seen) - self.visible
 
 
 @dataclass(slots=True)
@@ -248,7 +269,46 @@ class FogEngine:
         return RevealResult(label=lab, fraction=frac, leak_warning=frac >= self.leak_fraction)
 
     # ------------------------------------------------------------------ masks
+    def labyrinth_state(self, area: AreaMap, ops: list[FogOp], size: int) -> LabyrinthState:
+        """Keep only the last ``size`` distinct revealed areas (I16).
+
+        Revealing a visible area moves it to the newest place. Hide takes an area
+        out of the window. Hide all empties the window and forgets what was seen.
+        Reveal all shows everything until the next reveal, which shrinks the map
+        back to the window plus the newly revealed area.
+        """
+        window: dict[int, tuple | None] = {}
+        seen: dict[int, tuple | None] = {}
+        all_mode, hidden_in_all = False, set()
+        for op in ops:
+            match op.op:
+                case "reveal_all":
+                    all_mode, hidden_in_all = True, set()
+                    for lab in range(1, area.count + 1):
+                        seen.setdefault(lab, None)
+                case "hide_all":
+                    window, seen, all_mode, hidden_in_all = {}, {}, False, set()
+                case "reveal" | "hide" if op.x is not None and op.y is not None:
+                    lab = self.label_at(area, op.x, op.y)
+                    if not lab:
+                        continue
+                    if op.op == "hide":
+                        window.pop(lab, None)
+                        if all_mode:
+                            hidden_in_all.add(lab)
+                        continue
+                    all_mode = False
+                    window.pop(lab, None)
+                    window[lab] = seen[lab] = (op.x, op.y)
+                    while len(window) > size:
+                        del window[next(iter(window))]
+        visible = set(range(1, area.count + 1)) - hidden_in_all if all_mode else set(window)
+        return LabyrinthState(visible=visible, seen=seen, window=window, all_mode=all_mode)
+
     def revealed_labels(self, area: AreaMap, ops: list[FogOp]) -> set[int]:
+        size = getattr(ops, "labyrinth", None)
+        if size:
+            return self.labyrinth_state(area, ops, size).visible
         revealed: set[int] = set()
         for op in ops:
             match op.op:
@@ -315,6 +375,28 @@ class FogEngine:
         to_hidden = ndimage.distance_transform_cdt(~hidden[box], metric="chessboard")
         keep[box] = candidates[box] & (to_revealed + 1 <= to_hidden)
         return keep
+
+    # Admin hue for areas seen before in labyrinth mode (I16); distinct from the
+    # named-areas overlay colours (red, green, blue, grey) and the door arrows.
+    LABYRINTH_SEEN_RGBA = (168, 85, 247, 150)
+
+    def previously_seen_interiors(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> np.ndarray:
+        """Interiors of areas no longer visible in labyrinth mode, at work resolution (empty otherwise)."""
+        area = self.area_map(spec, segments)
+        size = getattr(ops, "labyrinth", None)
+        labels = self.labyrinth_state(area, ops, size).previously_seen if size else set()
+        if not labels:
+            return np.zeros(area.shape, dtype=bool)
+        return np.isin(area.labels, np.fromiter(labels, dtype=np.int32))
+
+    def labyrinth_png(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> bytes:
+        """RGBA PNG at work resolution: previously seen areas tinted, everything else transparent."""
+        seen = self.previously_seen_interiors(spec, segments, ops)
+        rgba = np.zeros(seen.shape + (4,), dtype=np.uint8)
+        rgba[seen] = self.LABYRINTH_SEEN_RGBA
+        buf = io.BytesIO()
+        Image.fromarray(rgba, "RGBA").save(buf, "PNG", optimize=False, compress_level=3)
+        return buf.getvalue()
 
     def admin_mask_png(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> bytes:
         """RGBA PNG at work resolution; alpha 255 where revealed."""
@@ -407,6 +489,14 @@ class FogEngine:
                     # Soften inward only; neither resizing nor blur may expand support.
                     mask_img = ImageChops.darker(support.filter(ImageFilter.GaussianBlur(self.feather)), support)
                 composed = Image.composite(base, fog, mask_img)
+            if spec.labyrinth_explored and getattr(ops, "labyrinth", None):
+                # I16 option: areas seen before show dimmed, as they look now (a reverted
+                # double-reveal room shows its initial artwork); never their surroundings.
+                seen = self.previously_seen_interiors(spec, segments, ops) & ~m
+                if seen.any():
+                    dimmed = Image.blend(fog, ImageOps.grayscale(base).convert("RGB"), 0.45)
+                    seen_img = Image.fromarray((seen * 255).astype(np.uint8), "L").resize(base.size, Image.Resampling.NEAREST)
+                    composed = Image.composite(dimmed, composed, seen_img)
             arrows = self.door_arrow_overlay(spec, segments, ops).resize(base.size, Image.Resampling.NEAREST)
             composed.paste(arrows, (0, 0), arrows)
             if spec.transition_markers:

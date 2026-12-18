@@ -64,6 +64,8 @@ def perform(conn,engine,spec,segs,ops,body,user_id):
     if item and res.label in engine.revealed_labels(engine.area_map(spec,segs),ops):
         return {"door_action":"none"}, False
     fog_repo.add(conn,spec.id,op,*target,user_id)
+    from .labyrinth import revert_rooms
+    revert_rooms(conn,engine,spec,segs,ops)
     maps_repo.bump_fog(conn,spec.id)
     checkpoint_if_active(conn,spec.id)
     return {"door_action":op,"area_fraction":round(res.fraction,4),"leak_warning":res.leak_warning},True

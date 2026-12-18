@@ -30,7 +30,8 @@ A normal reveal shows the room with its initial artwork. Configured rooms carry
 DM-only badges in normal fog mode:
 
 - an amber **2** for a room still showing its initial appearance,
-- a cyan **↗** for a true room with a destination.
+- a cyan **↗** for a true room with a destination,
+- a **↺** added for a room that reverts in labyrinth mode (see below).
 
 **Ctrl+left-click** inside a room with a **2** shows its true appearance. Only the
 room's interior changes; other rooms, walls and the fog stay as they are. The
@@ -50,6 +51,20 @@ true appearance**, **Restore initial appearance**, **Undo appearance change**
 Fog Undo, Reveal all, Hide, Reset and revisiting a room do not change
 appearances. Appearances and their undo history survive reloads and restarts.
 Players have no travel control; the DM decides when to move.
+
+## Labyrinth mode
+
+On a map in [labyrinth mode](fog-of-war.md#labyrinth-mode), a configured room
+keeps its true appearance when it is covered, unless **Reverts to the initial
+look when covered in labyrinth mode** is ticked in its configuration. Such a
+room returns to its initial appearance as soon as it leaves the uncovered
+areas, so the players find the illusion back (or the floor whole again) when
+they return. The revert is an ordinary appearance change: **Undo appearance
+change** brings the true look back. Fog Undo does not.
+
+Ctrl+click does not count as uncovering an area and does not change a room's
+place among the uncovered areas. With **Players see areas seen before,
+dimmed**, a reverted room shows dimmed in its initial artwork.
 
 ## Maintenance
 

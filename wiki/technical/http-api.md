@@ -83,6 +83,8 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `GET /api/maps/{id}` | Editor payload: size, versions, alignment, walls, wall types, arrows, passages, active state |
 | `GET /api/maps/{id}/image` | Original artwork |
 | `GET /api/maps/{id}/fog.png` | DM fog mask |
+| `GET /api/maps/{id}/labyrinth.png` | DM tint of areas seen before in labyrinth mode (transparent otherwise) |
+| `POST /api/maps/{id}/labyrinth` | `{enabled, size (1–99), explored}`: labyrinth mode; off appends plain hides so the map stays as it is; returns the map with `reverted_rooms` |
 | `GET /api/maps/{id}/door-arrows.png` | DM arrow overlay |
 | `GET /api/maps/{id}/viewer-preview` | The exact player image |
 | `GET /api/maps/{id}/display-options` | Whether showing this map needs the Restore / Reset choice |

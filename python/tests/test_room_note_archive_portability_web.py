@@ -71,7 +71,7 @@ def test_archive_survives_http_backup_inspection_restore_and_remains_recoverable
     raw = backup(f)
     assert state(f.ctx) == before
     data = document(raw)
-    assert data['schema'] == 22
+    assert data['schema'] == 23
     exported = data['tables']['room_note_archives']
     assert len(exported) == 1 and history(exported[0]) == history(archive)
     token = preview_token(inspect(f, raw))
@@ -103,6 +103,7 @@ def test_valid_legacy_backup_is_normalized_without_inventing_archives(flow, sche
     detach(f)
     def legacy(data):
         data['schema'] = schema
+        strip_labyrinth(data)
         data['tables'].pop('room_note_archives')
         for row in data['tables']['maps']:
             row.pop('room_notes_version')
@@ -129,6 +130,7 @@ def test_malformed_archive_backup_is_rejected_without_changes(flow, malformation
     def corrupt(data):
         if malformation.startswith('legacy_'):
             data['schema'] = 17
+            strip_labyrinth(data)
             if malformation == 'legacy_with_archive_table':
                 for row in data['tables']['maps']:
                     row.pop('room_notes_version')
@@ -206,3 +208,12 @@ def test_clean_http_duplicate_preserves_archives_without_reattaching_or_publishi
     f.mid = new_mid
     assert ok(recover(f, copied[0]))['markdown'] == MARKDOWN
     assert archives(f, original_mid) == [archive] and viewer_snapshot(f) == pixels
+
+
+def strip_labyrinth(data):
+    """Remove the labyrinth columns (schema 23) from a backup downgraded to an older schema."""
+    for row in data['tables']['maps']:
+        for key in ('labyrinth_enabled', 'labyrinth_size', 'labyrinth_explored'):
+            row.pop(key, None)
+    for row in data['tables'].get('double_reveal_rooms', []):
+        row.pop('labyrinth_revert', None)
