@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.2.1 — 2026-12-19
+
+### Fixed
+
+- With **Players see areas seen before, dimmed** on, the player screen's
+  automatic fit and **F** framed only the uncovered areas, cutting off dimmed
+  areas around them. The fit now covers the dimmed areas too.
+
 ## 3.2.0 — 2026-12-18
 
 ### Added

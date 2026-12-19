@@ -111,7 +111,21 @@ The user's live test of 3.1.0 (CI run 50284632179 green):
 - Tests: `test_turning_off_can_reveal_the_areas_seen_before` and
   `test_turning_off_with_dimmed_areas_revealed` (web).
 
+## Double-reveal test and fit fix (3.2.1)
+
+The user ran the five-part double-reveal runbook; all five tests passed
+(marked rooms revert, unmarked ones keep their look, Undo appearance change,
+Ctrl+click outside the window, the dimmed reverted look, manual hide). Then:
+with the dimmed option, the player screen zoomed to the visible rooms only,
+so dimmed rooms outside that box were cut off (also with F).
+`FogEngine.player_visible` (mask plus `previously_seen_interiors` when
+`labyrinth_explored`) now feeds the viewer state's `revealed_bounds`.
+`revealed_area_signatures` (auto-zoom on new reveals) is unchanged.
+Tests: `test_player_fit_covers_the_dimmed_areas_when_shown` and the web
+`test_player_fit_includes_dimmed_areas_only_when_shown`.
+
 ## Status
 
-Built in 3.1.0, the off choice in 3.2.0; step 5 to be tested by the user.
+Built in 3.1.0, the off choice in 3.2.0, the fit fix in 3.2.1; awaiting the
+user's check of the fit.
 The shuffling labyrinth is shelved (TODO 025).

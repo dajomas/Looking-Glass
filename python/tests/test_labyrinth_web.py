@@ -91,3 +91,13 @@ def test_turning_off_with_dimmed_areas_revealed(maze):
     assert ops == ["reveal"] * 4                                  # everything seen stays uncovered: nothing to add
     page = dm.get(f"/maps/{mid}").text
     assert 'id="labyrinth-off-dialog"' in page and ">Reveal them<" in page and ">Hide them<" in page
+
+
+@pytest.mark.parametrize("explored", [False, True])
+def test_player_fit_includes_dimmed_areas_only_when_shown(maze, explored):
+    ctx, dm, alice, cid, mid, headers = maze
+    dm.post(f"/api/maps/{mid}/labyrinth", json={"enabled": True, "size": 2, "explored": explored}, headers=headers)
+    for room in range(4):
+        reveal(dm, mid, headers, room)                       # rooms 2-3 visible, 0-1 seen before
+    bounds = alice.get(f"/api/c/{cid}/state").json()["map"]["revealed_bounds"]
+    assert (bounds["x"] < 50) is explored and bounds["x"] + bounds["width"] <= 410

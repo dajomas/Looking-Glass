@@ -389,6 +389,14 @@ class FogEngine:
             return np.zeros(area.shape, dtype=bool)
         return np.isin(area.labels, np.fromiter(labels, dtype=np.int32))
 
+    def player_visible(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> np.ndarray:
+        """What the players can see at work resolution: the mask, plus dimmed areas seen before
+        when the map shows them (labyrinth mode's dimmed option). Used for their automatic fit."""
+        visible = self.mask(spec, segments, ops)
+        if spec.labyrinth_explored and getattr(ops, "labyrinth", None):
+            visible = visible | self.previously_seen_interiors(spec, segments, ops)
+        return visible
+
     def labyrinth_png(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> bytes:
         """RGBA PNG at work resolution: previously seen areas tinted, everything else transparent."""
         seen = self.previously_seen_interiors(spec, segments, ops)

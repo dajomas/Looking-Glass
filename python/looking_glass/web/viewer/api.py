@@ -43,7 +43,8 @@ def state(ctx: CtxDep, user: UserDep, campaign_id: int):
         # Blank screen: optional campaign background (I7); no map data at all.
         return {"ok": True, "campaign": c["name"], "map": None,
                 "blank": {"version": blank_version(c), "background_url": background_url(c)}}
-    bounds = revealed_bounds(ctx.fog.mask(spec, segments, ops), m["width"], m["height"])
+    # The fit covers what the players can see, dimmed labyrinth areas included (I16).
+    bounds = revealed_bounds(ctx.fog.player_visible(spec, segments, ops), m["width"], m["height"])
     signatures = revealed_area_signatures(ctx.fog, spec, segments, ops)
     version = _version(m)
     return {"ok": True, "campaign": c["name"],

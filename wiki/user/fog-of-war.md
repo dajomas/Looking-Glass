@@ -89,8 +89,10 @@ areas, turning off asks what to do with them: **Hide them** (full fog, as
 above) or **Reveal them** (they stay uncovered along with the current areas,
 including areas you hid by hand during the labyrinth, since the players saw
 those dimmed too).
-The players' automatic fit follows the uncovered areas, so it moves along as
-the oldest areas are covered.
+The players' automatic fit (and **F** on the player screen) follows what they
+can see: the uncovered areas, plus the dimmed areas when **Players see areas
+seen before, dimmed** is on. Without that option it moves along as the oldest
+areas are covered.
 
 Double-reveal rooms can return to their initial look when they are covered in
 labyrinth mode; see [Double reveal](double-reveal.md#labyrinth-mode).

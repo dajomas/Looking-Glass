@@ -232,3 +232,15 @@ def test_turning_off_can_reveal_the_areas_seen_before(engine, tmp_path):
         # Rooms 0-2 and 4 were seen before (dimmed for players): all stay uncovered, room 4 included.
         assert ops.labyrinth is None and labels(engine, spec, segs, ops)[0] == {0, 1, 2, 3, 4}
         assert [op.op for op in ops[ROOMS + 1:]] == ["reveal"]    # only what the plain replay lacked
+
+
+@pytest.mark.parametrize("explored", [False, True])
+def test_player_fit_covers_the_dimmed_areas_when_shown(engine, tmp_path, explored):
+    from looking_glass.services.reveal_bounds import revealed_bounds
+    spec, segs = rooms_spec(tmp_path, explored=explored)
+    ops = FogOps([reveal(0), reveal(1), reveal(2), reveal(3)], 2)        # rooms 2-3 visible, 0-1 seen before
+    bounds = revealed_bounds(engine.player_visible(spec, segs, ops), W, H)
+    assert bounds["x"] < 20 if explored else 180 <= bounds["x"] <= 210   # room 0 starts at 0, room 2 at 200
+    assert bounds["x"] + bounds["width"] <= 420                         # room 4 never seen
+    plain = revealed_bounds(engine.mask(spec, segs, ops), W, H)
+    assert (bounds == plain) is not explored
