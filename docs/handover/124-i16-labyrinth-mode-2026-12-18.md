@@ -126,6 +126,8 @@ Tests: `test_player_fit_covers_the_dimmed_areas_when_shown` and the web
 
 ## Status
 
-Built in 3.1.0, the off choice in 3.2.0, the fit fix in 3.2.1; awaiting the
-user's check of the fit.
+Built in 3.1.0, the off choice in 3.2.0, the fit fix in 3.2.1 (CI run
+50481775367 green). Accepted by the user on 2026-12-20: every runbook step
+and the fit with dimmed areas (including F) work. I16 closed. The shuffling
+labyrinth stays shelved (TODO 025).
 The shuffling labyrinth is shelved (TODO 025).
