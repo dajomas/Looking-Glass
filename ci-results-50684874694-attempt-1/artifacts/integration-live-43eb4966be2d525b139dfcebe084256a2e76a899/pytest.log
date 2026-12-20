@@ -1,0 +1,1056 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- /__t/Python/3.14.10/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /__w/Looking-Glass/Looking-Glass
+plugins: anyio-4.16.0
+collecting ... collected 18 items
+
+python/tests/live_e2e/test_live_checkpoints.py::test_live_checkpoint_restore_reinstalls_same_map_fog ERROR [  5%]
+python/tests/live_e2e/test_live_checkpoints.py::test_live_checkpoint_restore_switches_active_map_and_saved_fog ERROR [ 11%]
+python/tests/live_e2e/test_live_checkpoints.py::test_live_rejected_checkpoint_restore_preserves_connected_viewer ERROR [ 16%]
+python/tests/live_e2e/test_live_display.py::test_live_reveal_keeps_adjacent_room_hidden ERROR [ 22%]
+python/tests/live_e2e/test_live_display.py::test_live_hide_and_undo_reach_player ERROR [ 27%]
+python/tests/live_e2e/test_live_display.py::test_live_map_switch_uses_destination_artwork_and_fog ERROR [ 33%]
+python/tests/live_e2e/test_live_display.py::test_live_offline_preparation_does_not_publish ERROR [ 38%]
+python/tests/live_e2e/test_live_resilience.py::test_live_reconnect_fetches_changes_missed_while_offline ERROR [ 44%]
+python/tests/live_e2e/test_live_resilience.py::test_live_other_viewer_survives_one_tab_closing[shared-session-tabs] ERROR [ 50%]
+python/tests/live_e2e/test_live_resilience.py::test_live_other_viewer_survives_one_tab_closing[independent-sessions] ERROR [ 55%]
+python/tests/live_e2e/test_live_revocation.py::test_live_logout_revokes_shared_tabs_but_preserves_independent_session ERROR [ 61%]
+python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[remove-assignment] ERROR [ 66%]
+python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[deactivate] ERROR [ 72%]
+python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[change-role] ERROR [ 77%]
+python/tests/live_e2e/test_live_zip_restore.py::test_live_zip_restore_and_downloaded_recovery_reach_connected_player ERROR [ 83%]
+python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[wrong-confirmation] ERROR [ 88%]
+python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[different-zip] ERROR [ 94%]
+python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[stale-preview] ERROR [100%]
+
+==================================== ERRORS ====================================
+____ ERROR at setup of test_live_checkpoint_restore_reinstalls_same_map_fog ____
+
+live_servers = ('http://127.0.0.1:59227', 'http://127.0.0.1:33641')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_checkpoint_restore_r0')
+request = <SubRequest 'live_session' for <Function test_live_checkpoint_restore_reinstalls_same_map_fog>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa434611860>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa4346ab060>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_checkpoint_restore_switches_active_map_and_saved_fog _
+
+live_servers = ('http://127.0.0.1:37571', 'http://127.0.0.1:43283')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_checkpoint_restore_s0')
+request = <SubRequest 'live_session' for <Function test_live_checkpoint_restore_switches_active_map_and_saved_fog>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa434559860>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa4341a6400>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_rejected_checkpoint_restore_preserves_connected_viewer _
+
+live_servers = ('http://127.0.0.1:39541', 'http://127.0.0.1:49343')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_rejected_checkpoint_0')
+request = <SubRequest 'live_session' for <Function test_live_rejected_checkpoint_restore_preserves_connected_viewer>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42f21b8e0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42f2799b0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+________ ERROR at setup of test_live_reveal_keeps_adjacent_room_hidden _________
+
+live_servers = ('http://127.0.0.1:47357', 'http://127.0.0.1:58761')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_reveal_keeps_adjacen0')
+request = <SubRequest 'live_session' for <Function test_live_reveal_keeps_adjacent_room_hidden>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42f120820>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42f126090>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+____________ ERROR at setup of test_live_hide_and_undo_reach_player ____________
+
+live_servers = ('http://127.0.0.1:55829', 'http://127.0.0.1:59855')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_hide_and_undo_reach_0')
+request = <SubRequest 'live_session' for <Function test_live_hide_and_undo_reach_player>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa43418a620>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42ecca6c0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+___ ERROR at setup of test_live_map_switch_uses_destination_artwork_and_fog ____
+
+live_servers = ('http://127.0.0.1:39779', 'http://127.0.0.1:49481')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_map_switch_uses_dest0')
+request = <SubRequest 'live_session' for <Function test_live_map_switch_uses_destination_artwork_and_fog>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42e948b40>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42c7dd6f0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_______ ERROR at setup of test_live_offline_preparation_does_not_publish _______
+
+live_servers = ('http://127.0.0.1:59345', 'http://127.0.0.1:38179')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_offline_preparation_0')
+request = <SubRequest 'live_session' for <Function test_live_offline_preparation_does_not_publish>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42c7b7d90>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42fbf14e0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+__ ERROR at setup of test_live_reconnect_fetches_changes_missed_while_offline __
+
+live_servers = ('http://127.0.0.1:56541', 'http://127.0.0.1:54301')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_reconnect_fetches_ch0')
+request = <SubRequest 'live_session' for <Function test_live_reconnect_fetches_changes_missed_while_offline>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42fb89c70>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42fb26140>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_other_viewer_survives_one_tab_closing[shared-session-tabs] _
+
+live_servers = ('http://127.0.0.1:47661', 'http://127.0.0.1:35303')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_other_viewer_survive0')
+request = <SubRequest 'live_session' for <Function test_live_other_viewer_survives_one_tab_closing[shared-session-tabs]>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42ec13070>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42c7bbed0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_other_viewer_survives_one_tab_closing[independent-sessions] _
+
+live_servers = ('http://127.0.0.1:52561', 'http://127.0.0.1:56621')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_other_viewer_survive1')
+request = <SubRequest 'live_session' for <Function test_live_other_viewer_survives_one_tab_closing[independent-sessions]>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42f122710>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42f25c250>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_logout_revokes_shared_tabs_but_preserves_independent_session _
+
+live_servers = ('http://127.0.0.1:36153', 'http://127.0.0.1:60695')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_logout_revokes_share0')
+request = <SubRequest 'live_session' for <Function test_live_logout_revokes_shared_tabs_but_preserves_independent_session>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42ebf7750>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa43435a1f0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_user_revocation_preserves_another_authorized_account[remove-assignment] _
+
+live_servers = ('http://127.0.0.1:49893', 'http://127.0.0.1:58851')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_user_revocation_pres0')
+request = <SubRequest 'live_session' for <Function test_live_user_revocation_preserves_another_authorized_account[remove-assignment]>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa436847660>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42f25dbc0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_user_revocation_preserves_another_authorized_account[deactivate] _
+
+live_servers = ('http://127.0.0.1:49793', 'http://127.0.0.1:59159')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_user_revocation_pres1')
+request = <SubRequest 'live_session' for <Function test_live_user_revocation_preserves_another_authorized_account[deactivate]>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa435a56440>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42f157740>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_user_revocation_preserves_another_authorized_account[change-role] _
+
+live_servers = ('http://127.0.0.1:55699', 'http://127.0.0.1:45487')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_user_revocation_pres2')
+request = <SubRequest 'live_session' for <Function test_live_user_revocation_preserves_another_authorized_account[change-role]>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42ef33bb0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42eb79900>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_zip_restore_and_downloaded_recovery_reach_connected_player _
+
+live_servers = ('http://127.0.0.1:33473', 'http://127.0.0.1:53541')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_zip_restore_and_down0')
+request = <SubRequest 'live_session' for <Function test_live_zip_restore_and_downloaded_recovery_reach_connected_player>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42ecd2710>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42eed6f00>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_rejected_zip_restore_preserves_connected_viewer[wrong-confirmation] _
+
+live_servers = ('http://127.0.0.1:54793', 'http://127.0.0.1:57711')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_rejected_zip_restore0')
+request = <SubRequest 'live_session' for <Function test_live_rejected_zip_restore_preserves_connected_viewer[wrong-confirmation]>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42e90dc20>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42e552820>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_rejected_zip_restore_preserves_connected_viewer[different-zip] _
+
+live_servers = ('http://127.0.0.1:45357', 'http://127.0.0.1:34117')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_rejected_zip_restore1')
+request = <SubRequest 'live_session' for <Function test_live_rejected_zip_restore_preserves_connected_viewer[different-zip]>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42f338fa0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42f92cb40>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+_ ERROR at setup of test_live_rejected_zip_restore_preserves_connected_viewer[stale-preview] _
+
+live_servers = ('http://127.0.0.1:45705', 'http://127.0.0.1:49937')
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+tmp_path = PosixPath('/__w/Looking-Glass/Looking-Glass/ci-live-tmp/test_live_rejected_zip_restore2')
+request = <SubRequest 'live_session' for <Function test_live_rejected_zip_restore_preserves_connected_viewer[stale-preview]>>
+
+    @pytest.fixture
+    def live_session(live_servers, live_browser, tmp_path, request):
+        from .support import Session
+        with ExitStack() as stack:
+            dm_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            player_context = stack.enter_context(live_browser.new_context(viewport={"width":1280,"height":900}))
+            contexts = (dm_context, player_context)
+            for context in contexts:
+                context.tracing.start(screenshots=True, snapshots=True, sources=True)
+            session = Session(dm_context.new_page(), player_context.new_page(), *live_servers)
+            setup_or_teardown_failed = False
+            try:
+>               session.setup()
+
+python/tests/live_e2e/conftest.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:55: in setup
+    self.open_editor(self.a)
+python/tests/live_e2e/support.py:84: in open_editor
+    self.dm.wait_for_function("document.querySelector('#map-img').naturalWidth === 400")
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7fa42e90e8a0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7fa42ee63480>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+- generated xml file: /__w/Looking-Glass/Looking-Glass/test-results/results.xml -
+=========================== short test summary info ============================
+ERROR python/tests/live_e2e/test_live_checkpoints.py::test_live_checkpoint_restore_reinstalls_same_map_fog - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_checkpoints.py::test_live_checkpoint_restore_switches_active_map_and_saved_fog - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_checkpoints.py::test_live_rejected_checkpoint_restore_preserves_connected_viewer - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_display.py::test_live_reveal_keeps_adjacent_room_hidden - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_display.py::test_live_hide_and_undo_reach_player - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_display.py::test_live_map_switch_uses_destination_artwork_and_fog - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_display.py::test_live_offline_preparation_does_not_publish - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_resilience.py::test_live_reconnect_fetches_changes_missed_while_offline - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_resilience.py::test_live_other_viewer_survives_one_tab_closing[shared-session-tabs] - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_resilience.py::test_live_other_viewer_survives_one_tab_closing[independent-sessions] - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_revocation.py::test_live_logout_revokes_shared_tabs_but_preserves_independent_session - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[remove-assignment] - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[deactivate] - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[change-role] - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_zip_restore.py::test_live_zip_restore_and_downloaded_recovery_reach_connected_player - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[wrong-confirmation] - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[different-zip] - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+ERROR python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[stale-preview] - playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 30000ms exceeded.
+======================== 18 errors in 564.35s (0:09:24) ========================
