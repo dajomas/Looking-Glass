@@ -46,4 +46,6 @@ the setting already shown on the wiki's deployment page.
 
 ## Status
 
-Built in 3.3.0; awaiting the user's live test.
+Built in 3.3.0 (CI run 50610206438 green). Accepted by the user on
+2026-12-20: restoring "The amazing maze" as a new campaign works as intended.
+I17 closed.
