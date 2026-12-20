@@ -18,6 +18,7 @@
   let portalCycle = null;
   let mapTransitions = null;
   let doubleReveal = null;
+  let partyBar = null;  // I18; assigned below, but zoom callbacks may run before
   const arrowHit = new LGDoorArrowHit();
   const doorTapQueue = new LGDoorTapQueue();
   const areaTaps = new LGAdminAreaTaps();
@@ -80,7 +81,7 @@
   const roomNotes = new LGRoomNotes(MAP_ID, toast);
   doubleReveal = LGDoubleReveal({mapId:MAP_ID,run,reload:reloadMap,
     fogMode:()=>!roomNotes.editing(),scale:()=>pz.scale});
-  const partyBar = window.LGPartyBar?.({mapId:MAP_ID, run, apply:(s)=>applyState(s), toast, scale:()=>pz.scale});
+  partyBar = window.LGPartyBar?.({mapId:MAP_ID, run, apply:(s)=>applyState(s), toast, scale:()=>pz.scale});
 
   // ------------------------------------------------------------------ rendering
   const {cal, fillCalibration, renderWalls} = window.LGAdminWallRenderer({

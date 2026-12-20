@@ -123,4 +123,14 @@ Step 1 covers the fog and labyrinth. Party screens and a map per party
 
 ## Status
 
-Built in 3.4.0; waiting for CI and the user's test.
+- 3.4.0 failed CI: the mocked browser and live tests timed out because the
+  editor never loaded its map. The cause was a temporal dead zone.
+  `updateWallWidth` (a zoom callback during start-up) referred to `partyBar`,
+  a `const` declared later. 3.4.1 declares it with `let` beside
+  `doubleReveal`. The new `tests/browser/test_party_bar.py` covers:
+  - chips and keys;
+  - markers;
+  - the scope query;
+  - Move party;
+  - split.
+- Waiting for CI and the user's test.

@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.4.1 — 2026-12-20
+
+### Fixed
+
+- In 3.4.0 the fog editor stopped loading maps: a zoom update at start-up
+  reached the new party bar before it existed. The editor loads again; a
+  browser test now covers the party bar.
+
 ## 3.4.0 — 2026-12-20
 
 ### Added

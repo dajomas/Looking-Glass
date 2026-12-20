@@ -1,0 +1,55 @@
+"""I18: the party bar in the real editor scripts: chips, keys, markers, scope, move and split."""
+import pytest
+pw = pytest.importorskip('playwright.sync_api')
+
+from test_editor_controls import editor, page  # noqa: F401 - fixture
+
+PARTIES = {'active': 1, 'list': [
+    {'party': 1, 'slot': 1, 'name': 'Heroes', 'colour': '#f5a524', 'labyrinth_size': None,
+     'labyrinth_explored': None, 'location': [50, 100]},
+    {'party': 2, 'slot': 2, 'name': 'Scouts', 'colour': '#22c3e6', 'labyrinth_size': 4,
+     'labyrinth_explored': True, 'location': None}]}
+
+
+def open_fog(page):
+    page.evaluate("document.getElementById('fog-panel').open=true")
+
+
+def test_unsplit_campaign_offers_split_only(page):
+    state = editor(page)
+    open_fog(page)
+    pw.expect(page.locator('#party-split')).to_have_text('Split the party')
+    assert page.locator('#party-move').is_hidden() and page.locator('#party-markers').is_hidden()
+    page.fill('#party-new-name', 'Scouts')
+    page.click('#party-split')
+    page.wait_for_function("document.getElementById('party-new-name').value===''")
+    assert state['posts'][-1] == ('/api/maps/1/parties/split', {'name': 'Scouts'})
+    assert not state['errors']
+
+
+def test_split_campaign_chips_keys_markers_scope_and_move(page):
+    state = editor(page)
+    urls = []
+    page.on('request', lambda r: urls.append(r.url) if r.method == 'POST' else None)
+    open_fog(page)
+    state['data']['parties'] = PARTIES
+    state['data']['fog_version'] += 1
+    page.click('#retry-map-load')
+    pw.expect(page.locator('.party-chip')).to_have_count(2)
+    pw.expect(page.locator('.party-chip').first).to_have_attribute('aria-checked', 'true')
+    pw.expect(page.locator('.party-marker')).to_have_count(1)            # only parties with a location here
+    assert page.locator('#party-name').input_value() == 'Heroes'
+    page.locator('#viewport').focus()
+    page.keyboard.press('2')
+    page.wait_for_function("document.querySelector('#toast').textContent.includes('active party')")
+    assert ('/api/maps/1/parties/active', {'party': 2}) in state['posts']
+    page.check('#party-scope-all')
+    page.click('#btn-reveal-all')
+    page.wait_for_function("document.querySelector('#toast').textContent.includes('Reveal all')")
+    assert any(url.endswith('/api/maps/1/reveal-all?scope=all') for url in urls)
+    page.click('#party-move')
+    page.locator('#viewport').click(position={'x': 200, 'y': 300})
+    page.wait_for_function("document.querySelector('#toast').textContent.includes('moved')")
+    path, body = state['posts'][-1]
+    assert path == '/api/maps/1/parties/1/move' and set(body) == {'x', 'y'}
+    assert not state['errors']
