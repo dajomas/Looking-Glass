@@ -115,6 +115,49 @@ def create_campaign(ctx: CtxDep, user: CsrfUserDep,
     return _back(f"/campaigns/{cid}", ok="Campaign created")
 
 
+@router.post("/campaigns/restore")
+async def restore_as_new_campaign(ctx: CtxDep, user: CsrfUserDep, backup: Annotated[UploadFile, File()],
+                                  name: Annotated[str, Form(max_length=120)] = ""):
+    """Restore a campaign backup into a brand-new campaign owned by the user.
+
+    Nothing existing is replaced, so there is no preview, confirmation or recovery
+    backup: the campaign is created and filled in one transaction, and a failure
+    leaves no campaign and no files behind.
+    """
+    import zipfile
+    if not rbac.can_create_campaign(user):
+        raise Forbidden()
+    raw = await _read_upload(ctx, backup)
+    limit = int(ctx.settings.section("storage")["max_upload_mb"]) * 1024 * 1024
+    created_files = []
+    try:
+        with ctx.db.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            campaign_id = campaigns_repo.create(conn, "Restoring backup", "", user["id"])
+            campaign_backup.restore_campaign(conn, campaign_id, ctx.settings.maps_dir, raw, limit, created_files)
+            restored = conn.execute("SELECT name FROM campaigns WHERE id=?", (campaign_id,)).fetchone()["name"]
+            final = " ".join(name.split()) or restored
+            if not name.strip() and conn.execute("SELECT 1 FROM campaigns WHERE name=? AND id<>?",
+                                                 (restored, campaign_id)).fetchone():
+                final = f"{restored[:108]} (restored)"  # tell it apart from the campaign it came from
+            conn.execute("UPDATE campaigns SET name=? WHERE id=?", (final, campaign_id))
+            if conn.execute("PRAGMA foreign_key_check").fetchone():
+                raise ValueError("Invalid restored references")
+    except (ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError, zipfile.BadZipFile, RuntimeError, OverflowError) as exc:
+        for path in created_files:
+            images.delete_map_image(ctx.settings.maps_dir, path)
+        reason = campaign_backup.failure_reason(exc)
+        log.warning("Restoring a backup as a new campaign failed: %s", reason, exc_info=True)
+        return _back("/", err=f"Restore failed: {reason}. No campaign was created")
+    except BaseException:
+        for path in created_files:
+            images.delete_map_image(ctx.settings.maps_dir, path)
+        raise
+    log.info("Backup restored as new campaign %s (%s) by user %s", campaign_id, final, user["id"])
+    return _back(f"/campaigns/{campaign_id}", ok=f"Backup restored as the new campaign “{final}”. "
+                 "It is not shown to players; add viewers and connect Scrying Glass as needed.")
+
+
 @router.post("/campaigns/{campaign_id}/update")
 async def update_campaign(ctx: CtxDep, user: CsrfUserDep, campaign_id: int,
                           name: Annotated[str, Form(min_length=1, max_length=120)],

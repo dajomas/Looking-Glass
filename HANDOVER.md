@@ -183,3 +183,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [I15: Scrying Glass setup display names, version 2.9.0 (2026-12-17)](docs/handover/122-i15-scrying-glass-setup-display-names-2026-12-17.md)
 - [Release 3.0.0 (2026-12-17)](docs/handover/123-release-3-0-0-2026-12-17.md)
 - [I16: labyrinth mode, version 3.1.0 (2026-12-18)](docs/handover/124-i16-labyrinth-mode-2026-12-18.md)
+- [I17: restore a backup as a new campaign, version 3.3.0 (2026-12-20)](docs/handover/125-i17-restore-as-new-campaign-2026-12-20.md)

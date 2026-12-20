@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.3.0 — 2026-12-20
+
+### Added
+
+- I17: **Restore a backup as a new campaign** on the Campaigns page. It
+  creates a new campaign, owned by you, from a backup ZIP, with the backup's
+  name (plus " (restored)" when that name is taken) or a name you type. No
+  existing campaign changes, and a failed restore creates nothing.
+
 ## 3.2.1 — 2026-12-19
 
 ### Fixed

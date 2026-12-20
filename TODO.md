@@ -95,6 +95,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I14. Scrying Glass: per-campaign connection by token](docs/todo/022-scrying-glass-integration-2026-12-15.md#i14-per-campaign-connection-by-token) — closed; built in 2.3.0, aligned with the Scrying Glass API v1 in 2.3.3 ([handover 114](docs/handover/114-i14-per-campaign-scrying-glass-connection-2026-12-15.md)), accepted 2026-12-15
 - [I15. Scrying Glass: setup display names (SG-TODO-046)](docs/handover/122-i15-scrying-glass-setup-display-names-2026-12-17.md) — closed; built in 2.9.0, accepted 2026-12-17
 - [I16. Labyrinth mode: only the last X uncovered areas stay uncovered](docs/todo/025-labyrinth-mode-2026-12-18.md) — built in 3.1.0 ([handover 124](docs/handover/124-i16-labyrinth-mode-2026-12-18.md)), off choice for dimmed areas in 3.2.0, player fit with dimmed areas in 3.2.1 — closed; accepted 2026-12-20
+- [I17. Restore a backup as a new campaign from the Campaigns page](docs/handover/125-i17-restore-as-new-campaign-2026-12-20.md) — closed; built in 3.3.0, accepted 2026-12-20
 
 ## Preservation
 

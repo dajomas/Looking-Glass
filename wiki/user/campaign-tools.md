@@ -129,6 +129,24 @@ Keep backups private: they contain the whole map and all DM notes, and they are
 not encrypted. A campaign backup does not replace a backup of the whole
 installation ([Operations](../technical/operations.md#backups)).
 
+### Restore as a new campaign
+
+On the **Campaigns** page, **Restore a backup as a new campaign** creates a new
+campaign from a backup ZIP; no existing campaign changes, so there is no
+preview or confirmation. Choose the ZIP, optionally type a name, and press
+**Restore as new campaign**.
+
+- Without a name the campaign gets the name from the backup; if a campaign
+  with that name exists, " (restored)" is added.
+- You become the owner. Players, viewers and a Scrying Glass token are not in a
+  backup: add viewers and connect Scrying Glass afterwards. The new campaign is
+  not shown to anyone until you show a map.
+- If the backup cannot be restored, the page names the reason and no campaign
+  is created.
+- Any admin or superadmin can do this, like creating a campaign. Uploads
+  through a reverse proxy need its upload limit raised (see
+  [Deployment](../technical/deployment.md)).
+
 ## Duplication
 
 See [Campaigns and maps](campaigns-and-maps.md#copying-maps-and-campaigns).
