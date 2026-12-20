@@ -9,7 +9,7 @@
 | `<data_dir>/cache/` | Rendered player images, DM overlays and arrow images (disposable) |
 | `<data_dir>/recovery/` | Recovery backups saved before each campaign restore (kept until removed by hand) |
 
-The database schema has 22 steps. The current step is recorded in the
+The database schema has 23 steps. The current step is recorded in the
 `schema_version` table; start-up applies any missing steps in order.
 
 Images are stored under generated file names. The `maps/` directory must never
@@ -42,14 +42,15 @@ be served directly: artwork is only delivered through authorised routes.
 (`wall_offset_x/y`, `wall_scale_x/y`), `doors_block`, the walls source
 description, `walls_version`, `fog_version`, `cache_token` (incarnation and
 artwork identity), arrow colours and visibility flags (admin, viewer, viewer
-portal and secret exceptions), passage marker and label flags, and
-`room_notes_version`.
+portal and secret exceptions), passage marker and label flags,
+`room_notes_version`, and labyrinth mode (`labyrinth_enabled`,
+`labyrinth_size`, `labyrinth_explored`).
 
 | Table | Content |
 |---|---|
 | `walls` | Segments in source coordinates: `x1, y1, x2, y2`, `kind`, `blocks`, and `passage` (JSON with the portal or secret-door design) |
 | `map_wall_type_settings` | Wall types disabled for area calculation |
-| `fog_ops` | Ordered fog operations: `reveal`, `hide` (with point), `reveal_all`, `hide_all`; author and time |
+| `fog_ops` | Ordered fog operations: `reveal`, `hide` (with point), `reveal_all`, `hide_all`; author and time. In labyrinth mode the replay keeps only the last N distinct revealed areas visible; nothing extra is stored per operation |
 | `map_fog_snapshots` | The operations as they were when the map was last shown, for **Restore saved reveals** |
 | `door_runtime_states` | Current lock state of doors that differ from their design |
 | `passage_runtime_states` | Current state of individual portal entries and discovered secrets |
@@ -79,7 +80,7 @@ Triggers keep endpoints and destinations inside one campaign.
 | Table | Content |
 |---|---|
 | `double_reveal_maps` | Alternate artwork file per map |
-| `double_reveal_rooms` | Configured rooms: area key, anchor, destination map, whether the true appearance is shown |
+| `double_reveal_rooms` | Configured rooms: area key, anchor, destination map, whether the true appearance is shown, and `labyrinth_revert` (return to the initial look when covered in labyrinth mode) |
 | `double_reveal_history` | Appearance changes for **Undo appearance change** |
 
 ### Maintenance

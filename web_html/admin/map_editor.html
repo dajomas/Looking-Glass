@@ -74,6 +74,23 @@
       </label>
       <p id="portal-cycle-status" class="small" role="status">Waiting for current arrow image</p>
     </fieldset>
+    <fieldset id="labyrinth-controls" class="portal-cycle-controls labyrinth-controls"><legend>Labyrinth mode</legend>
+      <label class="check wrap-check"><input id="labyrinth-enabled" type="checkbox"> <span>Only the last areas stay uncovered</span></label>
+      <label>Areas that stay uncovered <input id="labyrinth-size" type="number" min="1" max="99" step="1" value="3"></label>
+      <label class="check wrap-check"><input id="labyrinth-explored" type="checkbox"> <span>Players see areas seen before, dimmed</span></label>
+      <button id="labyrinth-save" type="button">Apply</button>
+      <p id="labyrinth-status" class="small" role="status"></p>
+      <dialog id="labyrinth-off-dialog" aria-labelledby="labyrinth-off-text">
+        <form method="dialog">
+          <p id="labyrinth-off-text"></p>
+          <div class="btn-row">
+            <button value="hide">Hide them</button>
+            <button value="reveal">Reveal them</button>
+            <button value="cancel">Cancel</button>
+          </div>
+        </form>
+      </dialog>
+    </fieldset>
     <label class="check"><input id="show-preview" type="checkbox"> Player preview (opaque fog)</label>
     <p class="small"><span id="op-count">{{ op_count }}</span> fog actions recorded</p>
       </div>
@@ -323,10 +340,10 @@
 <script src="/static/js/scrying_glass_room.js?v=scrying-display-1"></script>
 <script src="/static/js/room_notes.js?v=scrying-changes-2"></script>
 <script src="/static/js/room_overview.js?v=scrying-display-1"></script>
-<script src="/static/js/double_reveal_markers.js?v=double-fog-1"></script>
-<script src="/static/js/double_reveal.js?v=double-fog-1"></script>
+<script src="/static/js/double_reveal_markers.js?v=labyrinth-1"></script>
+<script src="/static/js/double_reveal.js?v=labyrinth-1"></script>
 <script src="/static/js/admin_wall_renderer.js?v=wall-render-split-1"></script>
-<script src="/static/js/admin_map_editor.js?v=wall-render-split-1"></script>
+<script src="/static/js/admin_map_editor.js?v=labyrinth-2"></script>
 <script src="/static/js/wall_source_library.js?v=empty-source-8"></script>
 <script src="/static/js/sidebar_sections.js?v=sidebar-accordion-1"></script>
 {% endblock %}

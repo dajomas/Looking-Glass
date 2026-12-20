@@ -12,6 +12,7 @@ from looking_glass.db import Database
 from looking_glass.repositories import fog_ops as fog_repo, maps as maps_repo
 from looking_glass.services.fog import MapSpec
 from looking_glass.services.map_display import checkpoint_if_active
+from looking_glass.services import labyrinth
 
 
 class BadRequest(Exception):
@@ -44,7 +45,7 @@ def action(engine,tmp_path):
         return MapSpec.from_row(maps_repo.get(c,mid),tmp_path),segs,fog_repo.list_for_map(c,mid)
     namespace=dict(__package__='looking_glass.web.admin',BadRequest=BadRequest,
         map_for_manage=manage,fog_inputs=inputs,fog_repo=fog_repo,maps_repo=maps_repo,
-        checkpoint_if_active=checkpoint_if_active,notify=SimpleNamespace(map_changed=changed),
+        checkpoint_if_active=checkpoint_if_active,notify=SimpleNamespace(map_changed=changed),labyrinth=labyrinth,
         _map_payload=lambda ctx,c,mid:dict(maps_repo.get(c,mid)))
     path=Path(__file__).parents[1]/'looking_glass/web/admin/api.py'
     tree=ast.parse(path.read_text())

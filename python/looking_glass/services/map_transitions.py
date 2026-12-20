@@ -107,7 +107,18 @@ def travel(conn,ctx,campaign_id,user_id,data):
     if info["needs_override"] and not data["override"]: raise ValueError("Secret, blocked or approval-required passage needs explicit DM approval.")
     if info["warning"] and not data["allow_large_reveal"]: raise ValueError("Arrival may reveal a large area. Explicit confirmation is required.")
     checkpoint(conn,source["map_id"])
-    if source["arrival"]=="area": fog_ops.add(conn,target["map_id"],"reveal",target["x"],target["y"],user_id)
+    if source["arrival"]=="area":
+        before=fog_ops.list_for_map(conn,target["map_id"])
+        fog_ops.add(conn,target["map_id"],"reveal",target["x"],target["y"],user_id)
+        if before.labyrinth:  # I16: rooms that leave the destination's window may revert
+            from .fog import MapSpec
+            from .labyrinth import revert_rooms
+            from .wall_type_settings import boundary_segments,disabled_for_map
+            from ..repositories import walls
+            target_map=maps.get(conn,target["map_id"])
+            tspec=MapSpec.from_row(target_map,ctx.settings.maps_dir)
+            tsegs=boundary_segments(walls.list_for_map(conn,target["map_id"]),disabled_for_map(conn,target_map))
+            revert_rooms(conn,ctx.fog,tspec,tsegs,before)
     maps.bump_fog(conn,target["map_id"])
     checkpoint(conn,target["map_id"])
     campaigns.set_active_map(conn,campaign_id,target["map_id"])

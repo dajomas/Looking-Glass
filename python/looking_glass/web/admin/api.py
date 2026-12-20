@@ -8,7 +8,7 @@ from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from ...services import room_notes, scrying_glass, scrying_glass_connection, scrying_glass_history
+from ...services import labyrinth, room_notes, scrying_glass, scrying_glass_connection, scrying_glass_history
 from ...repositories import campaigns as campaigns_repo
 from ...repositories import fog_ops as fog_repo
 from ...repositories import maps as maps_repo
@@ -78,6 +78,8 @@ def _map_payload(ctx, conn, map_id: int) -> dict:
                         "doors_block": bool(m["doors_block"])},
         "walls": walls,
         "op_count": fog_repo.count(conn, map_id),
+        # I16: the setting and, in labyrinth mode, how many areas are visible / previously seen.
+        "labyrinth": {**labyrinth.settings(m), "state": labyrinth.summary(ctx.fog, spec, boundary, ops)},
         "is_active": campaign["active_map_id"] == map_id,
         "live_viewers": ctx.hub.viewer_count(m["campaign_id"]),
     }
@@ -106,6 +108,42 @@ async def fog_mask(ctx: CtxDep, user: UserDep, map_id: int):
     return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
+@router.get("/maps/{map_id}/labyrinth.png")
+async def labyrinth_overlay(ctx: CtxDep, user: UserDep, map_id: int):
+    """I16: DM-only tint of areas seen before in labyrinth mode (transparent elsewhere)."""
+    with ctx.db.connect() as conn:
+        map_for_manage(conn, user, map_id)
+        spec, segs, ops = fog_inputs(ctx, conn, map_id)
+    png = await asyncio.to_thread(ctx.fog.labyrinth_png, spec, segs, ops)
+    return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+class LabyrinthIn(BaseModel):
+    enabled: bool
+    size: int = Field(ge=labyrinth.MIN_SIZE, le=labyrinth.MAX_SIZE)
+    explored: bool = False
+    # Turning off: the areas seen before (dimmed for players) are hidden (default) or revealed.
+    seen: Literal["hide", "reveal"] = "hide"
+
+
+@router.post("/maps/{map_id}/labyrinth")
+async def set_labyrinth(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: LabyrinthIn):
+    """I16: labyrinth mode on or off, its size and the dimmed view for players. Off keeps the map as it is."""
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        map_for_manage(conn, user, map_id)
+        spec, segs, ops = fog_inputs(ctx, conn, map_id)
+        try:
+            reverted = labyrinth.update(conn, ctx.fog, spec, segs, map_id, body.enabled, body.size, body.explored,
+                                        user["id"], reveal_seen=body.seen == "reveal")
+        except ValueError as exc:
+            raise BadRequest(str(exc)) from None
+        checkpoint_if_active(conn, map_id)
+        payload = {**_map_payload(ctx, conn, map_id), "reverted_rooms": reverted}
+    await notify.map_changed(ctx, map_id, "fog")
+    return payload
+
+
 @router.get("/maps/{map_id}/viewer-preview")
 async def viewer_preview(ctx: CtxDep, user: UserDep, map_id: int):
     """Exactly what the players get for this map."""
@@ -120,8 +158,8 @@ async def _fog_op(ctx, user, map_id: int, op: str, point: Point | None = None) -
     info: dict = {}
     with ctx.db.connect() as conn:
         map_for_manage(conn, user, map_id)
+        spec, segs, ops = fog_inputs(ctx, conn, map_id)
         if point is not None:
-            spec, segs, ops = fog_inputs(ctx, conn, map_id)
             if not (0 <= point.x < spec.width and 0 <= point.y < spec.height):
                 raise BadRequest("Point is outside the map.")
             area = await asyncio.to_thread(ctx.fog.area_map, spec, segs)
@@ -130,6 +168,10 @@ async def _fog_op(ctx, user, map_id: int, op: str, point: Point | None = None) -
                 raise BadRequest("No open area at that point (clicked on a wall?).")
             info = {"area_fraction": round(res.fraction, 4), "leak_warning": res.leak_warning}
             revealed = res.label in ctx.fog.revealed_labels(area, ops)
+            if op == "reveal" and revealed and ops.labyrinth:
+                # Labyrinth mode (I16): revealing a visible area moves it to the newest place.
+                state = ctx.fog.labyrinth_state(area, ops, ops.labyrinth)
+                revealed = not state.all_mode and bool(state.window) and next(reversed(state.window)) == res.label
             if (op == "reveal" and revealed) or (op == "hide" and not revealed):
                 return {**_map_payload(ctx, conn, map_id), **info, "changed": False}
 
@@ -138,6 +180,7 @@ async def _fog_op(ctx, user, map_id: int, op: str, point: Point | None = None) -
                 raise BadRequest("Nothing to undo.")
         else:
             fog_repo.add(conn, map_id, op, point.x if point else None, point.y if point else None, user["id"])
+            labyrinth.revert_rooms(conn, ctx.fog, spec, segs, ops)
         maps_repo.bump_fog(conn, map_id)
         checkpoint_if_active(conn, map_id)
         payload = {**_map_payload(ctx, conn, map_id), **info}
@@ -335,6 +378,7 @@ async def reveal_door_arrow(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: D
         if res.label in ctx.fog.revealed_labels(area, ops):
             return {**_map_payload(ctx, conn, map_id), "area_fraction": round(res.fraction,4), "leak_warning": res.leak_warning}
         fog_repo.add(conn, map_id, "reveal", *target, user["id"])
+        labyrinth.revert_rooms(conn, ctx.fog, spec, segs, ops)
         maps_repo.bump_fog(conn, map_id)
         checkpoint_if_active(conn, map_id)
         payload = {**_map_payload(ctx, conn, map_id), "area_fraction": round(res.fraction, 4),

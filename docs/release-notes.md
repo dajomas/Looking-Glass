@@ -10,6 +10,45 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.2.1 — 2026-12-19
+
+### Fixed
+
+- With **Players see areas seen before, dimmed** on, the player screen's
+  automatic fit and **F** framed only the uncovered areas, cutting off dimmed
+  areas around them. The fit now covers the dimmed areas too.
+
+## 3.2.0 — 2026-12-18
+
+### Added
+
+- Turning labyrinth mode off while players see dimmed areas now asks whether
+  those areas are hidden (as before) or revealed; revealed, they stay
+  uncovered along with the current areas.
+
+## 3.1.0 — 2026-12-18
+
+### Added
+
+- I16: labyrinth mode, per map (Fog panel). Only the last N uncovered areas
+  (1–99, default 3) stay uncovered for the players; uncovering one more covers
+  the oldest again.
+  - Revealing a visible area makes it the newest again.
+  - Hide takes an area out; Reveal all lasts until the next reveal; Reset
+    starts over.
+  - The DM sees areas seen before tinted purple. Players see full fog there,
+    or, as an option, those areas dimmed in grey.
+  - Turning the mode off keeps the map as it is.
+  - Double-reveal rooms can be set to return to their initial look when
+    covered (badge ↺); that revert is undoable with Undo appearance change.
+- Schema step 23: three map columns and one double-reveal room column. Older
+  backups restore with labyrinth mode off.
+
+### Changed
+
+- Checkbox labels that may wrap (`label.check.wrap-check`) stay inside narrow
+  panels.
+
 ## 3.0.0 — 2026-12-17
 
 Release of the work in 2.0.1 to 2.9.1 for `main`. The changes are listed in

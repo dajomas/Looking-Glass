@@ -38,6 +38,18 @@ class FogOp:
     y: float | None = None
 
 
+class FogOps(list):
+    """A map's ordered fog operations. ``labyrinth`` is N in labyrinth mode (I16), else None.
+
+    The replay (``FogEngine.revealed_labels``) keeps only the last N distinct areas
+    uncovered when it is set; a plain list replays normally.
+    """
+
+    def __init__(self, ops=(), labyrinth=None):
+        super().__init__(ops)
+        self.labyrinth = labyrinth
+
+
 @dataclass(slots=True)
 class WallSet:
     """One importable set of walls (usually one Foundry scene)."""

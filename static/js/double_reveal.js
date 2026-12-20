@@ -70,6 +70,7 @@
       $("double-enabled").checked = !!selected?.revision;
       $("double-destination").replaceChildren(new Option("No destination", ""), ...data.maps.map(m=>new Option(m.name,String(m.id))));
       $("double-destination").value = selected?.destination_map_id ? String(selected.destination_map_id) : "";
+      if ($("double-labyrinth-revert")) $("double-labyrinth-revert").checked = !!selected?.labyrinth_revert;
       $("double-true").disabled = !selected?.revision || !!selected?.true_active || !selected?.valid_geometry;
       $("double-initial").disabled = !selected?.revision || !selected?.true_active || !selected?.valid_geometry;
       $("double-travel").disabled = !selected?.revision || !selected?.true_active || !selected?.revealed || !selected?.destination_map_id || data.active_map_id!==mapId || !selected?.valid_geometry;
@@ -78,7 +79,7 @@
       for (const r of data.rooms) {
         const row = document.createElement("div"), button = document.createElement("button");
         button.type="button";
-        button.textContent = `${r.name || `Room ${Math.round(r.x)}, ${Math.round(r.y)}`}: ${r.true_active ? "true" : "initial"}${r.valid_geometry ? "" : " — geometry changed (inactive)"}`;
+        button.textContent = `${r.name || `Room ${Math.round(r.x)}, ${Math.round(r.y)}`}: ${r.true_active ? "true" : "initial"}${r.labyrinth_revert ? " · reverts in labyrinth" : ""}${r.valid_geometry ? "" : " — geometry changed (inactive)"}`;
         button.onclick=()=>run(()=>select(r.x,r.y)); button.disabled=!r.valid_geometry;
         row.append(button);
         if (!r.valid_geometry) {
@@ -123,7 +124,8 @@
       const enabled=$("double-enabled").checked;
       if(!enabled && selected.revision && !confirm("Disable double reveal for this room? It will return to its initial artwork and its appearance history will be removed."))return;
       mutate(()=>LGApi.post(`${base}/room`,{...stamp(),x:selected.x,y:selected.y,revision:selected.revision,
-        enabled,destination_map_id:Number($("double-destination").value)||null}));
+        enabled,destination_map_id:Number($("double-destination").value)||null,
+        labyrinth_revert:!!$("double-labyrinth-revert")?.checked}));
     };
     function appearance(active) {
       if(!selected)return;

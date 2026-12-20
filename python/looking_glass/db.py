@@ -460,6 +460,13 @@ MIGRATIONS: list[str] = [
         paired_at        TEXT NOT NULL DEFAULT (datetime('now'))
     );
     """,
+    # 23: I16 — labyrinth mode per map: only the last N uncovered areas stay uncovered.
+    """
+    ALTER TABLE maps ADD COLUMN labyrinth_enabled INTEGER NOT NULL DEFAULT 0 CHECK(labyrinth_enabled IN (0,1));
+    ALTER TABLE maps ADD COLUMN labyrinth_size INTEGER NOT NULL DEFAULT 3 CHECK(labyrinth_size BETWEEN 1 AND 99);
+    ALTER TABLE maps ADD COLUMN labyrinth_explored INTEGER NOT NULL DEFAULT 0 CHECK(labyrinth_explored IN (0,1));
+    ALTER TABLE double_reveal_rooms ADD COLUMN labyrinth_revert INTEGER NOT NULL DEFAULT 0 CHECK(labyrinth_revert IN (0,1));
+    """,
 ]
 
 

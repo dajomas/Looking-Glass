@@ -29,6 +29,7 @@ class Configure(Stamp):
     revision: int = Field(ge=0)
     enabled: bool = Field(strict=True)
     destination_map_id: int | None = Field(default=None, gt=0)
+    labyrinth_revert: bool = False  # I16: return to the initial look when it leaves the labyrinth window
 
 class Appearance(Stamp):
     area_key: str = Field(min_length=64, max_length=64)
@@ -80,7 +81,7 @@ def get_room(ctx: CtxDep, user: UserDep, map_id: int, x: float, y: float):
         result = snapshot(ctx, conn, map_id)
         selected = next((r for r in result["rooms"] if r["area_key"] == key), None)
         result["selected"] = selected or dict(area_key=key, x=x, y=y, revision=0, true_active=0,
-            destination_map_id=None, name="", revealed=label in ctx.fog.revealed_labels(area, ops), valid_geometry=True)
+            destination_map_id=None, labyrinth_revert=0, name="", revealed=label in ctx.fog.revealed_labels(area, ops), valid_geometry=True)
         return result
 
 
@@ -194,7 +195,8 @@ async def configure_room(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: Conf
         conn.execute("BEGIN IMMEDIATE")
         try:
             _, spec, segs, _ = checked(ctx, conn, user, map_id, body)
-            service.configure(conn, spec, ctx.fog.area_map(spec, segs), body.x, body.y, body.revision, body.enabled, body.destination_map_id)
+            service.configure(conn, spec, ctx.fog.area_map(spec, segs), body.x, body.y, body.revision, body.enabled,
+                              body.destination_map_id, body.labyrinth_revert)
         except ValueError as exc: raise BadRequest(str(exc))
         result = snapshot(ctx, conn, map_id)
     await notify.map_changed(ctx, map_id, "appearance")

@@ -149,7 +149,7 @@ def test_invalid_background_backups_are_rejected_without_changes(env, case):
     elif case == "bad_flag":
         raw = rewrite(with_bg, lambda d: d["campaign"].update(background="yes"))
     elif case == "legacy_with_background":
-        raw = rewrite(with_bg, lambda d: d.update(schema=18))
+        raw = rewrite(with_bg, lambda d: (d.update(schema=18), older(d)))
     else:
         out = io.BytesIO()
         with zipfile.ZipFile(io.BytesIO(with_bg)) as src, zipfile.ZipFile(out, "w") as dst:
@@ -167,7 +167,7 @@ def test_invalid_background_backups_are_rejected_without_changes(env, case):
 def test_legacy_schema_18_backup_restores_and_clears_background(env):
     db, maps, _ = env
     with db.connect() as c:
-        raw = rewrite(export_campaign(c, 1, maps), lambda d: (d.update(schema=18), d["campaign"].pop("background")))
+        raw = rewrite(export_campaign(c, 1, maps), lambda d: (d.update(schema=18), d["campaign"].pop("background"), older(d)))
     set_bg(db, maps, cid=2)
     with db.connect() as c:
         assert inspect_campaign(c, 2, raw, 10**8)["schema"] == 18
@@ -208,3 +208,12 @@ def test_readiness_reports_a_missing_background(env):
     finding = [f for f in report["findings"] if f["code"] == "background_unreadable"]
     assert finding and finding[0]["severity"] == "error" and finding[0]["url"] == "/campaigns/1#campaign-background"
     assert not report["size_complete"]
+
+
+def older(data):
+    """Remove what later schemas added (labyrinth mode, schema 23) from a downgraded backup."""
+    for row in data["tables"]["maps"]:
+        for key in ("labyrinth_enabled", "labyrinth_size", "labyrinth_explored"):
+            row.pop(key, None)
+    for row in data["tables"].get("double_reveal_rooms", []):
+        row.pop("labyrinth_revert", None)

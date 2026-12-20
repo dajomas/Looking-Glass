@@ -76,6 +76,8 @@ def test_upgrade_preserves_every_existing_column_and_is_idempotent(schema17):
         assert generations(conn) == [0, 0]
         for row in after['maps']:
             row.pop('room_notes_version')
+            # schema step 23 (I16): upgraded maps are not in labyrinth mode
+            assert [row.pop(k) for k in ('labyrinth_enabled', 'labyrinth_size', 'labyrinth_explored')] == [0, 3, 0]
         for row in after['campaigns']:  # schema step 19 (I7): no background on upgraded campaigns
             assert [row.pop(k) for k in ('background_file', 'background_width', 'background_height',
                                          'background_version', 'scrying_glass_hint')] == [None, None, None, 0, None]

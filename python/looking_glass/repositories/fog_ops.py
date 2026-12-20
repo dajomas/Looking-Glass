@@ -1,11 +1,17 @@
 import sqlite3
 
-from ..services.wall_model import FogOp
+from ..services.wall_model import FogOp, FogOps
 
 
-def list_for_map(conn: sqlite3.Connection, map_id: int) -> list[FogOp]:
+def labyrinth_size(conn: sqlite3.Connection, map_id: int) -> int | None:
+    """N when the map is in labyrinth mode (I16), else None."""
+    row = conn.execute("SELECT labyrinth_enabled, labyrinth_size FROM maps WHERE id = ?", (map_id,)).fetchone()
+    return int(row[1]) if row is not None and row[0] else None
+
+
+def list_for_map(conn: sqlite3.Connection, map_id: int) -> FogOps:
     rows = conn.execute("SELECT op, x, y FROM fog_ops WHERE map_id = ? ORDER BY id", (map_id,)).fetchall()
-    return [FogOp(r["op"], r["x"], r["y"]) for r in rows]
+    return FogOps((FogOp(r["op"], r["x"], r["y"]) for r in rows), labyrinth_size(conn, map_id))
 
 
 def count(conn: sqlite3.Connection, map_id: int) -> int:

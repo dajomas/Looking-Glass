@@ -176,3 +176,8 @@ form[aria-busy="true"] { cursor: progress; }
 /* Campaign page: Scrying Glass connection status */
 .sg-status-ok { color: var(--ok, #2ecc71); }
 .sg-status-rejected, .sg-status-forbidden, .sg-status-unreachable, .sg-status-error { color: var(--err); }
+
+/* A checkbox label that may wrap in a narrow panel (label.check does not wrap). */
+label.check.wrap-check { white-space: normal; align-items: flex-start; min-width: 0; }
+label.check.wrap-check > input { flex: none; margin-top: .15rem; }
+label.check.wrap-check > span { flex: 1 1 0; min-width: 0; }

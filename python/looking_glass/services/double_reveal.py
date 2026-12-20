@@ -63,7 +63,7 @@ def listing(conn, engine, spec, segments, ops):
         can_undo=bool(conn.execute("SELECT 1 FROM double_reveal_history WHERE map_id=? LIMIT 1", (spec.id,)).fetchone()))
 
 
-def configure(conn, spec, area, x, y, revision, enabled, destination):
+def configure(conn, spec, area, x, y, revision, enabled, destination, labyrinth_revert=False):
     _, key = locate(area, spec, x, y)
     row = conn.execute("SELECT * FROM double_reveal_rooms WHERE map_id=? AND area_key=?", (spec.id, key)).fetchone()
     if revision != (row["revision"] if row else 0):
@@ -78,10 +78,11 @@ def configure(conn, spec, area, x, y, revision, enabled, destination):
     else:
         if not conn.execute("SELECT 1 FROM double_reveal_maps WHERE map_id=?", (spec.id,)).fetchone():
             raise ValueError("Upload an alternate full-map image first.")
-        conn.execute("""INSERT INTO double_reveal_rooms(map_id,area_key,x,y,destination_map_id)
-            VALUES(?,?,?,?,?) ON CONFLICT(map_id,area_key) DO UPDATE SET
-            destination_map_id=excluded.destination_map_id,revision=double_reveal_rooms.revision+1""",
-            (spec.id, key, x, y, destination))
+        conn.execute("""INSERT INTO double_reveal_rooms(map_id,area_key,x,y,destination_map_id,labyrinth_revert)
+            VALUES(?,?,?,?,?,?) ON CONFLICT(map_id,area_key) DO UPDATE SET
+            destination_map_id=excluded.destination_map_id,labyrinth_revert=excluded.labyrinth_revert,
+            revision=double_reveal_rooms.revision+1""",
+            (spec.id, key, x, y, destination, int(bool(labyrinth_revert))))
     return key
 
 
