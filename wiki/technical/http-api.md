@@ -64,6 +64,7 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `POST /campaigns/{id}/duplicate` | Clean campaign copy |
 | `POST /campaigns/{id}/backup` | Download a campaign backup ZIP |
 | `POST /campaigns/{id}/restore/inspect`, `/restore` | Inspect and restore a backup |
+| `POST /campaigns/restore` | Multipart `backup` and optional `name`: restore a backup into a new campaign owned by the user (admin or superadmin) |
 | `GET /campaigns/{id}/recovery/{name}` | Download a retained recovery backup |
 | `GET /campaigns/{id}/readiness`, `/readiness/maps/{map_id}` | Readiness report and inspection |
 | `GET /campaigns/{id}/search`, `/inspect/maps/{map_id}` | Search page and DM inspection |

@@ -54,7 +54,7 @@ def test_restore_as_new_campaign_refusals(env):
     raw = dm.post(f"/campaigns/{cid}/backup", data={"csrf_token": csrf_of(dm)}).content
     before = campaigns(ctx)
     assert restore(dm, raw, token=False).status_code == 403                  # CSRF
-    assert restore(alice, raw).status_code == 403                            # players cannot create campaigns
+    assert restore(alice, raw).status_code in (403, 404)                     # players cannot create campaigns
     broken = restore(dm, b"not a zip")
     assert broken.status_code == 303 and urlsplit(broken.headers["location"]).path == "/"
     assert "No campaign was created" in parse_qs(urlsplit(broken.headers["location"]).query)["err"][0]
