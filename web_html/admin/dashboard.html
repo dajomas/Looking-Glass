@@ -30,5 +30,13 @@
     <label class="grow">Description <input name="description" maxlength="2000"></label>
     <button class="primary" type="submit">Create</button>
   </form>
+  <h3>Restore a backup as a new campaign</h3>
+  <p class="muted">Creates a new campaign from a campaign backup ZIP; no existing campaign changes. You become its owner; players and a Scrying Glass token are not part of a backup.</p>
+  <form method="post" action="/campaigns/restore" enctype="multipart/form-data" class="row-form">
+    {% include "partials/_csrf.html" %}
+    <label class="grow">Campaign backup <input type="file" name="backup" accept=".zip,application/zip" required></label>
+    <label class="grow">Name (optional) <input name="name" maxlength="120" placeholder="Name from the backup"></label>
+    <button type="submit">Restore as new campaign</button>
+  </form>
 </section>
 {% endblock %}
