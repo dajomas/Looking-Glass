@@ -81,13 +81,13 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/maps/{id}` | Editor payload: size, versions, alignment, walls, wall types, arrows, passages, active state |
+| `GET /api/maps/{id}` | Editor payload: size, versions, alignment, walls, wall types, arrows, passages, active state, and `parties` (null, or the active party and each party's slot, name, colour, settings and location on this map) |
 | `GET /api/maps/{id}/image` | Original artwork |
-| `GET /api/maps/{id}/fog.png` | DM fog mask |
+| `GET /api/maps/{id}/fog.png` | DM fog mask (every party together) |
 | `GET /api/maps/{id}/labyrinth.png` | DM tint of areas seen before in labyrinth mode (transparent otherwise) |
 | `POST /api/maps/{id}/labyrinth` | `{enabled, size (1–99), explored, seen ("hide" or "reveal")}`: labyrinth mode; off appends plain hides so the map stays as it is, and with `seen: "reveal"` reveals the areas seen before; returns the map with `reverted_rooms` |
 | `GET /api/maps/{id}/door-arrows.png` | DM arrow overlay |
-| `GET /api/maps/{id}/viewer-preview` | The exact player image |
+| `GET /api/maps/{id}/viewer-preview` | The exact player image (the active party's; `?party=` another party's) |
 | `GET /api/maps/{id}/display-options` | Whether showing this map needs the Restore / Reset choice |
 | `POST /api/campaigns/{id}/active` | Show or blank (JSON variant) |
 | `GET /api/campaigns/{id}/viewer-status` | Synchronization status of connected player screens |
@@ -98,7 +98,12 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | Method and path | Purpose |
 |---|---|
 | `POST /api/maps/{id}/reveal`, `/hide` | Fog operation at `{x, y}` |
-| `POST /api/maps/{id}/reveal-all`, `/reset`, `/undo` | Whole-map operations |
+| `POST /api/maps/{id}/reveal-all`, `/reset`, `/undo` | Whole-map operations; for the active party, `?scope=all` (reveal all and reset) for every party |
+| `POST /api/maps/{id}/parties/split` | `{name?}`: split the party (the first split makes two parties); returns the map |
+| `POST /api/maps/{id}/parties/merge` | `{party, into}`: `party` joins `into` |
+| `POST /api/maps/{id}/parties/active` | `{party}`: the active party |
+| `POST /api/maps/{id}/parties/{party}` | `{name, labyrinth_size, labyrinth_explored}` (null: the map's setting) |
+| `POST /api/maps/{id}/parties/{party}/move` | `{x, y}`: the area there becomes the party's location (a reveal for that party) |
 | `POST /api/maps/{id}/door-arrows` | Arrow colours and visibility flags |
 | `POST /api/maps/{id}/door-arrows/reveal` | Reveal through an arrow |
 | `POST /api/maps/{id}/door-action` | Lock, unlock or discover a door or portal entry |

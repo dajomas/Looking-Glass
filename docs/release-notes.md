@@ -10,6 +10,28 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.4.0 — 2026-12-20
+
+### Added
+
+- I18 (step 1): **Split party.** The Fog panel has a **Parties** box. Split
+  the party into up to three parties, each with its own fog on every map of
+  the campaign; a new party knows everything the party it split from knew.
+  - One party is active (keys 1, 2 and 3). Fog actions, Undo and door and
+    passage reveals are for the active party, and the player screen shows its
+    fog. **Reveal all** and **Reset** can apply to every party instead; a
+    party's own Reset leaves doors and passages as they are.
+  - Your map shows what all parties uncovered, with a circle in each party's
+    colour where it is (only you see them). **Move party** sets a party's
+    location when it went back.
+  - **Join** ends a party; the other party then knows everything both saw.
+  - Per party, in labyrinth mode: its own number of areas and dimmed view
+    (else the map's). Turning labyrinth mode off keeps each party's map as it
+    is; a double-reveal room reverts only once no party has it uncovered.
+  - Backups (schema 24) and session checkpoints keep the parties and each fog
+    step's party; older backups and checkpoints restore as one party.
+  - Party screens, a map per party and scribes follow in later steps.
+
 ## 3.3.0 — 2026-12-20
 
 ### Added

@@ -97,6 +97,42 @@ areas are covered.
 Double-reveal rooms can return to their initial look when they are covered in
 labyrinth mode; see [Double reveal](double-reveal.md#labyrinth-mode).
 
+## Split party
+
+When the party splits up, each group can have its own fog: at most three
+parties per campaign. The **Parties** box at the top of the Fog panel holds
+them.
+
+- **Split the party** turns everyone into **Party 1** and a second party, or
+  (with two parties) splits a third off the active party. Type a name first if
+  you like. A new party knows everything the party it split from knew, on every
+  map of the campaign.
+- One party is **active** (outlined; keys **1**, **2** and **3** pick the party
+  in that colour slot). Everything you do in the fog (reveals, hides, door
+  arrows, passages, Undo) is for the active party only, and the player screen
+  shows the active party's fog.
+- **Reveal all** and **Reset** are for the active party too, unless you tick
+  **Reveal all and Reset apply to every party**. A party's own Reset leaves
+  doors and passages as they are; Reset for every party resets them, as without
+  parties.
+- **Undo** undoes the active party's last action since the last split or join.
+- Your map shows what all parties together have uncovered. A numbered circle
+  in each party's colour marks where it is: the area it uncovered last. Only you
+  see the circles. If a party went back, press **Move party** and click the area
+  where it is now.
+- **Join** (with the party to join chosen next to it) ends the active party:
+  the other party then knows everything both saw. After the last join the
+  campaign has one party again; it keeps its name, and **Split off a party**
+  splits it again.
+- **Active party settings**: its name and, in labyrinth mode, its own number of
+  areas that stay uncovered and whether its players see areas seen before
+  dimmed (empty or **As the map**: the map's setting). Turning labyrinth mode
+  off keeps each party's map as it is.
+- **Open exact player image** shows the active party's view.
+
+Party numbers are never reused within a campaign. Backups and session
+checkpoints keep the parties and their fog.
+
 ## Showing maps to players
 
 The **Players** panel holds:

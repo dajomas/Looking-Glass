@@ -136,8 +136,8 @@ def test_legacy_backup_still_restores(env,schema):
     with zipfile.ZipFile(io.BytesIO(raw)) as old:
         data=json.loads(old.read('campaign.json'));data['schema']=schema
         for name in dr.TABLES:data['tables'].pop(name)
-        for row in data['tables']['maps']:
-            for key in ('labyrinth_enabled','labyrinth_size','labyrinth_explored'):row.pop(key,None)
+        from backup_downgrade import strip_newer
+        strip_newer(data,schema)
         data['tables'].pop('room_note_archives')
         for row in data['tables']['maps']:
             row.pop('room_notes_version')

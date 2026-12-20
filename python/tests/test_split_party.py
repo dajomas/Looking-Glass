@@ -1,0 +1,190 @@
+"""I18 step 1: split party — fog per party, split and merge steps, scopes, backups and checkpoints."""
+import io
+import json
+import zipfile
+
+import pytest
+from PIL import Image
+
+from looking_glass.config import DEFAULTS
+from looking_glass.db import Database
+from looking_glass.repositories import fog_ops as fog_repo
+from looking_glass.services import labyrinth, parties
+from looking_glass.services.fog import FogEngine, MapSpec
+from looking_glass.services.wall_model import Calibration, FogOp, FogOps, WallSegment
+
+W, H, ROOMS = 500, 100, 5          # five rooms of 100 px in a row
+
+
+@pytest.fixture
+def engine(tmp_path):
+    fog = dict(DEFAULTS["fog"], work_max_dim=500, feather_px=0)
+    return FogEngine(fog, dict(DEFAULTS["viewer"], image_format="png"), tmp_path / "cache")
+
+
+@pytest.fixture
+def spec(tmp_path):
+    image = tmp_path / "maps" / "1" / "a.png"
+    image.parent.mkdir(parents=True)
+    Image.new("RGB", (W, H), (200, 40, 40)).save(image)
+    segs = [WallSegment(0, 0, W, 0), WallSegment(0, H, W, H), WallSegment(0, 0, 0, H), WallSegment(W, 0, W, H)]
+    segs += [WallSegment(x, 0, x, H) for x in range(100, W, 100)]
+    return MapSpec(1, W, H, image, Calibration(), True, 1, 1), segs
+
+
+@pytest.fixture
+def db(tmp_path):
+    db = Database(tmp_path / "t.db"); db.migrate()
+    with db.connect() as c:
+        c.execute("INSERT INTO users(id,username,password_hash,role) VALUES(1,'dm','x','admin')")
+        for cid in (1, 2):
+            c.execute("INSERT INTO campaigns(id,name,owner_id) VALUES(?,?,1)", (cid, f"C{cid}"))
+        c.execute("INSERT INTO maps(id,campaign_id,name,image_file,width,height) VALUES(1,1,'M','1/a.png',?,?)", (W, H))
+        c.execute("INSERT INTO maps(id,campaign_id,name,image_file,width,height) VALUES(2,1,'N','1/a.png',?,?)", (W, H))
+    return db
+
+
+def rooms(engine, spec, ops):
+    spec, segs = spec
+    area = engine.area_map(spec, segs)
+    room = {engine.label_at(area, i * 100 + 50, 50): i for i in range(ROOMS)}
+    return {room[label] for label in engine.revealed_labels(area, ops)}
+
+
+def reveal(c, i, party=fog_repo.ACTIVE):
+    fog_repo.add(c, 1, "reveal", i * 100 + 50, 50, 1, party)
+
+
+def test_replay_gives_each_party_its_own_fog(engine, spec):
+    ops = [FogOp("reveal", 50, 50), FogOp("split", party=1), FogOp("split", party=2),
+           FogOp("reveal", 150, 50, 1), FogOp("reveal", 250, 50, 2), FogOp("reveal", 350, 50)]
+    assert rooms(engine, spec, FogOps(ops, view=1)) == {0, 1, 3}        # its own, shared and for-everyone steps
+    assert rooms(engine, spec, FogOps(ops, view=2)) == {0, 2, 3}
+    assert rooms(engine, spec, FogOps(ops, view=None)) == {0, 1, 2, 3}  # the DM: every party together
+    merged = ops + [FogOp("merge", party=1, source=2), FogOp("hide", 50, 50, 1)]
+    assert rooms(engine, spec, FogOps(merged, view=1)) == {1, 2, 3}     # knows everything both saw
+    assert rooms(engine, spec, FogOps(merged, view=None)) == {1, 2, 3}
+
+
+def test_labyrinth_window_per_party_with_its_own_size(engine, spec):
+    ops = [FogOp("split", party=1), FogOp("split", party=2)]
+    ops += [FogOp("reveal", i * 100 + 50, 50, 1) for i in range(4)] + [FogOp("reveal", 450, 50, 2)]
+    assert rooms(engine, spec, FogOps(ops, 2, view=1)) == {2, 3}
+    assert rooms(engine, spec, FogOps(ops, 2, {1: 3}, view=1)) == {1, 2, 3}   # the party's own N overrides the map's
+    assert rooms(engine, spec, FogOps(ops, 2, view=None)) == {2, 3, 4}
+    state = engine.labyrinth_state(engine.area_map(*spec), FogOps(ops, 2, view=1), 2)
+    assert len(state.previously_seen) == 2
+
+
+def test_split_merge_and_active_party(engine, spec, db):
+    with db.connect() as c:
+        reveal(c, 0)
+        assert parties.split(c, 1, 1) == 2              # the group becomes parties 1 and 2
+        # Both maps of the campaign record the split in their history.
+        assert [r[0] for r in c.execute("SELECT op FROM fog_ops WHERE map_id=2")] == ["split", "split"]
+        reveal(c, 1)                                    # the active party (1)
+        parties.set_active(c, 1, 2)
+        reveal(c, 2)
+        assert rooms(engine, spec, fog_repo.list_for_map(c, 1)) == {0, 2}
+        assert rooms(engine, spec, fog_repo.list_for_map(c, 1, 1)) == {0, 1}
+        assert rooms(engine, spec, fog_repo.list_for_map(c, 1, None)) == {0, 1, 2}
+        third = parties.split(c, 1, 1, "Scouts")        # knows what the active party (2) knows
+        assert rooms(engine, spec, fog_repo.list_for_map(c, 1, third)) == {0, 2}
+        with pytest.raises(ValueError):
+            parties.split(c, 1, 1)                      # three at most
+        parties.merge(c, 1, 2, 1, 1)                    # the active party joins party 1
+        assert c.execute("SELECT active_party FROM campaigns WHERE id=1").fetchone()[0] == 1
+        assert rooms(engine, spec, fog_repo.list_for_map(c, 1)) == {0, 1, 2}
+        bar = parties.payload(c, 1, engine, engine.area_map(*spec), fog_repo.list_for_map(c, 1, None))
+        assert [(p["party"], p["slot"], p["name"]) for p in bar["list"]] == [(1, 1, "Party 1"), (3, 3, "Scouts")]
+        assert bar["list"][0]["location"] == [250, 50]   # the newest area it knows (from party 2)
+        assert parties.split(c, 1, 1) == 4              # numbers are never reused; the free slot is reused
+        assert c.execute("SELECT slot FROM campaign_parties WHERE party=4").fetchone()[0] == 2
+
+
+def test_party_reset_keeps_doors_and_undo_stays_after_the_split(db):
+    with db.connect() as c:
+        c.execute("INSERT INTO walls(id,map_id,x1,y1,x2,y2,kind,blocks) VALUES(1,1,100,0,100,100,'unlocked_door',1)")
+        reveal(c, 0)
+        parties.split(c, 1, 1)
+        c.execute("INSERT INTO door_runtime_states(wall_id,kind) VALUES(1,'locked_door')")
+        fog_repo.add(c, 1, "hide_all", None, None, 1)               # the active party only
+        assert c.execute("SELECT COUNT(*) FROM door_runtime_states").fetchone()[0] == 1
+        assert fog_repo.undo(c, 1) and not fog_repo.undo(c, 1)      # never past the split
+        fog_repo.add(c, 1, "hide_all", None, None, 1, None)         # everyone: doors reset too
+        assert c.execute("SELECT COUNT(*) FROM door_runtime_states").fetchone()[0] == 0
+
+
+def test_turning_labyrinth_off_freezes_each_party(engine, spec, db):
+    with db.connect() as c:
+        c.execute("UPDATE maps SET labyrinth_enabled=1,labyrinth_size=1 WHERE id=1")
+        parties.split(c, 1, 1)
+        reveal(c, 0, 1); reveal(c, 1, 1); reveal(c, 3, 2); reveal(c, 4, 2)
+        labyrinth.update(c, engine, spec[0], spec[1], 1, False, 1, False, 1)
+        assert rooms(engine, spec, fog_repo.list_for_map(c, 1, 1)) == {1}
+        assert rooms(engine, spec, fog_repo.list_for_map(c, 1, 2)) == {4}
+
+
+def test_backups_and_checkpoints_keep_the_parties(tmp_path, spec, db):
+    from looking_glass.services.campaign_backup import export_campaign, restore_campaign
+    from looking_glass.services import session_checkpoints as checkpoints
+    maps = tmp_path / "maps"
+    with db.connect() as c:
+        reveal(c, 0)
+        parties.split(c, 1, 1)
+        parties.update(c, 1, 2, "Scouts", 4, True)
+        reveal(c, 1)
+        raw = export_campaign(c, 1, maps)
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        restore_campaign(c, 2, maps, raw, 10**8, [])
+    with db.connect() as c:
+        assert [tuple(r) for r in c.execute("SELECT party,slot,name,labyrinth_size,labyrinth_explored "
+                                            "FROM campaign_parties WHERE campaign_id=2 ORDER BY slot")] == [
+            (1, 1, "Party 1", None, None), (2, 2, "Scouts", 4, 1)]
+        assert tuple(c.execute("SELECT active_party,next_party FROM campaigns WHERE id=2").fetchone()) == (1, 3)
+        new_map = c.execute("SELECT MIN(id) FROM maps WHERE campaign_id=2").fetchone()[0]
+        assert [(r[0], r[1]) for r in c.execute("SELECT op,party FROM fog_ops WHERE map_id=? ORDER BY id", (new_map,))] == [
+            ("reveal", None), ("split", 1), ("split", 2), ("reveal", 1)]
+
+    def downgraded(schema, change=None):
+        out = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(raw)) as src, zipfile.ZipFile(out, "w") as dst:
+            for name in src.namelist():
+                body = src.read(name)
+                if name == "campaign.json":
+                    from backup_downgrade import strip_newer
+                    data = json.loads(body)
+                    if schema < 24:
+                        strip_newer(data, schema); data["schema"] = schema
+                    if change:
+                        change(data)
+                    body = json.dumps(data).encode()
+                dst.writestr(name, body)
+        return out.getvalue()
+
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        restore_campaign(c, 2, maps, downgraded(23), 10**8, [])     # older backups: one group, untagged steps
+        assert c.execute("SELECT COUNT(*) FROM campaign_parties WHERE campaign_id=2").fetchone()[0] == 0
+        c.execute("ROLLBACK")
+
+    def bad_active(data):
+        data["campaign"]["parties"]["active"] = 9
+    with db.connect() as c, pytest.raises(ValueError):
+        c.execute("BEGIN IMMEDIATE")
+        restore_campaign(c, 2, maps, downgraded(24, bad_active), 10**8, [])
+
+    config = dict(DEFAULTS["fog"])
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        saved = checkpoints.create(c, 1, "cp", "", maps, config, 1)
+        parties.merge(c, 1, 2, 1, 1)
+        c.execute("COMMIT")
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        view = checkpoints.preview(c, 1, saved, maps, config)
+        checkpoints.restore(c, 1, saved, maps, config, 1, view["token"])
+        c.execute("COMMIT")
+        assert c.execute("SELECT COUNT(*) FROM campaign_parties WHERE campaign_id=1").fetchone()[0] == 2
+        assert "merge" not in [r[0] for r in c.execute("SELECT op FROM fog_ops WHERE map_id=1")]

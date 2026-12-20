@@ -282,3 +282,20 @@ main.editor.room-panel-collapsed { grid-template-columns: 300px minmax(0,1fr) 48
 .room-list-grid { width: 100%; border-collapse: collapse; }
 .room-list-grid th, .room-list-grid td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 .room-list-grid thead th { position: sticky; top: 0; background: var(--bg-2); }
+
+/* Split party (I18) */
+.party-bar .party-list { display:flex; flex-wrap:wrap; gap:.35rem; }
+.party-chip { display:inline-flex; align-items:center; gap:.35rem; border:2px solid transparent; }
+.party-chip[aria-checked="true"] { border-color:var(--party-colour); box-shadow:0 0 0 1px var(--party-colour); }
+.party-swatch { display:inline-flex; align-items:center; justify-content:center; width:1.3rem; height:1.3rem;
+  border-radius:50%; background:var(--party-colour); color:#111; font-weight:700; font-size:.8rem; }
+.party-bar .btn-row input[type=text] { flex:1 1 8rem; min-width:0; }
+.party-bar:not(.is-split) #party-merge-into { display:none; }
+.party-bar.moving #party-move { outline:2px solid var(--accent, #46c0ff); }
+#party-markers { position:absolute; inset:0; width:100%; height:100%; z-index:6; pointer-events:none; }
+#party-markers[hidden] { display:none !important; }
+.party-marker { position:absolute; display:flex; align-items:center; justify-content:center;
+  width:26px; height:26px; border:2px solid #111; border-radius:50%; font:700 15px/1 sans-serif; color:#111;
+  box-shadow:0 0 0 2px #fff; opacity:.85;
+  transform:translate(-50%,-50%) scale(var(--party-marker-scale,1)); transform-origin:center; }
+.party-marker-active { opacity:1; box-shadow:0 0 0 3px #fff, 0 0 8px 3px #000a; }

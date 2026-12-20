@@ -13,7 +13,7 @@ import io
 import json
 import uuid
 import zipfile
-from . import images, scrying_glass_connection
+from . import images, parties, scrying_glass_connection
 from .backup_room_notes import normalize_backup, validate_room_note_rows
 from ..db import MIGRATIONS
 
@@ -78,7 +78,9 @@ def campaign_payload(conn, campaign_id):
             "campaign": {**{k: campaign[k] for k in ("name", "description", "active_map_id")},
                          "background": bool(campaign["background_file"]),
                          # Where the campaign was linked, never the token (I14).
-                         "scrying_glass_link": scrying_glass_connection.hint_of(conn, campaign_id)}, "tables": {}}
+                         "scrying_glass_link": scrying_glass_connection.hint_of(conn, campaign_id),
+                         # I18: party definitions; fog steps carry their party in fog_ops.
+                         "parties": parties.export(conn, campaign_id)}, "tables": {}}
     for table in TABLES:
         if table in ("maps", "wall_sources"):
             where = "campaign_id=?"
@@ -179,6 +181,7 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         active = data["campaign"]["active_map_id"]
         if active is not None and active not in map_ids:
             raise ValueError("Invalid active map")
+        party_state = parties.validate_backup(data["campaign"]["parties"], tables["fog_ops"])  # I18
         conn.execute("UPDATE campaigns SET active_map_id=NULL WHERE id=?", (campaign_id,))
         conn.execute("DELETE FROM map_transition_travel WHERE campaign_id=?", (campaign_id,))
         conn.execute("DELETE FROM maps WHERE campaign_id=?", (campaign_id,))
@@ -242,6 +245,7 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         conn.execute("UPDATE campaigns SET name=?,description=?,active_map_id=? WHERE id=?", (campaign["name"], campaign["description"], mapping.get(active), campaign_id))
         # A connected target keeps its own connection and token; others get the hint (I14).
         scrying_glass_connection.set_hint(conn, campaign_id, campaign["scrying_glass_link"])
+        parties.replace(conn, campaign_id, party_state)
         # The caller retires the previous background file; this only replaces the reference.
         if campaign["background"]:
             stored = images.store_map_image(archive.read("background.png"), maps_dir, campaign_id)

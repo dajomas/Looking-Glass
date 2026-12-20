@@ -121,8 +121,9 @@ def test_upgrade_preserves_existing_history_and_is_idempotent(tmp_path):
         c.execute("INSERT INTO users(id,username,password_hash,role) VALUES(1,'dm','','admin')")
         cid = campaigns.create(c, "Old", "", 1)
         a = maps.create(c, cid, "A", "a.png", 400, 200, True)
-        fog_ops.add(c, a, "reveal", 100, 100, 1)
-        fog_ops.add(c, a, "hide_all", None, None, 1)
+        # Schema 2 SQL: the repository writes columns of later schema steps.
+        c.execute("INSERT INTO fog_ops(map_id,op,x,y,created_by) VALUES(?,'reveal',100,100,1)", (a,))
+        c.execute("INSERT INTO fog_ops(map_id,op,x,y,created_by) VALUES(?,'hide_all',NULL,NULL,1)", (a,))
     assert db.migrate() == len(MIGRATIONS)
     assert db.migrate() == len(MIGRATIONS)
     with db.connect() as c:

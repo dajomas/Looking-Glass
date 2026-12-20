@@ -81,6 +81,10 @@ def test_upgrade_preserves_every_existing_column_and_is_idempotent(schema17):
         for row in after['campaigns']:  # schema step 19 (I7): no background on upgraded campaigns
             assert [row.pop(k) for k in ('background_file', 'background_width', 'background_height',
                                          'background_version', 'scrying_glass_hint')] == [None, None, None, 0, None]
+            # schema step 24 (I18): upgraded campaigns are not split
+            assert [row.pop(k) for k in ('active_party', 'next_party')] == [None, 1]
+        for row in after.get('fog_ops', []):  # schema step 24 (I18): existing fog steps belong to everyone
+            assert [row.pop(k) for k in ('party', 'source')] == [None, None]
         assert after == before
         assert conn.execute('SELECT COUNT(*) FROM room_note_archives').fetchone()[0] == 0
         assert conn.execute('PRAGMA foreign_key_check').fetchall() == []

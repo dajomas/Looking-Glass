@@ -8,7 +8,7 @@ from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from ...services import labyrinth, room_notes, scrying_glass, scrying_glass_connection, scrying_glass_history
+from ...services import labyrinth, parties, room_notes, scrying_glass, scrying_glass_connection, scrying_glass_history
 from ...repositories import campaigns as campaigns_repo
 from ...repositories import fog_ops as fog_repo
 from ...repositories import maps as maps_repo
@@ -81,6 +81,9 @@ def _map_payload(ctx, conn, map_id: int) -> dict:
         # I16: the setting and, in labyrinth mode, how many areas are visible / previously seen.
         "labyrinth": {**labyrinth.settings(m), "state": labyrinth.summary(ctx.fog, spec, boundary, ops)},
         "is_active": campaign["active_map_id"] == map_id,
+        # I18: the party bar and, for the DM only, where each party is on this map.
+        "parties": parties.payload(conn, m["campaign_id"], ctx.fog, ctx.fog.area_map(spec, boundary),
+                                   ops.with_view(None)),
         "live_viewers": ctx.hub.viewer_count(m["campaign_id"]),
     }
 
@@ -101,9 +104,10 @@ def map_image(ctx: CtxDep, user: UserDep, map_id: int):
 
 @router.get("/maps/{map_id}/fog.png")
 async def fog_mask(ctx: CtxDep, user: UserDep, map_id: int):
+    """What the DM sees uncovered: every party together when the party is split (I18)."""
     with ctx.db.connect() as conn:
         map_for_manage(conn, user, map_id)
-        spec, segs, ops = fog_inputs(ctx, conn, map_id)
+        spec, segs, ops = fog_inputs(ctx, conn, map_id, view=None)
     png = await asyncio.to_thread(ctx.fog.admin_mask_png, spec, segs, ops)
     return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
 
@@ -113,7 +117,7 @@ async def labyrinth_overlay(ctx: CtxDep, user: UserDep, map_id: int):
     """I16: DM-only tint of areas seen before in labyrinth mode (transparent elsewhere)."""
     with ctx.db.connect() as conn:
         map_for_manage(conn, user, map_id)
-        spec, segs, ops = fog_inputs(ctx, conn, map_id)
+        spec, segs, ops = fog_inputs(ctx, conn, map_id, view=None)
     png = await asyncio.to_thread(ctx.fog.labyrinth_png, spec, segs, ops)
     return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
 
@@ -145,16 +149,23 @@ async def set_labyrinth(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: Labyr
 
 
 @router.get("/maps/{map_id}/viewer-preview")
-async def viewer_preview(ctx: CtxDep, user: UserDep, map_id: int):
-    """Exactly what the players get for this map."""
+async def viewer_preview(ctx: CtxDep, user: UserDep, map_id: int, party: int | None = None):
+    """Exactly what the players get for this map; ``party``: what that party sees (I18)."""
     with ctx.db.connect() as conn:
-        map_for_manage(conn, user, map_id)
-        spec, segs, ops = fog_inputs(ctx, conn, map_id)
+        _, campaign = map_for_manage(conn, user, map_id)
+        view = fog_repo.ACTIVE
+        if party is not None:
+            if not conn.execute("SELECT 1 FROM campaign_parties WHERE campaign_id=? AND party=?",
+                                (campaign["id"], party)).fetchone():
+                raise BadRequest("No such party.")
+            view = party
+        spec, segs, ops = fog_inputs(ctx, conn, map_id, view)
     content = await asyncio.to_thread(ctx.fog.viewer_bytes, spec, segs, ops)
     return Response(content, media_type=ctx.fog.viewer_media_type, headers={"Cache-Control": "no-store"})
 
 
-async def _fog_op(ctx, user, map_id: int, op: str, point: Point | None = None) -> dict:
+async def _fog_op(ctx, user, map_id: int, op: str, point: Point | None = None, scope: str = "party") -> dict:
+    """``scope`` "all": the step is for every party, not only the active one (I18)."""
     info: dict = {}
     with ctx.db.connect() as conn:
         map_for_manage(conn, user, map_id)
@@ -179,7 +190,8 @@ async def _fog_op(ctx, user, map_id: int, op: str, point: Point | None = None) -
             if not fog_repo.undo(conn, map_id):
                 raise BadRequest("Nothing to undo.")
         else:
-            fog_repo.add(conn, map_id, op, point.x if point else None, point.y if point else None, user["id"])
+            fog_repo.add(conn, map_id, op, point.x if point else None, point.y if point else None, user["id"],
+                         None if scope == "all" else fog_repo.ACTIVE)
             labyrinth.revert_rooms(conn, ctx.fog, spec, segs, ops)
         maps_repo.bump_fog(conn, map_id)
         checkpoint_if_active(conn, map_id)
@@ -199,13 +211,15 @@ async def hide(ctx: CtxDep, user: CsrfUserDep, map_id: int, point: Point):
 
 
 @router.post("/maps/{map_id}/reveal-all")
-async def reveal_all(ctx: CtxDep, user: CsrfUserDep, map_id: int):
-    return await _fog_op(ctx, user, map_id, "reveal_all")
+async def reveal_all(ctx: CtxDep, user: CsrfUserDep, map_id: int, scope: Literal["party", "all"] = "party"):
+    return await _fog_op(ctx, user, map_id, "reveal_all", scope=scope)
 
 
 @router.post("/maps/{map_id}/reset")
-async def reset(ctx: CtxDep, user: CsrfUserDep, map_id: int):
-    return await _fog_op(ctx, user, map_id, "hide_all")
+async def reset(ctx: CtxDep, user: CsrfUserDep, map_id: int, scope: Literal["party", "all"] = "party"):
+    """Hide everything for the active party, or with ``scope=all`` for everyone (which also
+    resets doors and passages; a party's own reset leaves them as they are)."""
+    return await _fog_op(ctx, user, map_id, "hide_all", scope=scope)
 
 
 @router.post("/maps/{map_id}/undo")
@@ -389,6 +403,9 @@ async def reveal_door_arrow(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: D
 
 from .door_states import register_door_states  # noqa: E402
 register_door_states(router, _map_payload)
+
+from .parties import register_parties  # noqa: E402
+register_parties(router, _map_payload)
 
 
 from .map_transitions import router as transitions_router

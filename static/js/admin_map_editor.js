@@ -36,6 +36,7 @@
   function updateWallWidth() {
     areaTaps.cancel();
     doubleReveal?.redraw?.();
+    partyBar?.redraw();
     mapTransitions?.draw();
     portalCycle?.refresh();
     const base = wallWidth / pz.scale;
@@ -79,6 +80,7 @@
   const roomNotes = new LGRoomNotes(MAP_ID, toast);
   doubleReveal = LGDoubleReveal({mapId:MAP_ID,run,reload:reloadMap,
     fogMode:()=>!roomNotes.editing(),scale:()=>pz.scale});
+  const partyBar = window.LGPartyBar?.({mapId:MAP_ID, run, apply:(s)=>applyState(s), toast, scale:()=>pz.scale});
 
   // ------------------------------------------------------------------ rendering
   const {cal, fillCalibration, renderWalls} = window.LGAdminWallRenderer({
@@ -165,6 +167,7 @@
     $("wall-source").textContent = s.walls_source || (s.walls.length ? "" : "- import a Foundry wall file to enable area reveal");
     $("op-count").textContent = s.op_count;
     syncLabyrinth(s);
+    partyBar?.refresh(s);
     updateLive(s);
     drawFog();
     loadMask();
@@ -198,6 +201,11 @@
       areaTaps.cancel();doorTapQueue.cancel();
       if(state && !busy && x>=0 && y>=0 && x<state.width && y<state.height)
         run(()=>doubleReveal?.quickAction(x,y));
+      return;
+    }
+    if (partyBar?.moving() && event?.button === 0) {          // I18: the next click places the active party
+      areaTaps.cancel();doorTapQueue.cancel();
+      if (state && !busy && x>=0 && y>=0 && x<state.width && y<state.height) run(()=>partyBar.move(x,y));
       return;
     }
     if (state && !busy && x>=0 && y>=0 && x<state.width && y<state.height && mapTransitions?.tap(x,y,event)) {
@@ -291,7 +299,9 @@
   }
 
   const simple = (path, msg) => run(async () => {
-    const result = await LGApi.post(`/api/maps/${MAP_ID}/${path}`); applyState(result);
+    // I18: Reveal all and Reset act on the active party unless "every party" is ticked.
+    const scope = path !== "undo" && partyBar?.scope() === "all" ? "?scope=all" : "";
+    const result = await LGApi.post(`/api/maps/${MAP_ID}/${path}${scope}`); applyState(result);
     if (path === "reveal-all" && !result.is_active) toast("Warning: this map is NOT shown to players. Reveal all was saved on this map only.", "warn", 7000);
     else toast(msg);
   });
@@ -447,6 +457,7 @@
   window.addEventListener("keydown", (e) => {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("btn-undo").click(); return; }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && partyBar?.key(e.key.toLowerCase())) return;
     switch (e.key.toLowerCase()) {
       case "r": doubleReveal?.leaveSelection(); document.querySelector('input[name="mode"][value="reveal"]').checked = true; break;
       case "h": doubleReveal?.leaveSelection(); document.querySelector('input[name="mode"][value="hide"]').checked = true; break;

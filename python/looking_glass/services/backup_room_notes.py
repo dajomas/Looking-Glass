@@ -6,7 +6,7 @@ def normalize_backup(data):
     """Normalize only recognized legacy documents parsed privately from JSON."""
     if (not isinstance(data, dict) or data.get("format") != "looking-glass-campaign"
             or type(data.get("version")) is not int or data["version"] != 1
-            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19, 20, 21, 22, 23)):
+            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24)):
         raise ValueError("Unsupported backup format or database schema")
     campaign = data.get("campaign")
     if not isinstance(campaign, dict):
@@ -55,6 +55,17 @@ def normalize_backup(data):
                 if not isinstance(row, dict) or "labyrinth_revert" in row:
                     raise ValueError("Unexpected labyrinth settings in a legacy backup")
                 row["labyrinth_revert"] = 0
+    if data["schema"] < 24:
+        # Split party starts at schema 24 (I18): older campaigns restore as one group.
+        if "parties" in campaign:
+            raise ValueError("Unexpected parties in a legacy backup")
+        campaign["parties"] = None
+        for row in tables.get("fog_ops") or []:
+            if not isinstance(row, dict) or {"party", "source"} & set(row) or row.get("op") in ("split", "merge"):
+                raise ValueError("Unexpected parties in a legacy backup")
+            row.update(party=None, source=None)
+    elif "parties" not in campaign:
+        raise ValueError("Missing backup parties")
     return data
 
 

@@ -39,6 +39,28 @@
       <summary>Fog</summary>
       <div class="panel-content">
     <p id="offline-reveal-warning" role="status" class="small" hidden>Warning: this map is not shown to players. Reveals affect this map only.</p>
+    <fieldset id="party-bar" class="party-bar"><legend>Parties</legend>
+      <div id="party-list" class="party-list" role="radiogroup" aria-label="Active party (keys 1, 2, 3)"></div>
+      <div class="btn-row">
+        <input id="party-new-name" type="text" maxlength="40" placeholder="New party name" aria-label="New party name">
+        <button id="party-split" type="button">Split the party</button>
+      </div>
+      <div class="btn-row">
+        <button id="party-move" type="button" aria-pressed="false" hidden>Move party</button>
+        <button id="party-merge" type="button" hidden>Join</button>
+        <select id="party-merge-into" aria-label="Party to join"></select>
+      </div>
+      <label id="party-scope-row" class="check wrap-check" hidden><input id="party-scope-all" type="checkbox"> <span>Reveal all and Reset apply to every party</span></label>
+      <details id="party-settings" hidden><summary>Active party settings</summary>
+        <label>Name <input id="party-name" type="text" maxlength="40"></label>
+        <label>Labyrinth: areas that stay uncovered <input id="party-size" type="number" min="1" max="99" step="1" placeholder="map's"></label>
+        <label>Dimmed areas seen before
+          <select id="party-explored"><option value="">As the map</option><option value="true">Show</option><option value="false">Don't show</option></select>
+        </label>
+        <button id="party-save" type="button">Save</button>
+      </details>
+      <p id="party-status" class="small" role="status"></p>
+    </fieldset>
     <div class="segmented" role="radiogroup" aria-label="Click mode">
       <label><input type="radio" name="mode" value="reveal" checked><span>Reveal area</span></label>
       <label><input type="radio" name="mode" value="hide"><span>Hide area</span></label>
@@ -213,6 +235,7 @@
     <img id="room-name-overlay" alt="" draggable="false" hidden>
     <img id="room-edit-overlay" alt="" draggable="false" hidden>
     <div id="double-fog-markers" aria-hidden="true" hidden></div>
+    <div id="party-markers" aria-hidden="true" hidden></div>
     <img id="double-room-mask" alt="" draggable="false" hidden>
     <img id="door-arrows" alt="" draggable="false">
     <svg id="walls-svg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -343,7 +366,8 @@
 <script src="/static/js/double_reveal_markers.js?v=labyrinth-1"></script>
 <script src="/static/js/double_reveal.js?v=labyrinth-1"></script>
 <script src="/static/js/admin_wall_renderer.js?v=wall-render-split-1"></script>
-<script src="/static/js/admin_map_editor.js?v=labyrinth-2"></script>
+<script src="/static/js/party_bar.js?v=party-1"></script>
+<script src="/static/js/admin_map_editor.js?v=party-1"></script>
 <script src="/static/js/wall_source_library.js?v=empty-source-8"></script>
 <script src="/static/js/sidebar_sections.js?v=sidebar-accordion-1"></script>
 {% endblock %}

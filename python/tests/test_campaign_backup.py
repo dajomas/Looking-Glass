@@ -82,9 +82,8 @@ def test_checkpoint_migration_backup_compatibility(env,schema,accepted):
             body=source.read(name)
             if name=='campaign.json':
                 data=json.loads(body);data['schema']=schema
-                for row in data['tables']['maps']:
-                    for key in ('labyrinth_enabled','labyrinth_size','labyrinth_explored'):row.pop(key,None)
-                for row in data['tables'].get('double_reveal_rooms',[]):row.pop('labyrinth_revert',None)
+                from backup_downgrade import strip_newer
+                strip_newer(data,schema)
                 if schema in (15,16,17):
                     data['tables'].pop('room_note_archives')
                     for row in data['tables']['maps']:
