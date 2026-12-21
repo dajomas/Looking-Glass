@@ -21,6 +21,7 @@ def test_menu_sections_start_closed_and_open_one_at_a_time(admin):
     expect(page.locator('details[name="fog-editor-panels"][open]')).to_have_count(0)
     # The open section is remembered for the tab: a reload (or another map) opens it again.
     page.locator("#walls-panel > summary").click()
+    page.wait_for_function("sessionStorage.getItem('lg-open-panel') === 'walls-panel'")
     page.reload()
     expect(page.locator("#walls-panel")).to_have_attribute("open","")
     assert not posts
