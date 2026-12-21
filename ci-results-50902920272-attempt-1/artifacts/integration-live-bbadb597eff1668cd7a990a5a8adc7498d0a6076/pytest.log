@@ -1,0 +1,1361 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- /__t/Python/3.14.10/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /__w/Looking-Glass/Looking-Glass
+plugins: anyio-4.16.0
+collecting ... collected 18 items
+
+python/tests/live_e2e/test_live_checkpoints.py::test_live_checkpoint_restore_reinstalls_same_map_fog FAILED [  5%]
+python/tests/live_e2e/test_live_checkpoints.py::test_live_checkpoint_restore_switches_active_map_and_saved_fog FAILED [ 11%]
+python/tests/live_e2e/test_live_checkpoints.py::test_live_rejected_checkpoint_restore_preserves_connected_viewer FAILED [ 16%]
+python/tests/live_e2e/test_live_display.py::test_live_reveal_keeps_adjacent_room_hidden FAILED [ 22%]
+python/tests/live_e2e/test_live_display.py::test_live_hide_and_undo_reach_player FAILED [ 27%]
+python/tests/live_e2e/test_live_display.py::test_live_map_switch_uses_destination_artwork_and_fog FAILED [ 33%]
+python/tests/live_e2e/test_live_display.py::test_live_offline_preparation_does_not_publish FAILED [ 38%]
+python/tests/live_e2e/test_live_resilience.py::test_live_reconnect_fetches_changes_missed_while_offline FAILED [ 44%]
+python/tests/live_e2e/test_live_resilience.py::test_live_other_viewer_survives_one_tab_closing[shared-session-tabs] FAILED [ 50%]
+python/tests/live_e2e/test_live_resilience.py::test_live_other_viewer_survives_one_tab_closing[independent-sessions] FAILED [ 55%]
+python/tests/live_e2e/test_live_revocation.py::test_live_logout_revokes_shared_tabs_but_preserves_independent_session FAILED [ 61%]
+python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[remove-assignment] FAILED [ 66%]
+python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[deactivate] FAILED [ 72%]
+python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[change-role] FAILED [ 77%]
+python/tests/live_e2e/test_live_zip_restore.py::test_live_zip_restore_and_downloaded_recovery_reach_connected_player FAILED [ 83%]
+python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[wrong-confirmation] FAILED [ 88%]
+python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[different-zip] FAILED [ 94%]
+python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[stale-preview] FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_live_checkpoint_restore_reinstalls_same_map_fog _____________
+
+live_session = <live_e2e.support.Session object at 0x7f5309dbfcb0>
+checkpoints = <live_e2e.test_live_checkpoints.Checkpoints object at 0x7f53088b0590>
+
+    def test_live_checkpoint_restore_reinstalls_same_map_fog(live_session, checkpoints):
+        s, h = live_session, checkpoints
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_checkpoints.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+________ test_live_checkpoint_restore_switches_active_map_and_saved_fog ________
+
+live_session = <live_e2e.support.Session object at 0x7f5308821a90>
+checkpoints = <live_e2e.test_live_checkpoints.Checkpoints object at 0x7f530871f110>
+
+    def test_live_checkpoint_restore_switches_active_map_and_saved_fog(live_session, checkpoints):
+        s, h = live_session, checkpoints
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_checkpoints.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+_______ test_live_rejected_checkpoint_restore_preserves_connected_viewer _______
+
+live_session = <live_e2e.support.Session object at 0x7f5308320e10>
+checkpoints = <live_e2e.test_live_checkpoints.Checkpoints object at 0x7f5303fd65d0>
+
+    def test_live_rejected_checkpoint_restore_preserves_connected_viewer(live_session, checkpoints):
+        s, h = live_session, checkpoints
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_checkpoints.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+_________________ test_live_reveal_keeps_adjacent_room_hidden __________________
+
+live_session = <live_e2e.support.Session object at 0x7f530835f5c0>
+
+    def test_live_reveal_keeps_adjacent_room_hidden(live_session):
+        s = live_session
+        before = s.player.locator("#map").get_attribute("src")
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_display.py:7: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+_____________________ test_live_hide_and_undo_reach_player _____________________
+
+live_session = <live_e2e.support.Session object at 0x7f530842d220>
+
+    def test_live_hide_and_undo_reach_player(live_session):
+        s = live_session
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_display.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+____________ test_live_map_switch_uses_destination_artwork_and_fog _____________
+
+live_session = <live_e2e.support.Session object at 0x7f5308339c70>
+
+    def test_live_map_switch_uses_destination_artwork_and_fog(live_session):
+        s = live_session
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_display.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+________________ test_live_offline_preparation_does_not_publish ________________
+
+live_session = <live_e2e.support.Session object at 0x7f5303cf2690>
+
+    def test_live_offline_preparation_does_not_publish(live_session):
+        s = live_session
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_display.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+___________ test_live_reconnect_fetches_changes_missed_while_offline ___________
+
+live_session = <live_e2e.support.Session object at 0x7f5303c80160>
+
+    def test_live_reconnect_fetches_changes_missed_while_offline(live_session):
+        s = live_session
+        s.player.add_init_script("""(() => {
+          const Native = window.WebSocket;
+          window.__lgTestSockets = [];
+          window.WebSocket = class extends Native {
+            constructor(...args) {super(...args); window.__lgTestSockets.push(this);}
+          };
+        })();""")
+        s.player.reload()
+        s.expect_pixels("Red map", (0,0,0), (0,0,0))
+        context = s.player.context
+        try:
+            context.set_offline(True)
+            s.player.evaluate("window.__lgTestSockets.forEach(socket => socket.close())")
+            expect(s.player.locator("#conn-dot")).not_to_have_class(re.compile(r"\bon\b"), timeout=10000)
+>           s.gesture("reveal")
+
+python/tests/live_e2e/test_live_resilience.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+_____ test_live_other_viewer_survives_one_tab_closing[shared-session-tabs] _____
+
+live_session = <live_e2e.support.Session object at 0x7f5308a73d50>
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+independent_session = False
+
+    @pytest.mark.parametrize("independent_session", [False, True], ids=["shared-session-tabs", "independent-sessions"])
+    def test_live_other_viewer_survives_one_tab_closing(live_session, live_browser, independent_session):
+        s = live_session
+        with ExitStack() as stack:
+            context = stack.enter_context(live_browser.new_context()) if independent_session else s.player.context
+            page = context.new_page()
+            try:
+                other = copy.copy(s)
+                other.player = page
+                page.on("pageerror", lambda error: s.page_errors.append(f"extra-player: {error}"))
+                if independent_session:
+                    s.login(page, s.viewer_url, "live-player", "live-player-password")
+                page.goto(f"{s.viewer_url}/c/{s.cid}")
+                other.expect_pixels("Red map", (0,0,0), (0,0,0))
+>               s.gesture("reveal")
+
+python/tests/live_e2e/test_live_resilience.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+____ test_live_other_viewer_survives_one_tab_closing[independent-sessions] _____
+
+live_session = <live_e2e.support.Session object at 0x7f5308c70c80>
+live_browser = <Browser type=<BrowserType name=chromium executable_path=/ms-playwright/chromium-1255/chrome-linux64/chrome> version=159.0.8154.6>
+independent_session = True
+
+    @pytest.mark.parametrize("independent_session", [False, True], ids=["shared-session-tabs", "independent-sessions"])
+    def test_live_other_viewer_survives_one_tab_closing(live_session, live_browser, independent_session):
+        s = live_session
+        with ExitStack() as stack:
+            context = stack.enter_context(live_browser.new_context()) if independent_session else s.player.context
+            page = context.new_page()
+            try:
+                other = copy.copy(s)
+                other.player = page
+                page.on("pageerror", lambda error: s.page_errors.append(f"extra-player: {error}"))
+                if independent_session:
+                    s.login(page, s.viewer_url, "live-player", "live-player-password")
+                page.goto(f"{s.viewer_url}/c/{s.cid}")
+                other.expect_pixels("Red map", (0,0,0), (0,0,0))
+>               s.gesture("reveal")
+
+python/tests/live_e2e/test_live_resilience.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+____ test_live_logout_revokes_shared_tabs_but_preserves_independent_session ____
+
+live_session = <live_e2e.support.Session object at 0x7f53087a1d30>
+actors = <live_e2e.test_live_revocation.Actors object at 0x7f5300b7a270>
+
+    def test_live_logout_revokes_shared_tabs_but_preserves_independent_session(live_session, actors):
+        s = live_session
+        shared = actors.viewer("shared", shared=True)
+        other = actors.viewer("independent")
+        token = session_token(s.player.context, s.viewer_url)
+        assert token == session_token(shared.player.context, s.viewer_url)
+        assert token != session_token(other.player.context, s.viewer_url)
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_revocation.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+_ test_live_user_revocation_preserves_another_authorized_account[remove-assignment] _
+
+live_session = <live_e2e.support.Session object at 0x7f5300b2cd10>
+actors = <live_e2e.test_live_revocation.Actors object at 0x7f5300b5fd90>
+action = 'remove-assignment'
+
+    @pytest.mark.parametrize("action", ["remove-assignment", "deactivate", "change-role"])
+    def test_live_user_revocation_preserves_another_authorized_account(live_session, actors, action):
+        s = live_session
+        location = s.form(f"/campaigns/{s.cid}/viewers/add", {"user_id":"3"})
+        assert "err" not in parse_qs(urlsplit(location).query)
+        second = actors.viewer("second-target-session")
+        survivor = actors.viewer("other-account", "live-other-player", "live-other-player-password")
+        tokens = [session_token(view.player.context, s.viewer_url) for view in (s, second)]
+        assert tokens[0] != tokens[1]
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_revocation.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+__ test_live_user_revocation_preserves_another_authorized_account[deactivate] __
+
+live_session = <live_e2e.support.Session object at 0x7f5300987a10>
+actors = <live_e2e.test_live_revocation.Actors object at 0x7f53036be490>
+action = 'deactivate'
+
+    @pytest.mark.parametrize("action", ["remove-assignment", "deactivate", "change-role"])
+    def test_live_user_revocation_preserves_another_authorized_account(live_session, actors, action):
+        s = live_session
+        location = s.form(f"/campaigns/{s.cid}/viewers/add", {"user_id":"3"})
+        assert "err" not in parse_qs(urlsplit(location).query)
+        second = actors.viewer("second-target-session")
+        survivor = actors.viewer("other-account", "live-other-player", "live-other-player-password")
+        tokens = [session_token(view.player.context, s.viewer_url) for view in (s, second)]
+        assert tokens[0] != tokens[1]
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_revocation.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+_ test_live_user_revocation_preserves_another_authorized_account[change-role] __
+
+live_session = <live_e2e.support.Session object at 0x7f53036691d0>
+actors = <live_e2e.test_live_revocation.Actors object at 0x7f5308ce5ba0>
+action = 'change-role'
+
+    @pytest.mark.parametrize("action", ["remove-assignment", "deactivate", "change-role"])
+    def test_live_user_revocation_preserves_another_authorized_account(live_session, actors, action):
+        s = live_session
+        location = s.form(f"/campaigns/{s.cid}/viewers/add", {"user_id":"3"})
+        assert "err" not in parse_qs(urlsplit(location).query)
+        second = actors.viewer("second-target-session")
+        survivor = actors.viewer("other-account", "live-other-player", "live-other-player-password")
+        tokens = [session_token(view.player.context, s.viewer_url) for view in (s, second)]
+        assert tokens[0] != tokens[1]
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_revocation.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+_____ test_live_zip_restore_and_downloaded_recovery_reach_connected_player _____
+
+live_session = <live_e2e.support.Session object at 0x7f530813c2d0>
+backups = <live_e2e.test_live_zip_restore.ZipBackups object at 0x7f5308c8dfd0>
+
+    def test_live_zip_restore_and_downloaded_recovery_reach_connected_player(live_session, backups):
+        s, h = live_session, backups
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_zip_restore.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+_ test_live_rejected_zip_restore_preserves_connected_viewer[wrong-confirmation] _
+
+live_session = <live_e2e.support.Session object at 0x7f53088e5590>
+backups = <live_e2e.test_live_zip_restore.ZipBackups object at 0x7f530871ec10>
+reason = 'wrong-confirmation'
+
+    @pytest.mark.parametrize("reason", ["wrong-confirmation", "different-zip", "stale-preview"])
+    def test_live_rejected_zip_restore_preserves_connected_viewer(live_session, backups, reason):
+        s, h = live_session, backups
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_zip_restore.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+___ test_live_rejected_zip_restore_preserves_connected_viewer[different-zip] ___
+
+live_session = <live_e2e.support.Session object at 0x7f5300b3d310>
+backups = <live_e2e.test_live_zip_restore.ZipBackups object at 0x7f53082ce990>
+reason = 'different-zip'
+
+    @pytest.mark.parametrize("reason", ["wrong-confirmation", "different-zip", "stale-preview"])
+    def test_live_rejected_zip_restore_preserves_connected_viewer(live_session, backups, reason):
+        s, h = live_session, backups
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_zip_restore.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+___ test_live_rejected_zip_restore_preserves_connected_viewer[stale-preview] ___
+
+live_session = <live_e2e.support.Session object at 0x7f53088e77f0>
+backups = <live_e2e.test_live_zip_restore.ZipBackups object at 0x7f5303d2e780>
+reason = 'stale-preview'
+
+    @pytest.mark.parametrize("reason", ["wrong-confirmation", "different-zip", "stale-preview"])
+    def test_live_rejected_zip_restore_preserves_connected_viewer(live_session, backups, reason):
+        s, h = live_session, backups
+>       s.gesture("reveal")
+
+python/tests/live_e2e/test_live_zip_restore.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/live_e2e/support.py:93: in gesture
+    with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:89: in __exit__
+    self._event.value
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/_sync_base.py:54: in value
+    raise exception
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/page.py:817: in result
+    result = await wait
+             ^^^^^^^^^^
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+awaitables = [<Future pending cb=[_handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.p...waiter.py:218, _handled() at /__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:33]>]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -> Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+>       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+
+/__t/Python/3.14.10/x64/lib/python3.14/site-packages/playwright/_impl/utils/tasks.py:131: TimeoutError
+- generated xml file: /__w/Looking-Glass/Looking-Glass/test-results/results.xml -
+=========================== short test summary info ============================
+FAILED python/tests/live_e2e/test_live_checkpoints.py::test_live_checkpoint_restore_reinstalls_same_map_fog - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_checkpoints.py::test_live_checkpoint_restore_switches_active_map_and_saved_fog - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_checkpoints.py::test_live_rejected_checkpoint_restore_preserves_connected_viewer - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_display.py::test_live_reveal_keeps_adjacent_room_hidden - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_display.py::test_live_hide_and_undo_reach_player - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_display.py::test_live_map_switch_uses_destination_artwork_and_fog - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_display.py::test_live_offline_preparation_does_not_publish - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_resilience.py::test_live_reconnect_fetches_changes_missed_while_offline - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_resilience.py::test_live_other_viewer_survives_one_tab_closing[shared-session-tabs] - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_resilience.py::test_live_other_viewer_survives_one_tab_closing[independent-sessions] - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_revocation.py::test_live_logout_revokes_shared_tabs_but_preserves_independent_session - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[remove-assignment] - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[deactivate] - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_revocation.py::test_live_user_revocation_preserves_another_authorized_account[change-role] - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_zip_restore.py::test_live_zip_restore_and_downloaded_recovery_reach_connected_player - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[wrong-confirmation] - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[different-zip] - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+FAILED python/tests/live_e2e/test_live_zip_restore.py::test_live_rejected_zip_restore_preserves_connected_viewer[stale-preview] - playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 30000ms exceeded while waiting for event "response"
+======================== 18 failed in 586.90s (0:09:46) ========================
