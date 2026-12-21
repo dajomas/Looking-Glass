@@ -97,7 +97,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I16. Labyrinth mode: only the last X uncovered areas stay uncovered](docs/todo/025-labyrinth-mode-2026-12-18.md) — built in 3.1.0 ([handover 124](docs/handover/124-i16-labyrinth-mode-2026-12-18.md)), off choice for dimmed areas in 3.2.0, player fit with dimmed areas in 3.2.1 — closed; accepted 2026-12-20
 - [I17. Restore a backup as a new campaign from the Campaigns page](docs/handover/125-i17-restore-as-new-campaign-2026-12-20.md) — closed; built in 3.3.0, accepted 2026-12-20
 - [I18. Split party: up to 3 parties with their own fog, windows, screens and maps](docs/todo/026-split-party-2026-12-20.md) — open; design agreed 2026-12-20; step 1 (parties in fog and labyrinth) built in 3.4.0–3.5.0 and accepted; step 2 (party maps and screens) built in 3.6.0–3.6.5 and accepted ([handover 127](docs/handover/127-i18-split-party-step-2-2026-12-21.md)) ([handover 126](docs/handover/126-i18-split-party-step-1-2026-12-20.md)); step 3 (scribes) built in 3.7.0–3.7.3 and accepted ([handover 128](docs/handover/128-i18-scribes-2026-12-21.md)); step 4 (route trail) shelved
-- [I19. Top menu that opens options in the left-hand panel (panel hidden when nothing is open); mock-up first](docs/todo/027-top-menu-redesign-2026-12-20.md) — open
+- [I19. Top menu that opens options in the left-hand panel (panel hidden when nothing is open); mock-up first](docs/todo/027-top-menu-redesign-2026-12-20.md) — open; mock-up waiting for approval
 - [I20. Several accounts in one browser (testing party screens)](docs/todo/028-several-accounts-per-browser-2026-12-21.md) — shelved until all other work is done
 
 ## Preservation
