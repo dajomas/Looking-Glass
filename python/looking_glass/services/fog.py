@@ -509,7 +509,12 @@ class FogEngine:
         if cached is not None:
             return cached
         area = self.area_map(spec, segments)
-        revealed = self.revealed_labels(area, ops)
+        m = self._labels_mask(area, self.revealed_labels(area, ops))
+        self._masks.put(key, m)
+        return m
+
+    def _labels_mask(self, area: AreaMap, revealed: set) -> np.ndarray:
+        """Areas ``revealed`` with their share of the walls around them (see ``mask``)."""
         if area.count and len(revealed) == area.count:
             m = np.ones(area.shape, dtype=bool)
         elif not revealed:
@@ -527,8 +532,18 @@ class FogEngine:
             hidden = (area.labels > 0) & ~interiors
             if hidden.any():
                 m = interiors | self._nearer_revealed(m & ~interiors, interiors, hidden)
-        self._masks.put(key, m)
         return m
+
+    def dimmed_mask(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> np.ndarray:
+        """Areas seen before, with the walls around and between them, outside the uncovered
+        mask (labyrinth mode's dimmed view). Walls are shared out as for uncovered areas, so a
+        wall between two dimmed areas, or a dimmed and an uncovered one, shows (not as fog)."""
+        area = self.area_map(spec, segments)
+        size = getattr(ops, "labyrinth", None)
+        seen = self.labyrinth_state(area, ops, size).previously_seen if size else set()
+        if not seen:
+            return np.zeros(area.shape, dtype=bool)
+        return self._labels_mask(area, seen | self.revealed_labels(area, ops)) & ~self.mask(spec, segments, ops)
 
     def _nearer_revealed(self, candidates: np.ndarray, interiors: np.ndarray,
                          hidden: np.ndarray) -> np.ndarray:
@@ -574,7 +589,7 @@ class FogEngine:
         when the map shows them (labyrinth mode's dimmed option). Used for their automatic fit."""
         visible = self.mask(spec, segments, ops)
         if self.dimmed(spec, ops):
-            visible = visible | self.previously_seen_interiors(spec, segments, ops)
+            visible = visible | self.dimmed_mask(spec, segments, ops)
         return visible
 
     def party_history(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> dict:
@@ -715,7 +730,7 @@ class FogEngine:
             if self.dimmed(spec, ops):
                 # I16 option: areas seen before show dimmed, as they look now (a reverted
                 # double-reveal room shows its initial artwork); never their surroundings.
-                seen = self.previously_seen_interiors(spec, segments, ops) & ~m
+                seen = self.dimmed_mask(spec, segments, ops)
                 if seen.any():
                     dimmed = Image.blend(fog, ImageOps.grayscale(base).convert("RGB"), 0.45)
                     seen_img = Image.fromarray((seen * 255).astype(np.uint8), "L").resize(base.size, Image.Resampling.NEAREST)

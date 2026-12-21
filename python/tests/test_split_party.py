@@ -433,3 +433,17 @@ def test_a_scribes_party_screen_shows_the_noted_areas_dimmed(engine, spec, db):
     assert pixel(with_scribe, 50) != fog and pixel(without, 350) == fog
     assert engine.dimmed(spec_, with_scribe) and not engine.dimmed(spec_, without)
     assert not engine.dimmed(spec_, with_scribe.with_view(None))         # not a party's screen: the map's setting
+
+
+def test_walls_between_dimmed_areas_are_not_cut_out(engine, spec):
+    """Reported 2026-12-21: dimmed areas showed fog lines where their walls are."""
+    import dataclasses
+    import io as _io
+    spec_ = dataclasses.replace(spec[0], labyrinth_explored=True)
+    ops = FogOps([FogOp("reveal", x, 50) for x in (50, 150, 250)], 1)      # room 2 uncovered, 0 and 1 dimmed
+    image = Image.open(_io.BytesIO(engine.viewer_bytes(spec_, spec[1], ops))).convert("RGB")
+    at = lambda x: image.getpixel((min(image.width - 1, x * image.width // W), 50 * image.height // H))
+    fog = at(450)                                                        # never seen
+    assert at(50) != fog and at(100) == at(50)                           # the wall between two dimmed rooms
+    assert at(200) != fog                                                # between dimmed and uncovered
+    assert at(300) == fog                                                # next to a never-seen room: fog side

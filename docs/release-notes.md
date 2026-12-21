@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.7.2 — 2026-12-21
+
+### Fixed
+
+- Dimmed areas (areas seen before, in labyrinth mode) showed fog lines where
+  their walls are. The walls between two dimmed areas, or between a dimmed and
+  an uncovered area, now show dimmed too; walls next to never-seen areas still
+  show only their seen side.
+
 ## 3.7.1 — 2026-12-21
 
 ### Changed

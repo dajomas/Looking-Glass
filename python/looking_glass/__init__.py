@@ -1,3 +1,3 @@
 """Looking Glass - a fog of war tool for D&D battle maps."""
 
-__version__ = "3.7.1"
+__version__ = "3.7.2"
