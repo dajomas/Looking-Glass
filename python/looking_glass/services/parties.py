@@ -28,14 +28,18 @@ def validate_backup(value, fog_rows):
         if any(r.get("party") is not None or r.get("source") is not None for r in fog_rows):
             raise ValueError("Fog steps name parties the backup does not define")
         return None
-    if not isinstance(value, dict) or set(value) != {"active", "next", "list"}:
+    # "shared_blank" and each party's "map" arrived with party views (schema 25); without
+    # them the shared screen shows the map and every party is on the shared screen's map.
+    if not isinstance(value, dict) or set(value) - {"shared_blank"} != {"active", "next", "list"} or (
+            value.get("shared_blank", False) not in (True, False)):
         raise ValueError("Invalid backup parties")
     rows, seen_parties, seen_slots = value["list"], set(), set()
     if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_PARTIES:
         raise ValueError("Invalid backup parties")
     out = []
     for row in rows:
-        if (not isinstance(row, dict) or set(row) != {"party", "slot", "name", "labyrinth_size", "labyrinth_explored"}
+        if (not isinstance(row, dict) or set(row) - {"map"} != {"party", "slot", "name", "labyrinth_size", "labyrinth_explored"}
+                or not (row.get("map") is None or (type(row["map"]) is int and row["map"] >= 1))
                 or type(row["party"]) is not int or row["party"] < 1 or row["party"] in seen_parties
                 or row["slot"] not in (1, 2, 3) or row["slot"] in seen_slots
                 or not isinstance(row["name"], str) or not 1 <= len(row["name"].strip()) <= NAME_LIMIT
@@ -43,44 +47,67 @@ def validate_backup(value, fog_rows):
                 or row["labyrinth_explored"] not in (None, 0, 1)):
             raise ValueError("Invalid backup party")
         seen_parties.add(row["party"]); seen_slots.add(row["slot"])
-        out.append(dict(row, name=row["name"].strip()))
+        out.append(dict(row, name=row["name"].strip(), map=row.get("map")))
     used = {r.get(k) for r in fog_rows for k in ("party", "source")} - {None}
     if type(value["next"]) is not int or value["next"] <= max(seen_parties | used):
         raise ValueError("Invalid backup party counter")
     if value["active"] not in seen_parties:
         raise ValueError("Invalid backup active party")
-    return {"active": value["active"], "next": value["next"], "list": out}
+    return {"active": value["active"], "next": value["next"], "list": out,
+            "shared_blank": bool(value.get("shared_blank", False))}
 
 
 def export(conn, campaign_id):
     """The ``parties`` part of a backup or checkpoint; None when the campaign is not split."""
     rows = [dict(r) for r in conn.execute(
-        "SELECT party,slot,name,labyrinth_size,labyrinth_explored FROM campaign_parties WHERE campaign_id=? ORDER BY slot",
-        (campaign_id,))]
+        "SELECT party,slot,name,labyrinth_size,labyrinth_explored,map_id AS map FROM campaign_parties "
+        "WHERE campaign_id=? ORDER BY slot", (campaign_id,))]
     if not rows:
         return None
-    campaign = conn.execute("SELECT active_party,next_party FROM campaigns WHERE id=?", (campaign_id,)).fetchone()
-    return {"active": campaign["active_party"], "next": campaign["next_party"], "list": rows}
+    campaign = conn.execute("SELECT active_party,next_party,shared_blank FROM campaigns WHERE id=?", (campaign_id,)).fetchone()
+    return {"active": campaign["active_party"], "next": campaign["next_party"], "list": rows,
+            "shared_blank": bool(campaign["shared_blank"])}
 
 
-def replace(conn, campaign_id, value):
-    """Store a validated ``parties`` part (from a backup or checkpoint), replacing the current one."""
-    conn.execute("DELETE FROM campaign_parties WHERE campaign_id=?", (campaign_id,))
+def replace(conn, campaign_id, value, remap=None):
+    """Store a validated ``parties`` part (from a backup or checkpoint), replacing the current one.
+
+    Parties that stay keep their members (player assignments are not part of backups or
+    checkpoints). ``remap`` turns a backup's map ids into this campaign's; a map that is
+    missing, or not of this campaign, becomes the shared screen's map.
+    """
     if value is None:
-        conn.execute("UPDATE campaigns SET active_party=NULL,next_party=1 WHERE id=?", (campaign_id,))
+        conn.execute("DELETE FROM campaign_parties WHERE campaign_id=?", (campaign_id,))
+        conn.execute("UPDATE campaigns SET active_party=NULL,next_party=1,shared_blank=0 WHERE id=?", (campaign_id,))
         return
+    keep = [row["party"] for row in value["list"]]
+    conn.execute(f"DELETE FROM campaign_parties WHERE campaign_id=? AND party NOT IN ({','.join('?' * len(keep))})",
+                 (campaign_id, *keep))
+    own = set(_map_ids(conn, campaign_id))
+    shared = conn.execute("SELECT active_map_id FROM campaigns WHERE id=?", (campaign_id,)).fetchone()[0]
     for row in value["list"]:
-        conn.execute("INSERT INTO campaign_parties(campaign_id,party,slot,name,labyrinth_size,labyrinth_explored) "
-                     "VALUES(?,?,?,?,?,?)", (campaign_id, row["party"], row["slot"], row["name"],
-                                              row["labyrinth_size"], row["labyrinth_explored"]))
-    conn.execute("UPDATE campaigns SET active_party=?,next_party=? WHERE id=?", (value["active"], value["next"], campaign_id))
+        map_id = remap(row["map"]) if remap and row["map"] is not None else row["map"]
+        if map_id not in own:
+            map_id = shared
+        conn.execute("DELETE FROM campaign_parties WHERE campaign_id=? AND slot=? AND party<>?",
+                     (campaign_id, row["slot"], row["party"]))
+        conn.execute("INSERT INTO campaign_parties(campaign_id,party,slot,name,labyrinth_size,labyrinth_explored,map_id) "
+                     "VALUES(?,?,?,?,?,?,?) ON CONFLICT(campaign_id,party) DO UPDATE SET slot=excluded.slot,"
+                     "name=excluded.name,labyrinth_size=excluded.labyrinth_size,"
+                     "labyrinth_explored=excluded.labyrinth_explored,map_id=excluded.map_id",
+                     (campaign_id, row["party"], row["slot"], row["name"], row["labyrinth_size"],
+                      row["labyrinth_explored"], map_id))
+    # Not through the trigger: the active party's map is set above, the shared screen's stays.
+    conn.execute("UPDATE campaigns SET active_party=?,next_party=?,shared_blank=? WHERE id=?",
+                 (value["active"], value["next"], int(value["shared_blank"]), campaign_id))
 
 
 # --------------------------------------------------------------- DM actions
 def _rows(conn, campaign_id):
     return [dict(r) for r in conn.execute(
-        "SELECT party,slot,name,labyrinth_size,labyrinth_explored FROM campaign_parties "
-        "WHERE campaign_id=? ORDER BY slot", (campaign_id,))]
+        "SELECT p.party,p.slot,p.name,p.labyrinth_size,p.labyrinth_explored,p.map_id,m.name AS map_name "
+        "FROM campaign_parties p LEFT JOIN maps m ON m.id=p.map_id "
+        "WHERE p.campaign_id=? ORDER BY p.slot", (campaign_id,))]
 
 
 def _map_ids(conn, campaign_id):
@@ -125,20 +152,23 @@ def split(conn, campaign_id, user_id, name=None):
     rows = _rows(conn, campaign_id)
     if len(rows) >= MAX_PARTIES:
         raise ValueError(f"A campaign has at most {MAX_PARTIES} parties.")
-    campaign = conn.execute("SELECT active_party,next_party FROM campaigns WHERE id=?", (campaign_id,)).fetchone()
+    campaign = conn.execute("SELECT active_party,next_party,active_map_id FROM campaigns WHERE id=?",
+                            (campaign_id,)).fetchone()
     number = campaign["next_party"]
+    # The new party starts where the party it splits from is: the shared screen's map.
+    here = campaign["active_map_id"]
     if not rows:
         first = number
-        conn.execute("INSERT INTO campaign_parties(campaign_id,party,slot,name) VALUES(?,?,1,'Party 1')",
-                     (campaign_id, first))
+        conn.execute("INSERT INTO campaign_parties(campaign_id,party,slot,name,map_id) VALUES(?,?,1,'Party 1',?)",
+                     (campaign_id, first, here))
         _record(conn, campaign_id, "split", first, None, user_id)
         number, source, slot = first + 1, None, 2
         conn.execute("UPDATE campaigns SET active_party=? WHERE id=?", (first, campaign_id))
     else:
         source = campaign["active_party"]
         slot = min({1, 2, 3} - {r["slot"] for r in rows})
-    conn.execute("INSERT INTO campaign_parties(campaign_id,party,slot,name) VALUES(?,?,?,?)",
-                 (campaign_id, number, slot, _clean_name(name) if name else f"Party {slot}"))
+    conn.execute("INSERT INTO campaign_parties(campaign_id,party,slot,name,map_id) VALUES(?,?,?,?,?)",
+                 (campaign_id, number, slot, _clean_name(name) if name else f"Party {slot}", here))
     conn.execute("UPDATE campaigns SET next_party=? WHERE id=?", (number + 1, campaign_id))
     _record(conn, campaign_id, "split", number, source, user_id)
     return number
@@ -151,15 +181,70 @@ def merge(conn, campaign_id, party, into, user_id):
     _get(conn, campaign_id, party)
     _get(conn, campaign_id, into)
     _record(conn, campaign_id, "merge", into, party, user_id)
+    # Its players come along; the remaining party stays on its own map.
+    conn.execute("UPDATE campaign_party_members SET party=? WHERE campaign_id=? AND party=?", (into, campaign_id, party))
     conn.execute("DELETE FROM campaign_parties WHERE campaign_id=? AND party=?", (campaign_id, party))
-    conn.execute("UPDATE campaigns SET active_party=? WHERE id=? AND active_party=?", (into, campaign_id, party))
+    conn.execute("UPDATE campaigns SET active_party=?,active_map_id=(SELECT map_id FROM campaign_parties "
+                 "WHERE campaign_id=? AND party=?) WHERE id=? AND active_party=?", (into, campaign_id, into, campaign_id, party))
+    if count(conn, campaign_id) < 2:
+        conn.execute("UPDATE campaigns SET shared_blank=0 WHERE id=?", (campaign_id,))
 
 
 def set_active(conn, campaign_id, party):
-    """The party the DM's fog actions apply to and the shared screen shows."""
-    _get(conn, campaign_id, party)
-    conn.execute("UPDATE campaigns SET active_party=? WHERE id=?", (party, campaign_id))
+    """The party the DM's fog actions apply to and the shared screen shows (with its map)."""
+    row = _get(conn, campaign_id, party)
+    conn.execute("UPDATE campaigns SET active_party=?,active_map_id=?,session_version=session_version+1 WHERE id=?",
+                 (party, row["map_id"], campaign_id))
     return _refresh(conn, campaign_id)
+
+
+def count(conn, campaign_id):
+    return conn.execute("SELECT COUNT(*) FROM campaign_parties WHERE campaign_id=?", (campaign_id,)).fetchone()[0]
+
+
+def set_shared_blank(conn, campaign_id, blank):
+    """While the party is split the shared screen can show only the campaign background."""
+    if blank and count(conn, campaign_id) < 2:
+        raise ValueError("The shared screen can only go blank while the party is split.")
+    conn.execute("UPDATE campaigns SET shared_blank=?,session_version=session_version+1 WHERE id=?",
+                 (int(bool(blank)), campaign_id))
+
+
+def players(conn, campaign_id):
+    """The campaign's players and the party each belongs to (None: the shared screen)."""
+    return [dict(r) for r in conn.execute(
+        "SELECT u.id, COALESCE(NULLIF(u.display_name,''), u.username) AS name, m.party "
+        "FROM campaign_viewers v JOIN users u ON u.id=v.user_id "
+        "LEFT JOIN campaign_party_members m ON m.campaign_id=v.campaign_id AND m.user_id=v.user_id "
+        "WHERE v.campaign_id=? ORDER BY lower(name), u.id", (campaign_id,))]
+
+
+def set_members(conn, campaign_id, party, user_ids):
+    """The players who see this party's screen: exactly ``user_ids`` (taken from other parties)."""
+    _get(conn, campaign_id, party)
+    allowed = {p["id"] for p in players(conn, campaign_id)}
+    if not set(user_ids) <= allowed:
+        raise ValueError("Only players of this campaign can be in a party.")
+    conn.execute("DELETE FROM campaign_party_members WHERE campaign_id=? AND party=?", (campaign_id, party))
+    for user_id in sorted(set(user_ids)):
+        conn.execute("INSERT INTO campaign_party_members(campaign_id,user_id,party) VALUES(?,?,?) "
+                     "ON CONFLICT(campaign_id,user_id) DO UPDATE SET party=excluded.party", (campaign_id, user_id, party))
+    conn.execute("UPDATE campaigns SET session_version=session_version+1 WHERE id=?", (campaign_id,))
+
+
+def screen(conn, user_id, campaign):
+    """What a player's screen shows: ``(map_id, party)``. ``party`` None is the shared
+    screen (the active party's fog); a member of a party sees that party's map and fog."""
+    if campaign["active_party"] is None:
+        return campaign["active_map_id"], None
+    row = conn.execute("SELECT p.party, p.map_id FROM campaign_party_members m JOIN campaign_parties p "
+                       "ON p.campaign_id=m.campaign_id AND p.party=m.party WHERE m.campaign_id=? AND m.user_id=?",
+                       (campaign["id"], user_id)).fetchone()
+    if row is not None and count(conn, campaign["id"]) >= 2:
+        return row["map_id"], row["party"]
+    if campaign["shared_blank"] and count(conn, campaign["id"]) >= 2:
+        return None, None
+    return campaign["active_map_id"], None
 
 
 def update(conn, campaign_id, party, name, size, explored):
@@ -172,18 +257,23 @@ def update(conn, campaign_id, party, name, size, explored):
     return _refresh(conn, campaign_id)
 
 
-def payload(conn, campaign_id, engine=None, area=None, ops=None):
-    """The fog panel's party bar; with a replay of a map, each party's location there (DM only)."""
+def payload(conn, campaign_id, engine=None, area=None, ops=None, map_id=None):
+    """The fog panel's party bar. With a replay of map ``map_id``: where each party on that
+    map is (DM only); a party on another map has no location here."""
     rows = _rows(conn, campaign_id)
     if not rows:
         return None
-    active = conn.execute("SELECT active_party FROM campaigns WHERE id=?", (campaign_id,)).fetchone()[0]
+    campaign = conn.execute("SELECT active_party,shared_blank FROM campaigns WHERE id=?", (campaign_id,)).fetchone()
     replay = engine.replay(area, ops) if engine is not None and area is not None else None
+    people = players(conn, campaign_id)
     out = []
     for row in rows:
-        location = replay.location(row["party"]) if replay else None
+        location = replay.location(row["party"]) if replay and row["map_id"] == map_id else None
         out.append({"party": row["party"], "slot": row["slot"], "name": row["name"], "colour": SLOT_COLOURS[row["slot"]],
                     "labyrinth_size": row["labyrinth_size"],
                     "labyrinth_explored": None if row["labyrinth_explored"] is None else bool(row["labyrinth_explored"]),
+                    "map_id": row["map_id"], "map_name": row["map_name"],
+                    "members": [p["id"] for p in people if p["party"] == row["party"]],
                     "location": list(location) if location else None})
-    return {"active": active, "list": out}
+    return {"active": campaign["active_party"], "shared_blank": bool(campaign["shared_blank"]), "list": out,
+            "players": [{"id": p["id"], "name": p["name"], "party": p["party"]} for p in people]}

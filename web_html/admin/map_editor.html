@@ -2,7 +2,7 @@
 {% block title %}{{ map.name }} · fog editor{% endblock %}
 {% block body_class %}editor-page{% endblock %}
 {% block main_class %}editor{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=party-settings-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-display-1">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=party-views-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-display-1">{% endblock %}
 {% block flash_messages %}{% endblock %}
 {% block content %}
 <aside class="sidebar" id="sidebar">
@@ -51,6 +51,7 @@
         <select id="party-merge-into" aria-label="Party to join"></select>
       </div>
       <label id="party-scope-row" class="check wrap-check" hidden><input id="party-scope-all" type="checkbox"> <span>Reveal all and Reset apply to every party</span></label>
+      <label id="party-shared-row" class="check wrap-check" hidden><input id="party-shared-blank" type="checkbox"> <span>Shared screen shows only the background</span></label>
       <details id="party-settings" hidden><summary>Active party settings</summary>
         <label>Name <input id="party-name" type="text" maxlength="40"></label>
         <label>Labyrinth: areas that stay uncovered <input id="party-size" type="number" min="1" max="99" step="1" placeholder="map's"></label>
@@ -58,6 +59,11 @@
           <select id="party-explored"><option value="">As the map</option><option value="true">Show</option><option value="false">Don't show</option></select>
         </label>
         <button id="party-save" type="button">Save</button>
+        <fieldset class="party-players"><legend>Players who see this party's screen</legend>
+          <div id="party-players"></div>
+          <p id="party-no-players" class="small muted" hidden>This campaign has no players yet.</p>
+          <button id="party-members-save" type="button">Save players</button>
+        </fieldset>
       </details>
       <p id="party-status" class="small" role="status"></p>
     </fieldset>
@@ -366,8 +372,8 @@
 <script src="/static/js/double_reveal_markers.js?v=labyrinth-1"></script>
 <script src="/static/js/double_reveal.js?v=labyrinth-1"></script>
 <script src="/static/js/admin_wall_renderer.js?v=wall-render-split-1"></script>
-<script src="/static/js/party_bar.js?v=party-1"></script>
-<script src="/static/js/admin_map_editor.js?v=party-2"></script>
+<script src="/static/js/party_bar.js?v=party-2"></script>
+<script src="/static/js/admin_map_editor.js?v=party-3"></script>
 <script src="/static/js/wall_source_library.js?v=empty-source-8"></script>
 <script src="/static/js/sidebar_sections.js?v=sidebar-accordion-1"></script>
 {% endblock %}

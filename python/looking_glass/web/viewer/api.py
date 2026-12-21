@@ -17,6 +17,8 @@ from ...services.reveal_bounds import revealed_bounds
 from ...services.revealed_regions import revealed_area_signatures
 from ...services.viewer_area import revealed_area_bounds
 from ...repositories import campaigns as campaigns_repo
+from ...repositories import fog_ops as fog_repo
+from ...services import parties
 from ...repositories import maps as maps_repo
 from ...repositories import sessions as sessions_repo
 from ...security import token_hash
@@ -28,47 +30,63 @@ log = logging.getLogger(__name__)
 router = APIRouter()
 
 
-def _version(m):
-    return display_version(m)
+def _version(m, party=None):
+    """Display version; a party screen has its own (I18), so its sync status and image differ."""
+    return display_version(m) + (f"@p{party}" if party is not None else "")
+
+
+def _screen(conn, user, campaign_id):
+    """(campaign, map row or None, party) of what this player's screen shows (I18)."""
+    c = campaign_for_view(conn, user, campaign_id)
+    map_id, party = parties.screen(conn, user["id"], c)
+    return c, (maps_repo.get(conn, map_id) if map_id else None), party
+
+
+def _view(party):
+    return fog_repo.ACTIVE if party is None else party
 
 
 @router.get("/api/c/{campaign_id}/state")
 def state(ctx: CtxDep, user: UserDep, campaign_id: int):
     with ctx.db.connect() as conn:
         conn.execute("BEGIN")
-        c = campaign_for_view(conn, user, campaign_id)
-        m = maps_repo.get(conn, c["active_map_id"]) if c["active_map_id"] else None
-        if m is not None: spec, segments, ops = fog_inputs(ctx, conn, m["id"])
+        c, m, party = _screen(conn, user, campaign_id)
+        if m is not None: spec, segments, ops = fog_inputs(ctx, conn, m["id"], _view(party))
+        party_name = conn.execute("SELECT name FROM campaign_parties WHERE campaign_id=? AND party=?",
+                                  (campaign_id, party)).fetchone() if party is not None else None
+    extra = {"party": party_name[0]} if party_name else {}
     if m is None:
         # Blank screen: optional campaign background (I7); no map data at all.
-        return {"ok": True, "campaign": c["name"], "map": None,
+        return {"ok": True, "campaign": c["name"], "map": None, **extra,
                 "blank": {"version": blank_version(c), "background_url": background_url(c)}}
     # The fit covers what the players can see, dimmed labyrinth areas included (I16).
     bounds = revealed_bounds(ctx.fog.player_visible(spec, segments, ops), m["width"], m["height"])
     signatures = revealed_area_signatures(ctx.fog, spec, segments, ops)
-    version = _version(m)
-    return {"ok": True, "campaign": c["name"],
+    version = _version(m, party)
+    return {"ok": True, "campaign": c["name"], **extra,
             "map": {"name": m["name"], "width": m["width"], "height": m["height"], "version": version, "revealed_bounds": bounds,
                     "revealed_area_signatures": signatures,
                     "image_url": f"/api/c/{campaign_id}/image?v={version}"}}
 
 
+def _current(conn, user, campaign_id, expected):
+    c, m, party = _screen(conn, user, campaign_id)
+    return m is not None and _version(m, party) == expected
+
+
 @router.get("/api/c/{campaign_id}/image")
 async def image(ctx: CtxDep, user: UserDep, campaign_id: int, v: str | None = None):
     with ctx.db.connect() as conn:
-        c = campaign_for_view(conn, user, campaign_id)
-        if not c["active_map_id"]:
+        c, m, party = _screen(conn, user, campaign_id)
+        if m is None:
             raise NotFound("No map is being shown.")
-        m = maps_repo.get(conn, c["active_map_id"])
-        expected = _version(m)
+        expected = _version(m, party)
         if v is not None and v != expected:
             raise BadRequest("Map display changed; refresh the campaign state.")
-        spec, segs, ops = fog_inputs(ctx, conn, c["active_map_id"])
+        spec, segs, ops = fog_inputs(ctx, conn, m["id"], _view(party))
     content = await asyncio.to_thread(ctx.fog.viewer_bytes, spec, segs, ops)
     with ctx.db.connect() as conn:
-        c = campaign_for_view(conn, user, campaign_id)
-        current = maps_repo.get(conn, c["active_map_id"]) if c["active_map_id"] else None
-        if current is None or _version(current) != expected:
+        if not _current(conn, user, campaign_id, expected):
             raise BadRequest("Map display changed during rendering; refresh the campaign state.")
     return Response(content, media_type=ctx.fog.viewer_media_type,
                         headers={"Cache-Control": "no-store"})
@@ -96,19 +114,16 @@ async def background(ctx: CtxDep, user: UserDep, campaign_id: int, v: str | None
 async def area_bounds(ctx: CtxDep, user: UserDep, campaign_id: int, x: float, y: float, v: str):
     with ctx.db.connect() as conn:
         conn.execute("BEGIN")
-        c = campaign_for_view(conn, user, campaign_id)
-        if not c["active_map_id"]:
+        c, m, party = _screen(conn, user, campaign_id)
+        if m is None:
             raise NotFound("No map is being shown.")
-        m = maps_repo.get(conn, c["active_map_id"])
-        expected = _version(m)
+        expected = _version(m, party)
         if v != expected:
             raise BadRequest("Map display changed; refresh before zooming.")
-        spec, segs, ops = fog_inputs(ctx, conn, c["active_map_id"])
+        spec, segs, ops = fog_inputs(ctx, conn, m["id"], _view(party))
     bounds = await asyncio.to_thread(revealed_area_bounds, ctx.fog, spec, segs, ops, x, y)
     with ctx.db.connect() as conn:
-        c = campaign_for_view(conn, user, campaign_id)
-        current = maps_repo.get(conn, c["active_map_id"]) if c["active_map_id"] else None
-        if current is None or _version(current) != expected:
+        if not _current(conn, user, campaign_id, expected):
             raise BadRequest("Map display changed during zoom lookup; refresh the campaign state.")
     return JSONResponse({"ok": True, "version": expected, "bounds": bounds},
                         headers={"Cache-Control": "no-store"})

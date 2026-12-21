@@ -245,7 +245,7 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         conn.execute("UPDATE campaigns SET name=?,description=?,active_map_id=? WHERE id=?", (campaign["name"], campaign["description"], mapping.get(active), campaign_id))
         # A connected target keeps its own connection and token; others get the hint (I14).
         scrying_glass_connection.set_hint(conn, campaign_id, campaign["scrying_glass_link"])
-        parties.replace(conn, campaign_id, party_state)
+        parties.replace(conn, campaign_id, party_state, mapping.get)
         # The caller retires the previous background file; this only replaces the reference.
         if campaign["background"]:
             stored = images.store_map_image(archive.read("background.png"), maps_dir, campaign_id)

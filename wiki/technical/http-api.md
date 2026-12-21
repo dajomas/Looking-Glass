@@ -33,7 +33,7 @@ General rules:
 |---|---|
 | `GET /` | Campaign picker; redirects when there is only one campaign (`?pick=1` always lists) |
 | `GET /c/{campaign_id}` | Player display page |
-| `GET /api/c/{campaign_id}/state` | Active map name, size, version, revealed bounds, image URL; or, with no map, `"map": null` and `"blank": {"version", "background_url"}` |
+| `GET /api/c/{campaign_id}/state` | The map this player's screen shows: name, size, version, revealed bounds, image URL; or, with no map, `"map": null` and `"blank": {"version", "background_url"}`. A member of a party of a split campaign gets that party's map and fog (`"party"`: its name; the version ends in `@p<party>`); everyone else the shared screen |
 | `GET /api/c/{campaign_id}/background?v=` | The campaign background for the blank screen, scaled and encoded like the player image (400 for a stale `v`, 404 when none is set) |
 | `GET /api/c/{campaign_id}/image?v=` | The fogged player image for that version |
 | `GET /api/c/{campaign_id}/area-bounds?x=&y=&v=` | Bounds of the revealed area at a point (for room zoom), or none |
@@ -103,6 +103,8 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `POST /api/maps/{id}/parties/merge` | `{party, into}`: `party` joins `into` |
 | `POST /api/maps/{id}/parties/active` | `{party}`: the active party |
 | `POST /api/maps/{id}/parties/{party}` | `{name, labyrinth_size, labyrinth_explored}` (null: the map's setting) |
+| `POST /api/maps/{id}/parties/shared` | `{blank}`: while split, the shared screen shows only the background |
+| `POST /api/maps/{id}/parties/{party}/members` | `{user_ids}`: the campaign players who see this party's screen |
 | `POST /api/maps/{id}/parties/{party}/move` | `{x, y}`: the area there becomes the party's location (a reveal for that party) |
 | `POST /api/maps/{id}/door-arrows` | Arrow colours and visibility flags |
 | `POST /api/maps/{id}/door-arrows/reveal` | Reveal through an arrow |

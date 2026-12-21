@@ -27,7 +27,26 @@
         + (here ? "Circles: where each party is on this map." : "No party has been on this map yet.");
     }
 
+    function fillPlayers() {
+      const party = active(), box = $("party-players");
+      if (!party || root.dataset.playersDirty) return;
+      const others = Object.fromEntries((data.list || []).map((p) => [p.party, p.name]));
+      box.replaceChildren(...data.players.map((player) => {
+        const label = document.createElement("label");
+        label.className = "check wrap-check";
+        const input = document.createElement("input");
+        input.type = "checkbox"; input.value = player.id; input.checked = player.party === party.party;
+        const text = document.createElement("span");
+        text.textContent = player.name + (player.party && player.party !== party.party ? ` (now ${others[player.party]})` : "");
+        label.append(input, " ", text);
+        return label;
+      }));
+      $("party-no-players").hidden = data.players.length > 0;
+      $("party-members-save").hidden = !data.players.length;
+    }
+
     function fillSettings() {
+      fillPlayers();
       const party = active();
       if (!party || root.dataset.dirty) return;
       $("party-name").value = party.name;
@@ -65,8 +84,10 @@
         button.setAttribute("role", "radio");
         button.setAttribute("aria-checked", String(party.party === data.active));
         button.title = `Key ${party.slot}`;
-        button.innerHTML = `<span class="party-swatch" aria-hidden="true">${party.slot}</span><span></span>`;
-        button.lastChild.textContent = party.name;
+        button.innerHTML = `<span class="party-swatch" aria-hidden="true">${party.slot}</span><span></span><span class="party-map small muted"></span>`;
+        button.children[1].textContent = party.name;
+        // I18 step 2: each party has its own map; name it when it is not this one.
+        if (party.map_id !== mapId) button.lastChild.textContent = party.map_name ? `on ${party.map_name}` : "no map";
         button.onclick = () => select(party.party);
         list.append(button);
       }
@@ -74,6 +95,8 @@
       $("party-split").disabled = count >= 3;
       $("party-split").textContent = count ? "Split off a party" : "Split the party";
       for (const id of ["party-merge", "party-move", "party-scope-row", "party-settings"]) $(id).hidden = !count;
+      $("party-shared-row").hidden = count < 2;
+      $("party-shared-blank").checked = !!data?.shared_blank;
       $("party-merge").disabled = count < 2;
       const merge = $("party-merge-into");
       merge.replaceChildren(...(data?.list || []).filter((p) => p.party !== data.active).map((p) => new Option(p.name, p.party)));
@@ -86,9 +109,13 @@
     async function select(party) {
       if (!data || party === data.active) return;
       await run(async () => {
-        delete root.dataset.dirty;
-        apply(await post("/active", {party}));
-        toast(`${active()?.name} is the active party`);
+        delete root.dataset.dirty; delete root.dataset.playersDirty;
+        const state = await post("/active", {party});
+        const now = state.parties?.list.find((p) => p.party === state.parties.active);
+        // The DM goes along to the active party's map (the shared screen shows it too).
+        if (now?.map_id && now.map_id !== mapId) { location.assign(`/maps/${now.map_id}`); return; }
+        apply(state);
+        toast(`${active()?.name} is the active party` + (now && !now.map_id ? " (no map: blank screen)" : ""));
       });
     }
 
@@ -105,7 +132,23 @@
       run(async () => { apply(await post("/merge", {party: data.active, into})); toast("Parties merged"); });
     };
     $("party-move").onclick = () => setMoving(!moving);
-    root.addEventListener("input", (e) => { if (e.target.closest("#party-settings")) root.dataset.dirty = "1"; });
+    root.addEventListener("input", (e) => {
+      if (e.target.closest("#party-players")) root.dataset.playersDirty = "1";
+      else if (e.target.closest("#party-settings")) root.dataset.dirty = "1";
+    });
+    $("party-members-save").onclick = () => run(async () => {
+      const ids = [...$("party-players").querySelectorAll("input:checked")].map((input) => Number(input.value));
+      delete root.dataset.playersDirty;
+      apply(await post(`/${data.active}/members`, {user_ids: ids}));
+      toast("Players saved: they see this party's screen");
+    });
+    $("party-shared-blank").onchange = (e) => {
+      const blank = e.target.checked;
+      run(async () => {
+        apply(await post("/shared", {blank}));
+        toast(blank ? "Shared screen shows only the background" : "Shared screen shows the active party");
+      });
+    };
     $("party-save").onclick = () => run(async () => {
       const size = $("party-size").value.trim(), explored = $("party-explored").value;
       delete root.dataset.dirty;

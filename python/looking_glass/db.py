@@ -517,6 +517,30 @@ MIGRATIONS: list[str] = [
     ALTER TABLE campaigns ADD COLUMN active_party INTEGER;
     ALTER TABLE campaigns ADD COLUMN next_party INTEGER NOT NULL DEFAULT 1 CHECK (next_party >= 1);
     """,
+    # 25: I18 step 2, party views. Each party has its own current map; the shared
+    # screen shows the active party's map (campaigns.active_map_id), and the trigger
+    # keeps the active party on it whatever moves the shared screen. Players can be
+    # members of a party and then see its map and fog. While the party is split the
+    # shared screen can show only the campaign background.
+    """
+    ALTER TABLE campaign_parties ADD COLUMN map_id INTEGER REFERENCES maps(id) ON DELETE SET NULL;
+    UPDATE campaign_parties SET map_id = (SELECT active_map_id FROM campaigns c WHERE c.id = campaign_parties.campaign_id);
+    CREATE TABLE campaign_party_members (
+        campaign_id INTEGER NOT NULL,
+        user_id     INTEGER NOT NULL,
+        party       INTEGER NOT NULL,
+        PRIMARY KEY (campaign_id, user_id),
+        FOREIGN KEY (campaign_id, party) REFERENCES campaign_parties(campaign_id, party) ON DELETE CASCADE,
+        FOREIGN KEY (campaign_id, user_id) REFERENCES campaign_viewers(campaign_id, user_id) ON DELETE CASCADE
+    );
+    CREATE INDEX idx_party_members_party ON campaign_party_members(campaign_id, party);
+    ALTER TABLE campaigns ADD COLUMN shared_blank INTEGER NOT NULL DEFAULT 0 CHECK (shared_blank IN (0,1));
+    CREATE TRIGGER active_party_follows_shared_screen AFTER UPDATE OF active_map_id ON campaigns
+    WHEN NEW.active_party IS NOT NULL
+    BEGIN
+        UPDATE campaign_parties SET map_id = NEW.active_map_id WHERE campaign_id = NEW.id AND party = NEW.active_party;
+    END;
+    """,
 ]
 
 

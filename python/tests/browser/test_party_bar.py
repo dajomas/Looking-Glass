@@ -4,11 +4,12 @@ pw = pytest.importorskip('playwright.sync_api')
 
 from test_editor_controls import editor, page  # noqa: F401 - fixture
 
-PARTIES = {'active': 1, 'list': [
+PARTIES = {'active': 1, 'shared_blank': False, 'list': [
     {'party': 1, 'slot': 1, 'name': 'Heroes', 'colour': '#f5a524', 'labyrinth_size': None,
-     'labyrinth_explored': None, 'location': [50, 100]},
+     'labyrinth_explored': None, 'location': [50, 100], 'map_id': 1, 'map_name': 'M', 'members': [7]},
     {'party': 2, 'slot': 2, 'name': 'Scouts', 'colour': '#22c3e6', 'labyrinth_size': 4,
-     'labyrinth_explored': True, 'location': None}]}
+     'labyrinth_explored': True, 'location': None, 'map_id': 1, 'map_name': 'M', 'members': []}],
+    'players': [{'id': 7, 'name': 'Alice', 'party': 1}, {'id': 8, 'name': 'Bob', 'party': None}]}
 
 
 def open_fog(page):
@@ -52,4 +53,33 @@ def test_split_campaign_chips_keys_markers_scope_and_move(page):
     page.wait_for_function("document.querySelector('#toast').textContent.includes('moved')")
     path, body = state['posts'][-1]
     assert path == '/api/maps/1/parties/1/move' and set(body) == {'x', 'y'}
+    assert not state['errors']
+
+
+def test_party_maps_players_shared_screen_and_following_the_active_party(page):
+    import copy
+    state = editor(page)
+    open_fog(page)
+    parties = copy.deepcopy(PARTIES)
+    parties['list'][1].update(map_id=5, map_name='Cellar')
+    state['data']['parties'] = parties
+    state['data']['fog_version'] += 1
+    page.click('#retry-map-load')
+    pw.expect(page.locator('.party-chip').nth(1)).to_contain_text('on Cellar')
+    pw.expect(page.locator('.party-chip').first.locator('.party-map')).to_have_text('')
+    page.locator('#party-settings summary').click()
+    pw.expect(page.locator('#party-players label')).to_have_count(2)
+    page.locator('#party-players input[value="8"]').check()
+    page.click('#party-members-save')
+    page.wait_for_function("document.querySelector('#toast').textContent.includes('Players saved')")
+    assert state['posts'][-1] == ('/api/maps/1/parties/1/members', {'user_ids': [7, 8]})
+    page.check('#party-shared-blank')
+    page.wait_for_function("document.querySelector('#toast').textContent.includes('only the background')")
+    assert state['posts'][-1] == ('/api/maps/1/parties/shared', {'blank': True})
+    # Choosing party 2 takes the DM to its map.
+    page.route('**/maps/5', lambda r: r.fulfill(content_type='text/html', body='<title>Cellar</title>'))
+    parties['active'] = 2
+    page.locator('#viewport').focus()
+    page.keyboard.press('2')
+    page.wait_for_url('**/maps/5')
     assert not state['errors']

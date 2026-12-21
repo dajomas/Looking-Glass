@@ -18,7 +18,9 @@ def checkpoint(conn, map_id: int) -> None:
 
 
 def checkpoint_if_active(conn, map_id: int) -> None:
-    if conn.execute("SELECT 1 FROM campaigns WHERE active_map_id = ?", (map_id,)).fetchone():
+    """Keep the last-shown fog of a map players see: on the shared screen or a party's (I18)."""
+    if conn.execute("SELECT 1 FROM campaigns WHERE active_map_id = ? UNION "
+                    "SELECT 1 FROM campaign_parties WHERE map_id = ?", (map_id, map_id)).fetchone():
         checkpoint(conn, map_id)
 
 

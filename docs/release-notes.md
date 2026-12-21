@@ -10,6 +10,26 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.6.0 — 2026-12-21
+
+### Added
+
+- I18 (step 2): **party maps and party screens.**
+  - Each party is on its own map. The shared screen shows the active party's
+    map and fog, and choosing another active party takes you to its map.
+    **Show this map**, **Blank screen** and passages move the active party
+    only.
+  - Under **Active party settings**, choose the players who see this party's
+    screen. When they log in, they see their party's map and fog; everyone
+    else sees the shared screen.
+  - While the party is split, the shared screen can show only the campaign
+    background.
+  - A party's button names its map when that is not the one you are on; the
+    location circles show only the parties on this map.
+  - Backups (schema 25) and checkpoints keep each party's map and the
+    shared-screen setting. Players' parties are not part of a backup.
+  - The DM's viewer status compares each player with their own screen.
+
 ## 3.5.0 — 2026-12-21
 
 ### Added

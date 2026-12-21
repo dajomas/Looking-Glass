@@ -36,6 +36,14 @@ class PartyIn(_Strict):
     labyrinth_explored: bool | None = None                          # None: the map's
 
 
+class MembersIn(_Strict):
+    user_ids: list[int] = Field(max_length=500)
+
+
+class SharedIn(_Strict):
+    blank: bool
+
+
 class MoveIn(_Strict):
     x: float = Field(ge=-1e7, le=1e7)
     y: float = Field(ge=-1e7, le=1e7)
@@ -54,8 +62,8 @@ def register_parties(router: APIRouter, map_payload):
             for other in maps:
                 checkpoint_if_active(conn, other)
             payload = map_payload(ctx, conn, map_id)
-        for other in maps:
-            await notify.map_changed(ctx, other, "fog")
+        # Every screen of the campaign (shared and per party) fetches what it shows now.
+        await notify.campaign_changed(ctx, campaign["id"], "fog")
         return payload
 
     @router.post("/maps/{map_id}/parties/split")
@@ -74,6 +82,17 @@ def register_parties(router: APIRouter, map_payload):
     async def set_active_party(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: ActiveIn):
         """The party fog actions apply to and the shared screen shows."""
         return await _campaign_change(ctx, user, map_id, lambda conn, cid: parties.set_active(conn, cid, body.party))
+
+    @router.post("/maps/{map_id}/parties/shared")
+    async def shared_screen(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: SharedIn):
+        """While the party is split: the shared screen shows only the campaign background."""
+        return await _campaign_change(ctx, user, map_id, lambda conn, cid: parties.set_shared_blank(conn, cid, body.blank))
+
+    @router.post("/maps/{map_id}/parties/{party}/members")
+    async def party_members(ctx: CtxDep, user: CsrfUserDep, map_id: int, party: int, body: MembersIn):
+        """The players who see this party's screen when they log in."""
+        return await _campaign_change(ctx, user, map_id,
+                                      lambda conn, cid: parties.set_members(conn, cid, party, body.user_ids))
 
     @router.post("/maps/{map_id}/parties/{party}")
     async def update_party(ctx: CtxDep, user: CsrfUserDep, map_id: int, party: int, body: PartyIn):

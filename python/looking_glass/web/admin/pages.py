@@ -146,11 +146,18 @@ def campaign_search_json(request: Request,ctx: CtxDep,user: UserDep,campaign_id:
 @router.get("/api/campaigns/{campaign_id}/viewer-status")
 async def viewer_status(ctx: CtxDep, user: UserDep, campaign_id: int):
     from ...services.viewer_sync import display_version
+    from ...services import parties
+    from ...services.campaign_background import blank_version
     with ctx.db.connect() as conn:
         conn.execute("BEGIN")
         campaign = campaign_for_manage(conn,user,campaign_id)
-        m = maps_repo.get(conn,campaign["active_map_id"]) if campaign["active_map_id"] else None
-    from ...services.campaign_background import blank_version
-    expected = display_version(m) if m is not None else blank_version(campaign)
-    return JSONResponse(ctx.hub.sync.snapshot(campaign_id,expected),
+        # I18: each player's screen (shared, or their party's) has its own version.
+        screens = {}
+        for user_id in [None] + [r[0] for r in conn.execute("SELECT user_id FROM campaign_viewers WHERE campaign_id=?",
+                                                             (campaign_id,))]:
+            map_id, party = parties.screen(conn, user_id, campaign)
+            m = maps_repo.get(conn, map_id) if map_id else None
+            screens[user_id] = (display_version(m) + (f"@p{party}" if party is not None else "")
+                                if m is not None else blank_version(campaign))
+    return JSONResponse(ctx.hub.sync.snapshot(campaign_id,lambda user_id: screens.get(user_id, screens[None])),
                         headers={"Cache-Control":"no-store"})

@@ -59,5 +59,39 @@ def test_split_active_party_scopes_move_and_merge(maze):
 def test_editor_page_has_the_party_bar(maze):
     ctx, dm, alice, cid, mid, headers = maze
     page = dm.get(f"/maps/{mid}").text
-    for marker in ('id="party-bar"', 'id="party-split"', 'id="party-markers"', 'party_bar.js?v=party-1'):
+    for marker in ('id="party-bar"', 'id="party-split"', 'id="party-markers"', 'party_bar.js?v=party-2'):
         assert marker in page
+
+
+def test_party_members_see_their_party_screen(maze):
+    from looking_glass.repositories import maps as maps_repo
+    ctx, dm, alice, cid, mid, headers = maze
+    base = f"/api/maps/{mid}/parties"
+    with ctx.db.connect() as conn:
+        other = maps_repo.create(conn, cid, "Cellar", *conn.execute(
+            "SELECT image_file,width,height FROM maps WHERE id=?", (mid,)).fetchone(), True)
+    reveal(dm, mid, headers, 0)
+    bar = dm.post(f"{base}/split", json={}, headers=headers).json()["parties"]
+    assert [p["name"] for p in bar["players"]] == ["alice"]
+    assert dm.post(f"{base}/2/members", json={"user_ids": [1]}, headers=headers).status_code == 400  # not a player
+    bar = dm.post(f"{base}/2/members", json={"user_ids": [4]}, headers=headers).json()["parties"]
+    assert bar["list"][1]["members"] == [4]
+    reveal(dm, mid, headers, 1)                                         # party 1 (active)
+    shared = alice.get(f"/api/c/{cid}/state").json()
+    assert shared["party"] == "Party 2" and shared["map"]["version"].endswith("@p2")
+    assert alice.get(shared["map"]["image_url"]).status_code == 200
+    # Party 1 travels: "Show this map" moves the active party; alice's party stays.
+    assert dm.post(f"/api/campaigns/{cid}/active", json={"map_id": other, "fog_action": "restore"},
+                   headers=headers).status_code == 200
+    assert alice.get(f"/api/c/{cid}/state").json()["map"]["name"] == "Map"
+    page = dm.get(f"/api/maps/{other}").json()["parties"]
+    assert [(p["party"], p["map_name"]) for p in page["list"]] == [(1, "Cellar"), (2, "Map")]
+    # Choosing party 2 brings the shared screen to its map.
+    assert dm.post(f"/api/maps/{other}/parties/active", json={"party": 2}, headers=headers).json()["is_active"] is False
+    with ctx.db.connect() as conn:
+        assert conn.execute("SELECT active_map_id FROM campaigns WHERE id=?", (cid,)).fetchone()[0] == mid
+    blank = dm.post(f"{base}/shared", json={"blank": True}, headers=headers).json()
+    assert blank["parties"]["shared_blank"] is True
+    assert alice.get(f"/api/c/{cid}/state").json()["map"]["name"] == "Map"   # her party's screen, not the shared one
+    status = dm.get(f"/api/campaigns/{cid}/viewer-status")
+    assert status.status_code == 200

@@ -193,3 +193,92 @@ def test_backups_and_checkpoints_keep_the_parties(tmp_path, spec, db):
         c.execute("COMMIT")
         assert c.execute("SELECT COUNT(*) FROM campaign_parties WHERE campaign_id=1").fetchone()[0] == 2
         assert "merge" not in [r[0] for r in c.execute("SELECT op FROM fog_ops WHERE map_id=1")]
+
+
+# ------------------------------------------------------------------ step 2: party views
+def players(c):
+    for uid, name in ((2, "alice"), (3, "bob"), (4, "carol")):
+        c.execute("INSERT INTO users(id,username,password_hash,role) VALUES(?,?,'x','viewer')", (uid, name))
+    for uid in (2, 3):
+        c.execute("INSERT INTO campaign_viewers(campaign_id,user_id) VALUES(1,?)", (uid,))
+
+
+def campaign(c):
+    return c.execute("SELECT * FROM campaigns WHERE id=1").fetchone()
+
+
+def test_each_party_has_its_own_map_and_the_shared_screen_follows_the_active_party(db):
+    with db.connect() as c:
+        players(c)
+        c.execute("UPDATE campaigns SET active_map_id=1 WHERE id=1")
+        parties.split(c, 1, 1)
+        assert [r[0] for r in c.execute("SELECT map_id FROM campaign_parties ORDER BY party")] == [1, 1]
+        c.execute("UPDATE campaigns SET active_map_id=2 WHERE id=1")       # Show this map / travel: party 1 goes
+        assert [r[0] for r in c.execute("SELECT map_id FROM campaign_parties ORDER BY party")] == [2, 1]
+        parties.set_active(c, 1, 2)                                         # the shared screen follows party 2
+        assert campaign(c)["active_map_id"] == 1
+        parties.set_members(c, 1, 1, [2])
+        parties.set_members(c, 1, 2, [3])
+        with pytest.raises(ValueError):
+            parties.set_members(c, 1, 2, [4])                               # not a player of this campaign
+        # Players see their party's map and fog; anyone else the shared screen.
+        assert parties.screen(c, 2, campaign(c)) == (2, 1)
+        assert parties.screen(c, 3, campaign(c)) == (1, 2)
+        assert parties.screen(c, 1, campaign(c)) == (1, None)
+        parties.set_shared_blank(c, 1, True)
+        assert parties.screen(c, 1, campaign(c)) == (None, None) and parties.screen(c, 2, campaign(c)) == (2, 1)
+        bar = parties.payload(c, 1, map_id=2)
+        assert [(p["party"], p["map_id"], p["map_name"], p["members"]) for p in bar["list"]] == [
+            (1, 2, "N", [2]), (2, 1, "M", [3])]
+        assert bar["shared_blank"] and [(p["name"], p["party"]) for p in bar["players"]] == [("alice", 1), ("bob", 2)]
+        # Party 2 (active) joins party 1: its players come along, the shared screen goes to party 1's map.
+        parties.merge(c, 1, 2, 1, 1)
+        assert tuple(campaign(c)[k] for k in ("active_party", "active_map_id", "shared_blank")) == (1, 2, 0)
+        assert parties.screen(c, 3, campaign(c)) == (2, None)              # one party: everyone shares the screen
+        assert [r[0] for r in c.execute("SELECT party FROM campaign_party_members ORDER BY user_id")] == [1, 1]
+        with pytest.raises(ValueError):
+            parties.set_shared_blank(c, 1, True)
+        c.execute("DELETE FROM campaign_viewers WHERE user_id=3")           # leaving the campaign leaves the party
+        assert c.execute("SELECT COUNT(*) FROM campaign_party_members").fetchone()[0] == 1
+        c.execute("DELETE FROM maps WHERE id=2")
+        assert c.execute("SELECT map_id FROM campaign_parties").fetchone()[0] is None
+
+
+def test_backups_and_checkpoints_keep_party_maps_but_not_players(tmp_path, spec, db):
+    from looking_glass.services.campaign_backup import export_campaign, restore_campaign
+    from looking_glass.services import session_checkpoints as checkpoints
+    maps = tmp_path / "maps"
+    with db.connect() as c:
+        players(c)
+        c.execute("UPDATE campaigns SET active_map_id=1 WHERE id=1")
+        parties.split(c, 1, 1)
+        parties.set_active(c, 1, 2)
+        c.execute("UPDATE campaigns SET active_map_id=2 WHERE id=1")       # party 2 travels to map 2
+        parties.set_members(c, 1, 2, [2])
+        parties.set_shared_blank(c, 1, True)
+        raw = export_campaign(c, 1, maps)
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        restore_campaign(c, 2, maps, raw, 10**8, [])
+        new = {r["name"]: r["id"] for r in c.execute("SELECT id,name FROM maps WHERE campaign_id=2")}
+        assert [tuple(r) for r in c.execute("SELECT party,map_id FROM campaign_parties WHERE campaign_id=2 ORDER BY party")] == [
+            (1, new["M"]), (2, new["N"])]
+        row = c.execute("SELECT active_party,active_map_id,shared_blank FROM campaigns WHERE id=2").fetchone()
+        assert tuple(row) == (2, new["N"], 1)
+        assert c.execute("SELECT COUNT(*) FROM campaign_party_members WHERE campaign_id=2").fetchone()[0] == 0
+    config = dict(DEFAULTS["fog"])
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        saved = checkpoints.create(c, 1, "cp", "", maps, config, 1)
+        parties.set_active(c, 1, 1)
+        c.execute("UPDATE campaigns SET active_map_id=2 WHERE id=1")       # party 1 follows to map 2
+        c.execute("COMMIT")
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        view = checkpoints.preview(c, 1, saved, maps, config)
+        checkpoints.restore(c, 1, saved, maps, config, 1, view["token"])
+        c.execute("COMMIT")
+        assert [tuple(r) for r in c.execute("SELECT party,map_id FROM campaign_parties WHERE campaign_id=1 ORDER BY party")] == [
+            (1, 1), (2, 2)]
+        assert c.execute("SELECT active_party FROM campaigns WHERE id=1").fetchone()[0] == 2
+        assert c.execute("SELECT party FROM campaign_party_members WHERE user_id=2").fetchone()[0] == 2   # players stay

@@ -83,6 +83,7 @@ def test_upgrade_preserves_every_existing_column_and_is_idempotent(schema17):
                                          'background_version', 'scrying_glass_hint')] == [None, None, None, 0, None]
             # schema step 24 (I18): upgraded campaigns are not split
             assert [row.pop(k) for k in ('active_party', 'next_party')] == [None, 1]
+            assert row.pop('shared_blank') == 0  # schema step 25 (I18 step 2)
         for row in after.get('fog_ops', []):  # schema step 24 (I18): existing fog steps belong to everyone
             assert [row.pop(k) for k in ('party', 'source')] == [None, None]
         assert after == before

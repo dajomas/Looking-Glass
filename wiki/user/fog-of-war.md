@@ -132,8 +132,32 @@ them.
   off keeps each party's map as it is.
 - **Open exact player image** shows the active party's view.
 
+### Party maps and party screens
+
+- **Each party is on its own map.** A new party starts on the map of the party
+  it split from. When a party is on another map than the one you are looking
+  at, its button says which (for example *on Cellar*).
+- **The shared screen** shows the active party: its map and its fog. Choosing
+  another active party takes you (and the shared screen) to that party's map.
+  **Show this map**, **Blank screen** and travelling through a passage move the
+  active party only; the other parties stay where they are.
+- **Party screens.** Under **Active party settings**, tick the players who
+  should see this party's screen, and press **Save players**. When they log in
+  on the player screen they see their party's map and fog instead of the
+  shared screen. A player belongs to at most one party; ticking them in
+  another party moves them. Players without a party (and you, on the player
+  screen) see the shared screen. A screen for a group of players at the table
+  is simply a player account in that party.
+- **Shared screen shows only the background**: while the party is split, the
+  shared screen can show the campaign background instead of a map, so a
+  party's screen at the table is the only one showing their map.
+- When a party joins another, its players come along. Once one party remains,
+  every player sees the shared screen again.
+
 Party numbers are never reused within a campaign. Backups and session
-checkpoints keep the parties and their fog.
+checkpoints keep the parties, their maps and their fog, and the shared-screen
+setting. Which players are in which party is not part of a backup (like player
+access); a checkpoint leaves it as it is.
 
 ## Showing maps to players
 

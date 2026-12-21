@@ -28,9 +28,10 @@ be served directly: artwork is only delivered through authorised routes.
 
 | Table | Content |
 |---|---|
-| `campaigns` | Name, description, owner, active map (null for the blank screen), `session_version`, `active_party` (null until the party splits) and `next_party` (the next party number; numbers are never reused), the blank screen background (`background_file`, `background_width`, `background_height`, `background_version`), and `scrying_glass_hint` (where a restored or copied campaign's original was linked, without a token) |
+| `campaigns` | Name, description, owner, active map (null for the blank screen), `session_version`, `active_party` (null until the party splits), `next_party` (the next party number; numbers are never reused) and `shared_blank` (while split, the shared screen shows only the background), the blank screen background (`background_file`, `background_width`, `background_height`, `background_version`), and `scrying_glass_hint` (where a restored or copied campaign's original was linked, without a token) |
 | `campaign_viewers` | Users assigned to a campaign |
-| `campaign_parties` | Split party: party number, colour slot (1–3, unique), name (1–40 characters), `labyrinth_size` and `labyrinth_explored` (null: the map's setting) |
+| `campaign_parties` | Split party: party number, colour slot (1–3, unique), name (1–40 characters), `labyrinth_size` and `labyrinth_explored` (null: the map's setting), and `map_id`, the party's current map (null: none). A trigger keeps the active party on `campaigns.active_map_id`, so whatever moves the shared screen moves the active party |
+| `campaign_party_members` | Which campaign players see which party's screen (one party per player; removed with the party or the player's access) |
 | `campaign_checkpoints` | Named and automatic session checkpoints: name, notes, creator, serialized play state |
 | `scrying_glass_checkpoint_pairs` | A session checkpoint's paired Scrying Glass checkpoint: Scrying Glass campaign and checkpoint ID, its time and setup, whether a battle ran; removed with the checkpoint |
 | `wall_sources` | Saved wall files per campaign: file name, SHA-256, raw bytes, scene count |

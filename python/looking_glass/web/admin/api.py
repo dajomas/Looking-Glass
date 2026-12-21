@@ -83,7 +83,7 @@ def _map_payload(ctx, conn, map_id: int) -> dict:
         "is_active": campaign["active_map_id"] == map_id,
         # I18: the party bar and, for the DM only, where each party is on this map.
         "parties": parties.payload(conn, m["campaign_id"], ctx.fog, ctx.fog.area_map(spec, boundary),
-                                   ops.with_view(None)),
+                                   ops.with_view(None), map_id),
         "live_viewers": ctx.hub.viewer_count(m["campaign_id"]),
     }
 
