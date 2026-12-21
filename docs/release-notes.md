@@ -10,6 +10,17 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.7.1 — 2026-12-21
+
+### Changed
+
+- While the party is split, a party with a scribe sees its noted areas dimmed
+  whatever the map's **Players see areas seen before, dimmed** says; that
+  option now only applies when the party is together.
+- On your map, while the party is split, each party's areas seen before are
+  tinted in that party's colour (stripes where several parties went), instead
+  of all purple.
+
 ## 3.7.0 — 2026-12-21
 
 ### Added

@@ -79,7 +79,8 @@ How the window works:
   back.
 
 On your map, areas the players saw before but that are covered again are
-tinted purple; never-seen areas show the normal fog. **Player preview** hides
+tinted purple (while the party is split: each party's areas in its own colour,
+with stripes where several parties went); never-seen areas show the normal fog. **Player preview** hides
 the tint. The box shows how many areas are uncovered and how many were seen
 before.
 
