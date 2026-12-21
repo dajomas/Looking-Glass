@@ -71,7 +71,8 @@ def test_archive_survives_http_backup_inspection_restore_and_remains_recoverable
     raw = backup(f)
     assert state(f.ctx) == before
     data = document(raw)
-    assert data['schema'] == 25
+    from looking_glass.db import MIGRATIONS
+    assert data['schema'] == len(MIGRATIONS)
     exported = data['tables']['room_note_archives']
     assert len(exported) == 1 and history(exported[0]) == history(archive)
     token = preview_token(inspect(f, raw))
