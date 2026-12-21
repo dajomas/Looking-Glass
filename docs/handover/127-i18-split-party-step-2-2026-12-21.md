@@ -127,3 +127,6 @@ is still to do.
   and Fog. `#party-bar` is now a div inside it; the ids and behaviour are
   unchanged. The browser tests open `#parties-panel`, and open the Fog panel
   for Reveal all.
+- Changed in 3.6.5 (user request): `#party-scope-row` moved back into the Fog
+  panel, below Undo, Reveal all and Reset. `party_bar.js` still shows it only
+  while split.

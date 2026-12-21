@@ -112,7 +112,8 @@ them.
   arrows, passages, Undo) is for the active party only, and the player screen
   shows the active party's fog.
 - **Reveal all** and **Reset** are for the active party too, unless you tick
-  **Reveal all and Reset apply to every party**. A party's own Reset leaves
+  **Reveal all and Reset apply to every party** (below those buttons in the
+  Fog panel). A party's own Reset leaves
   doors and passages as they are; Reset for every party resets them, as without
   parties.
 - **Undo** undoes the active party's last action since the last split or join.

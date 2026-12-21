@@ -49,7 +49,6 @@
         <button id="party-merge" type="button" hidden>Join</button>
         <select id="party-merge-into" aria-label="Party to join"></select>
       </div>
-      <label id="party-scope-row" class="check wrap-check" hidden><input id="party-scope-all" type="checkbox"> <span>Reveal all and Reset apply to every party</span></label>
       <label id="party-shared-row" class="check wrap-check" hidden><input id="party-shared-blank" type="checkbox"> <span>Shared screen shows only the background</span></label>
       <details id="party-settings" hidden><summary>Active party settings</summary>
         <label>Name <input id="party-name" type="text" maxlength="40"></label>
@@ -85,6 +84,8 @@
       <button id="btn-reveal-all">Reveal all</button>
       <button id="btn-reset" class="danger">Reset</button>
     </div>
+    <!-- I18: shown while the party is split (party_bar.js) -->
+    <label id="party-scope-row" class="check wrap-check" hidden><input id="party-scope-all" type="checkbox"> <span>Reveal all and Reset apply to every party</span></label>
     <label class="range">Fog opacity (DM view)
       <input id="fog-opacity" type="range" min="0" max="1" step="0.05" value="{{ fog_opacity }}">
     </label>

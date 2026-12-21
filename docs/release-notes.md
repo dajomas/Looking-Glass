@@ -10,6 +10,13 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.6.5 — 2026-12-21
+
+### Changed
+
+- **Reveal all and Reset apply to every party** is back in the Fog panel,
+  below the Reveal all and Reset buttons.
+
 ## 3.6.4 — 2026-12-21
 
 ### Changed

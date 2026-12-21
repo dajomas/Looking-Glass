@@ -56,8 +56,8 @@ def test_split_campaign_chips_keys_markers_scope_and_move(page):
     page.locator('#viewport').focus()
     press_until(page, '2', "document.querySelector('#toast').textContent.includes('active party')")
     assert ('/api/maps/1/parties/active', {'party': 2}) in state['posts']
-    page.check('#party-scope-all')
     page.evaluate("document.getElementById('fog-panel').open=true")
+    page.check('#party-scope-all')                                # next to Reveal all and Reset
     page.click('#btn-reveal-all')
     page.wait_for_function("document.querySelector('#toast').textContent.includes('Reveal all')")
     assert any(url.endswith('/api/maps/1/reveal-all?scope=all') for url in urls)
