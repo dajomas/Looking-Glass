@@ -1,0 +1,298 @@
+['/usr/bin/docker', 'version']
+exit=0
+Client: Docker Engine - Community
+ Version:           28.0.4
+ API version:       1.48
+ Go version:        go1.23.7
+ Git commit:        b8034c0
+ Built:             Tue Mar 25 15:07:16 2025
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          28.0.4
+  API version:      1.48 (minimum version 1.24)
+  Go version:       go1.23.7
+  Git commit:       6430e49
+  Built:            Tue Mar 25 15:07:16 2025
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+
+
+['/usr/bin/docker', 'info']
+exit=0
+Client: Docker Engine - Community
+ Version:    28.0.4
+ Context:    default
+ Debug Mode: false
+ Plugins:
+  buildx: Docker Buildx (Docker Inc.)
+    Version:  v0.39.1
+    Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+  compose: Docker Compose (Docker Inc.)
+    Version:  v2.38.2
+    Path:     /usr/libexec/docker/cli-plugins/docker-compose
+
+Server:
+ Containers: 0
+  Running: 0
+  Paused: 0
+  Stopped: 0
+ Images: 6
+ Server Version: 28.0.4
+ Storage Driver: overlay2
+  Backing Filesystem: extfs
+  Supports d_type: true
+  Using metacopy: false
+  Native Overlay Diff: true
+  userxattr: false
+ Logging Driver: json-file
+ Cgroup Driver: systemd
+ Cgroup Version: 2
+ Plugins:
+  Volume: local
+  Network: bridge host ipvlan macvlan null overlay
+  Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+ Swarm: inactive
+ Runtimes: io.containerd.runc.v2 runc
+ Default Runtime: runc
+ Init Binary: docker-init
+ containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc version: v1.5.3-0-g46365c62
+ init version: de40ad0
+ Security Options:
+  apparmor
+  seccomp
+   Profile: builtin
+  cgroupns
+ Kernel Version: 7.0.0-1018-aws
+ Operating System: Ubuntu 24.04.5 LTS
+ OSType: linux
+ Architecture: x86_64
+ CPUs: 4
+ Total Memory: 15.33GiB
+ Name: ip-10-0-128-209
+ ID: 84697b20-fa95-4f5f-ac5e-8256fac49dc2
+ Docker Root Dir: /var/lib/docker
+ Debug Mode: false
+ Username: githubactions
+ Experimental: false
+ Insecure Registries:
+  ::1/128
+  127.0.0.0/8
+ Live Restore Enabled: false
+
+
+
+['/usr/bin/docker', 'build', '--pull', '-f', '/home/runner/work/Looking-Glass/Looking-Glass/Containerfile', '-t', 'looking-glass-test:1a293663624847979efaebead416fb75', '/home/runner/work/Looking-Glass/Looking-Glass']
+exit=0
+
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Containerfile
+#1 transferring dockerfile: 833B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.14-slim
+#2 DONE 0.8s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 3.37MB 0.0s done
+#4 DONE 0.0s
+
+#5 [ 1/10] FROM docker.io/library/python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
+#5 resolve docker.io/library/python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76 done
+#5 sha256:a99c02734fa49f927511fed6a1a2783574127e7d4b58958e547cdf004a7f0bec 5.09kB / 5.09kB done
+#5 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0B / 29.93MB 0.1s
+#5 sha256:0106d3b891e0cf24fec4bf632efbf60767fbb9b17e0335ddc3b8f066e4a8a95f 0B / 1.25MB 0.1s
+#5 sha256:a3b198952726727f2a9c0b4d26ea0e998f09278af440c1f94ae6c778cb8594a7 0B / 12.63MB 0.1s
+#5 sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76 10.37kB / 10.37kB done
+#5 sha256:8548aabd3961a19911cca28aabb3791b9301a018a99af27e5105b49db1b15b12 1.75kB / 1.75kB done
+#5 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.2s done
+#5 sha256:a3b198952726727f2a9c0b4d26ea0e998f09278af440c1f94ae6c778cb8594a7 10.49MB / 12.63MB 0.2s
+#5 sha256:8641cd5e69a8dd3cc3022279e6cb03004c2e020a823a2838c0bfa2f4b17a1f38 0B / 249B 0.2s
+#5 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b
+#5 sha256:0106d3b891e0cf24fec4bf632efbf60767fbb9b17e0335ddc3b8f066e4a8a95f 1.25MB / 1.25MB 0.2s done
+#5 sha256:a3b198952726727f2a9c0b4d26ea0e998f09278af440c1f94ae6c778cb8594a7 12.63MB / 12.63MB 0.2s done
+#5 sha256:8641cd5e69a8dd3cc3022279e6cb03004c2e020a823a2838c0bfa2f4b17a1f38 249B / 249B 0.3s done
+#5 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0.5s done
+#5 extracting sha256:0106d3b891e0cf24fec4bf632efbf60767fbb9b17e0335ddc3b8f066e4a8a95f 0.0s done
+#5 extracting sha256:a3b198952726727f2a9c0b4d26ea0e998f09278af440c1f94ae6c778cb8594a7 0.1s
+#5 extracting sha256:a3b198952726727f2a9c0b4d26ea0e998f09278af440c1f94ae6c778cb8594a7 0.3s done
+#5 extracting sha256:8641cd5e69a8dd3cc3022279e6cb03004c2e020a823a2838c0bfa2f4b17a1f38 done
+#5 DONE 1.1s
+
+#6 [ 2/10] WORKDIR /app
+#6 DONE 1.0s
+
+#7 [ 3/10] COPY requirements.txt .
+#7 DONE 0.0s
+
+#8 [ 4/10] RUN pip install --no-cache-dir -r requirements.txt
+#8 1.167 Collecting fastapi>=0.115 (from -r requirements.txt (line 1))
+#8 1.201   Downloading fastapi-0.168.4-py3-none-any.whl.metadata (27 kB)
+#8 1.224 Collecting uvicorn>=0.32 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#8 1.232   Downloading uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#8 1.244 Collecting jinja2>=3.1 (from -r requirements.txt (line 3))
+#8 1.252   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#8 1.264 Collecting python-multipart>=0.0.12 (from -r requirements.txt (line 4))
+#8 1.272   Downloading python_multipart-0.0.37-py3-none-any.whl.metadata (6.5 kB)
+#8 1.302 Collecting pyyaml>=6.0 (from -r requirements.txt (line 5))
+#8 1.310   Downloading pyyaml-6.0.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#8 1.409 Collecting pillow>=11.3 (from -r requirements.txt (line 6))
+#8 1.417   Downloading pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+#8 1.533 Collecting numpy>=2.3 (from -r requirements.txt (line 7))
+#8 1.540   Downloading numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#8 1.610 Collecting scipy>=1.16 (from -r requirements.txt (line 8))
+#8 1.619   Downloading scipy-1.18.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+#8 1.641 Collecting mistune<4,>=3.1 (from -r requirements.txt (line 9))
+#8 1.649   Downloading mistune-3.4.0-py3-none-any.whl.metadata (2.1 kB)
+#8 1.662 Collecting bleach<7,>=6.2 (from -r requirements.txt (line 10))
+#8 1.670   Downloading bleach-6.4.0-py3-none-any.whl.metadata (32 kB)
+#8 1.682 Collecting httpx2>=2.16.0 (from -r requirements.txt (line 11))
+#8 1.690   Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+#8 1.796 Collecting cryptography>=44 (from -r requirements.txt (line 12))
+#8 1.804   Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+#8 1.815 Collecting webencodings (from bleach<7,>=6.2->-r requirements.txt (line 10))
+#8 1.823   Downloading webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+#8 1.839 Collecting starlette>=1.6.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#8 1.847   Downloading starlette-1.11.2-py3-none-any.whl.metadata (6.8 kB)
+#8 1.861 Collecting anyio>=4.1.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#8 1.870   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#8 1.928 Collecting pydantic>=2.9.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#8 1.936   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#8 1.957 Collecting typing-extensions>=4.13.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#8 1.966   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 1.976 Collecting typing-inspection>=0.4.2 (from fastapi>=0.115->-r requirements.txt (line 1))
+#8 1.984   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#8 1.994 Collecting annotated-doc>=0.0.2 (from fastapi>=0.115->-r requirements.txt (line 1))
+#8 2.001   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#8 2.016 Collecting opentelemetry-api>=1.44.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#8 2.023   Downloading opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+#8 2.036 Collecting click>=7.0 (from uvicorn>=0.32->uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#8 2.043   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#8 2.053 Collecting h11>=0.8 (from uvicorn>=0.32->uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#8 2.061   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#8 2.097 Collecting MarkupSafe>=2.0 (from jinja2>=3.1->-r requirements.txt (line 3))
+#8 2.104   Downloading markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#8 2.117 Collecting httpcore2==2.18.1 (from httpx2>=2.16.0->-r requirements.txt (line 11))
+#8 2.125   Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+#8 2.137 Collecting idna>=3.18 (from httpx2>=2.16.0->-r requirements.txt (line 11))
+#8 2.145   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#8 2.155 Collecting truststore>=0.10 (from httpx2>=2.16.0->-r requirements.txt (line 11))
+#8 2.163   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+#8 2.222 Collecting cffi>=2.0.0 (from cryptography>=44->-r requirements.txt (line 12))
+#8 2.230   Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+#8 2.241 Collecting pycparser (from cffi>=2.0.0->cryptography>=44->-r requirements.txt (line 12))
+#8 2.249   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#8 2.260 Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi>=0.115->-r requirements.txt (line 1))
+#8 2.267   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#8 2.681 Collecting pydantic-core==2.50.5 (from pydantic>=2.9.0->fastapi>=0.115->-r requirements.txt (line 1))
+#8 2.689   Downloading pydantic_core-2.50.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#8 2.716 Collecting httptools>=0.8.0 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#8 2.723   Downloading httptools-0.9.0-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+#8 2.735 Collecting python-dotenv>=0.13 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#8 2.743   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#8 2.770 Collecting uvloop>=0.15.1 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#8 2.778   Downloading uvloop-0.24.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (4.9 kB)
+#8 2.821 Collecting watchfiles>=0.20 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#8 2.829   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+#8 2.903 Collecting websockets>=13.0 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#8 2.910   Downloading websockets-17.4-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+#8 2.922 Downloading mistune-3.4.0-py3-none-any.whl (70 kB)
+#8 2.930 Downloading bleach-6.4.0-py3-none-any.whl (165 kB)
+#8 2.938 Downloading fastapi-0.168.4-py3-none-any.whl (165 kB)
+#8 2.946 Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#8 2.954 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#8 2.963 Downloading python_multipart-0.0.37-py3-none-any.whl (33 kB)
+#8 2.971 Downloading pyyaml-6.0.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (820 kB)
+#8 2.996    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 820.5/820.5 kB 44.5 MB/s  0:00:00
+#8 3.004 Downloading pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+#8 3.026    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 338.7 MB/s  0:00:00
+#8 3.034 Downloading numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+#8 3.060    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 624.0 MB/s  0:00:00
+#8 3.068 Downloading scipy-1.18.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+#8 3.198    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 277.8 MB/s  0:00:00
+#8 3.206 Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+#8 3.214 Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+#8 3.223 Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+#8 3.231    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 621.3 MB/s  0:00:00
+#8 3.239 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#8 3.247 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#8 3.255 Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#8 3.263 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#8 3.271 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#8 3.279 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#8 3.287 Downloading markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+#8 3.294 Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#8 3.303 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#8 3.311 Downloading pydantic_core-2.50.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#8 3.314    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 1.0 GB/s  0:00:00
+#8 3.322 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#8 3.331 Downloading starlette-1.11.2-py3-none-any.whl (81 kB)
+#8 3.339 Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+#8 3.347 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 3.354 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#8 3.362 Downloading httptools-0.9.0-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (514 kB)
+#8 3.370 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#8 3.377 Downloading uvloop-0.24.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.4 MB)
+#8 3.400    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 206.4 MB/s  0:00:00
+#8 3.408 Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+#8 3.415 Downloading websockets-17.4-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+#8 3.425 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#8 3.433 Downloading webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+#8 3.664 Installing collected packages: websockets, webencodings, uvloop, typing-extensions, truststore, pyyaml, python-multipart, python-dotenv, pycparser, pillow, numpy, mistune, MarkupSafe, idna, httptools, h11, click, annotated-types, annotated-doc, uvicorn, typing-inspection, scipy, pydantic-core, opentelemetry-api, jinja2, httpcore2, cffi, bleach, anyio, watchfiles, starlette, pydantic, httpx2, cryptography, fastapi
+#8 10.01 
+#8 10.02 Successfully installed MarkupSafe-3.0.4 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 bleach-6.4.0 cffi-2.1.1 click-8.5.1 cryptography-51.0.1 fastapi-0.168.4 h11-0.16.0 httpcore2-2.18.1 httptools-0.9.0 httpx2-2.18.1 idna-3.22 jinja2-3.1.6 mistune-3.4.0 numpy-2.5.5 opentelemetry-api-1.46.2 pillow-13.0.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 python-dotenv-1.2.4 python-multipart-0.0.37 pyyaml-6.0.5 scipy-1.18.1 starlette-1.11.2 truststore-0.10.5 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0 uvloop-0.24.0 watchfiles-1.3.0 webencodings-0.6.1 websockets-17.4
+#8 10.02 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 10.02 
+#8 10.02 [notice] A new release of pip is available: 26.3 -> 26.3.1
+#8 10.02 [notice] To update, run: pip install --upgrade pip
+#8 DONE 10.3s
+
+#9 [ 5/10] COPY python ./python
+#9 DONE 0.0s
+
+#10 [ 6/10] COPY static ./static
+#10 DONE 0.0s
+
+#11 [ 7/10] COPY templates ./templates
+#11 DONE 0.0s
+
+#12 [ 8/10] COPY web_html ./web_html
+#12 DONE 0.0s
+
+#13 [ 9/10] COPY config.example.yaml ./config.example.yaml
+#13 DONE 0.0s
+
+#14 [10/10] RUN useradd --system --uid 1001 --home /app lg && mkdir -p /app/data && chown -R lg /app/data
+#14 0.079 useradd warning: lg's uid 1001 is greater than SYS_UID_MAX 999
+#14 DONE 0.1s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.7s done
+#15 writing image sha256:200cb2ee85eb3b48778f3299374a3fea7d72fc38140ab84885368434927a1f8c done
+#15 naming to docker.io/library/looking-glass-test:1a293663624847979efaebead416fb75 done
+#15 DONE 0.7s
+
+['/usr/bin/docker', 'image', 'rm', 'looking-glass-test:1a293663624847979efaebead416fb75']
+exit=0
+Untagged: looking-glass-test:1a293663624847979efaebead416fb75
+Deleted: sha256:200cb2ee85eb3b48778f3299374a3fea7d72fc38140ab84885368434927a1f8c
+
+
