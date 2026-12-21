@@ -1,12 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{{ map.name }} · fog editor{% endblock %}
-{% block body_class %}editor-page{% endblock %}
+{% block body_class %}editor-page fog-editor-page{% endblock %}
 {% block main_class %}editor{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=scribes-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-display-1">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=top-menu-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-display-1">{% endblock %}
 {% block flash_messages %}{% endblock %}
 {% block content %}
-<aside class="sidebar" id="sidebar">
-  <div class="side-block">
+{# I19: the sidebar is the editor's menu bar. Each section's summary is a menu item; an open
+   section's options lie over the left of the map (sidebar_sections.js), none open: no panel. #}
+<aside class="sidebar" id="sidebar" aria-label="Map editor menu">
+  <div class="side-block editor-map-switch">
     <p class="crumbs"><a href="/">Campaigns</a> / <a href="/campaigns/{{ campaign.id }}">{{ campaign.name }}</a></p>
     <label class="sr-only" for="map-switch">Switch map</label>
     <select id="map-switch">
@@ -153,8 +155,14 @@
     <p><a href="/maps/{{ map.id }}/walls">Open wall editor</a></p>
     <p class="small"><strong id="wall-count">{{ map.wall_count }}</strong> segments
       <span class="muted" id="wall-source">{{ map.walls_source }}</span></p>
-    <details id="calibration">
+      </div>
+    </details>
+  </div>
+
+  <div class="side-block">
+    <details id="calibration" class="sidebar-panel" name="fog-editor-panels">
       <summary>Alignment</summary>
+      <div class="panel-content">
       
       <div class="cal-grid">
         <label>Offset X <input id="cal-ox" type="number" step="any"></label>
@@ -171,14 +179,13 @@
       </div>
       <label class="check"><input id="cal-doors" type="checkbox"> Doors split areas</label>
       <button type="button" id="btn-cal-save" class="primary">Apply alignment</button>
-    </details>
       </div>
     </details>
   </div>
 
   <div class="side-block">
     <details id="saved-wall-library" class="sidebar-panel" name="fog-editor-panels">
-      <summary>Saved wall sources</summary>
+      <summary>Wall sources</summary>
       <div class="panel-content">
       
       <form id="source-save" class="stack">
@@ -204,9 +211,9 @@
     </details>
   </div>
 
-  <div class="side-block">
-    <details id="wall-legend" open class="sidebar-panel">
-      <summary id="wall-legend-title">Wall legend and types</summary>
+  <div class="side-block wall-types-block">
+    <details id="wall-legend" class="sidebar-panel" name="fog-editor-panels">
+      <summary id="wall-legend-title">Wall types</summary>
       <div class="panel-content">
       <table class="table compact"><thead><tr><th>Type</th><th>Show</th><th>Enabled</th></tr></thead><tbody>
         <tr><td><span style="color:#ff5bd1">━━</span> Normal wall</td><td><input type="checkbox" data-wall-show="wall" checked aria-label="Show Normal wall"></td><td><input type="checkbox" data-wall-enabled="wall" checked aria-label="Enable Normal wall"></td></tr>
@@ -227,15 +234,17 @@
 
   <div class="side-block">
     <details id="replace-map-panel" class="sidebar-panel" name="fog-editor-panels">
-      <summary>Replace map image</summary>
+      <summary>Replace image</summary>
+      <div class="panel-content">
       <form method="post" action="/maps/{{ map.id }}/image" enctype="multipart/form-data" class="stack">
         {% include "partials/_csrf.html" %}
         <input type="file" name="image" accept="image/*" required>
         <button type="submit">Upload</button>
       </form>
+      </div>
     </details>
   </div>
-<div class="side-block"><p id="map-load-error" role="alert" hidden></p><button type="button" id="retry-map-load">Retry loading map</button></div>
+<div class="side-block editor-load"><p id="map-load-error" role="alert" hidden></p><button type="button" id="retry-map-load" class="small" title="Retry loading map">Reload map</button></div>
 </aside>
 
 <section class="viewport" id="viewport" tabindex="0" aria-label="Battle map">
@@ -380,7 +389,7 @@
 <script src="/static/js/double_reveal.js?v=labyrinth-1"></script>
 <script src="/static/js/admin_wall_renderer.js?v=wall-render-split-1"></script>
 <script src="/static/js/party_bar.js?v=party-5"></script>
-<script src="/static/js/admin_map_editor.js?v=party-4"></script>
+<script src="/static/js/admin_map_editor.js?v=top-menu-1"></script>
 <script src="/static/js/wall_source_library.js?v=empty-source-8"></script>
-<script src="/static/js/sidebar_sections.js?v=sidebar-accordion-2"></script>
+<script src="/static/js/sidebar_sections.js?v=top-menu-1"></script>
 {% endblock %}

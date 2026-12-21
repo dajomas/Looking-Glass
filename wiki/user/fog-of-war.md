@@ -1,7 +1,7 @@
 # Fog of war
 
-The fog editor is the admin page of a map. The map fills the middle; the left
-sidebar holds the control panels and **? Help**; the right panel holds
+The fog editor is the admin page of a map. A menu bar runs across the top, the
+map fills the space below it, and the right panel holds
 [room notes](room-notes.md).
 
 ## Areas
@@ -213,22 +213,27 @@ scaled down to at most 4096 pixels on its longest side and sent as WebP (or
 JPEG or PNG, per configuration). Players never receive the artwork, walls,
 notes or anything else.
 
-## Sidebar layout
+## The menu bar
 
-The sidebar panels **Players**, **Parties**, **Fog**, **Map passages**, **Walls**, **Saved
-wall sources**, **Double reveal** and **Replace map image** start closed and
-behave as an accordion: opening one closes the others. When choosing a party
-takes you to another map, the panel you had open stays open. **Wall legend and types**
-starts open and is not part of the accordion. **Alignment** sits inside
-**Walls**. **Map passages** only appears when the campaign has at least two
-maps.
+The menu bar starts with the campaign and the map switcher, followed by
+**Players**, **Parties**, **Fog**, **Double reveal**, **Map passages**,
+**Walls**, **Alignment**, **Wall sources** and **Replace image**. On the right
+are **Reload map**, **Wall types** and **?** (help). **Map passages** only
+appears when the campaign has at least two maps.
 
-**? Help** contains collapsible topics (Players, Fog and navigation, Door
-arrows, Wall alignment, Wall types, Map passages, Saved wall sources, Replace
-map image). They start closed on each page load and open independently.
+- Clicking a menu item opens its options in a panel on the left, over the map;
+  the map keeps its size and position. One panel is open at a time.
+- Clicking the item again, or the panel's **×**, closes it. With no panel open
+  you see the whole map.
+- The open panel stays open when you switch to another map (with the map
+  switcher, through a passage, or by choosing a party on another map) and when
+  you reload the page. That is remembered per browser tab.
+- **?** holds collapsible help topics (Players, Fog and navigation, Door
+  arrows, Wall alignment, Wall types, Map passages, Saved wall sources, Replace
+  map image). They start closed and open independently.
 
-If the map metadata fails to load, an error with **Retry loading map** appears;
-the editor also retries on its 15-second poll.
+If the map fails to load, an error message appears over the map; use **Reload
+map**. The editor also retries on its 15-second poll.
 
 ## Multiple DM tabs
 

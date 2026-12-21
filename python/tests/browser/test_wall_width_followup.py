@@ -114,19 +114,22 @@ def test_keyboard_width_zoom_and_reload(page, kind):
     assert not state["posts"] and not state["errors"]
 
 
-def test_sources_and_legend_are_independent_siblings(page):
+def test_sources_and_legend_are_sibling_menu_sections(page):
+    """I19: Walls, Wall sources and Wall types are menu items; one shows its options at a time."""
     state, _ = load_editor(page, "battle")
-    for ident in ("saved-wall-library", "wall-legend"):
+    for ident in ("saved-wall-library", "wall-legend", "calibration"):
         assert page.locator(f"#{ident}").evaluate("el => !el.parentElement.closest('details')")
     page.locator("#walls-panel > summary").click()
     pw.expect(page.locator("#wall-width")).to_be_visible()
     page.locator("#saved-wall-library > summary").click()
     pw.expect(page.locator("#wall-width")).to_be_hidden()
     pw.expect(page.locator("#source-save")).to_be_visible()
-    pw.expect(page.locator("#apply-wall-types")).to_be_visible()
-    page.locator("#wall-legend > summary").click()
     pw.expect(page.locator("#apply-wall-types")).to_be_hidden()
-    pw.expect(page.locator("#source-save")).to_be_visible()
     page.locator("#wall-legend > summary").click()
     pw.expect(page.locator("#apply-wall-types")).to_be_visible()
+    pw.expect(page.locator("#source-save")).to_be_hidden()
+    page.locator("#calibration > summary").click()
+    pw.expect(page.locator("#btn-cal-save")).to_be_visible()
+    page.locator("#calibration > summary").click()
+    pw.expect(page.locator("#btn-cal-save")).to_be_hidden()
     assert not state["posts"] and not state["errors"]

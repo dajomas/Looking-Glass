@@ -10,6 +10,21 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.8.0 — 2026-12-21
+
+### Changed
+
+- I19: **the fog editor has a menu bar instead of a left-hand sidebar.**
+  - The bar starts with the campaign and map switcher, then Players, Parties,
+    Fog, Double reveal, Map passages, Walls, Alignment, Wall sources and
+    Replace image. Reload map, Wall types and the **?** help are on the right.
+  - Clicking an item opens its options in a panel that lies over the left of
+    the map, so the map keeps its size. Clicking the item again, or the panel's
+    **×**, closes it; with no panel open the map is fully visible.
+  - The open panel stays open when you switch maps or reload, per browser tab.
+  - **Alignment** is now its own item (it was inside Walls). **Wall types** no
+    longer starts open.
+
 ## 3.7.3 — 2026-12-21
 
 ### Fixed

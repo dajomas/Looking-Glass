@@ -130,7 +130,7 @@
       portalCycle?.setState(state,true);
       drawFog();
     } catch (error) {
-      if (isCurrent()) loadError("Fog mask could not load: " + error.message + ". Use Retry loading map.");
+      if (isCurrent()) loadError("Fog mask could not load: " + error.message + ". Use Reload map (top right).");
     }
   }
 
@@ -482,7 +482,7 @@
       setTimeout(refreshAfterArtwork, 0);
     }
   };
-  img.onerror = () => loadError("Map artwork could not load. Check the image file/server log and use Retry loading map.");
+  img.onerror = () => loadError("Map artwork could not load. Check the image file/server log and use Reload map (top right).");
   // Load artwork independently: a failed metadata request must not leave an empty viewport.
   img.src = `/api/maps/${MAP_ID}/image?boot=${Date.now()}`;
   async function readState(poll = false) {
@@ -500,7 +500,7 @@
   }
   async function reloadMap() {
     try {await readState();}
-    catch (error) {loadError("Map state/walls could not load: " + error.message + ". Use Retry loading map."); throw error;}
+    catch (error) {loadError("Map state/walls could not load: " + error.message + ". Use Reload map (top right)."); throw error;}
   }
   if ($("retry-map-load")) $("retry-map-load").onclick = () => run(async () => {
     imageKey = ""; await reloadMap();

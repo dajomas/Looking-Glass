@@ -43,4 +43,4 @@ The mock-up was updated to match.
 
 ## Status
 
-Open; decisions made, waiting for the go-ahead to build.
+Built in 3.8.0 ([handover 129](../handover/129-i19-top-menu-2026-12-21.md)); waiting for the user's test.
