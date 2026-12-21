@@ -116,3 +116,9 @@ is still to do.
     - `replay` ignores a split without a party and never pops the group on a
       merge.
   - Regression test: `test_showing_a_map_reads_its_saved_fog_with_parties`.
+- Fixed in 3.6.3: following the active party to another map reopened the
+  editor with every sidebar section closed. `sidebar_sections.js` now has
+  `LGSidebarSections.keepOpen()`, which stores the open section's id in
+  `sessionStorage` (`lg-open-panel`). The next editor page opens that section
+  once and clears the key. `party_bar.js` calls it before navigating. Covered
+  in `test_sidebar_sections.js`.

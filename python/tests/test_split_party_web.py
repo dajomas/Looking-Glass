@@ -59,7 +59,7 @@ def test_split_active_party_scopes_move_and_merge(maze):
 def test_editor_page_has_the_party_bar(maze):
     ctx, dm, alice, cid, mid, headers = maze
     page = dm.get(f"/maps/{mid}").text
-    for marker in ('id="party-bar"', 'id="party-split"', 'id="party-markers"', 'party_bar.js?v=party-3'):
+    for marker in ('id="party-bar"', 'id="party-split"', 'id="party-markers"', 'party_bar.js?v=party-4'):
         assert marker in page
 
 

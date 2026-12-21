@@ -110,6 +110,7 @@
     function follow(state) {
       const now = state.parties?.list.find((p) => p.party === state.parties.active);
       if (!now?.map_id || now.map_id === mapId) return false;
+      window.LGSidebarSections?.keepOpen();          // the Fog panel stays open on the other map
       location.assign(`/maps/${now.map_id}`);
       return true;
     }

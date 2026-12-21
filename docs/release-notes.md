@@ -10,6 +10,13 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.6.3 — 2026-12-21
+
+### Fixed
+
+- Choosing a party on another map (or joining into one) opened that map with
+  the Fog panel closed. The panel that was open stays open.
+
 ## 3.6.2 — 2026-12-21
 
 ### Fixed
