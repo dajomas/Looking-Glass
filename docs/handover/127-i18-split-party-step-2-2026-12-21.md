@@ -130,3 +130,4 @@ is still to do.
 - Changed in 3.6.5 (user request): `#party-scope-row` moved back into the Fog
   panel, below Undo, Reveal all and Reset. `party_bar.js` still shows it only
   while split.
+- 2026-12-21: the user confirmed that everything works as expected. Step 2 (3.6.0–3.6.5) is accepted.
