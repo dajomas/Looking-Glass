@@ -31,6 +31,16 @@ An interactive mock-up on a design canvas
   4. Should the panel stay open across map switches?
   5. Help as an item or the "?"?
 
+## Decisions (user, 2026-12-21)
+
+1. **Overlay:** the panel lies over the map, and the map keeps its size.
+2. **Map switcher** (with the campaign name) at the start of the menu bar.
+3. **Wall types** becomes a menu item at the right, just before the "?".
+4. **Switching maps** keeps the open section open.
+5. **Help** is the "?" at the far right.
+
+The mock-up was updated to match.
+
 ## Status
 
-Open; mock-up waiting for the user's verdict. Build only after approval.
+Open; decisions made, waiting for the go-ahead to build.
