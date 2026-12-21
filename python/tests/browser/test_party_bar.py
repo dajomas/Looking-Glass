@@ -12,6 +12,18 @@ PARTIES = {'active': 1, 'shared_blank': False, 'list': [
     'players': [{'id': 7, 'name': 'Alice', 'party': 1}, {'id': 8, 'name': 'Bob', 'party': None}]}
 
 
+def press_until(page, key, condition, attempts=10):
+    """Press ``key`` until ``condition`` holds: the editor ignores keys while a reload is busy."""
+    for _ in range(attempts):
+        page.keyboard.press(key)
+        try:
+            page.wait_for_function(condition, timeout=1500)
+            return
+        except pw.Error:
+            pass
+    raise AssertionError(f"{key!r} had no effect")
+
+
 def open_fog(page):
     page.evaluate("document.getElementById('fog-panel').open=true")
 
@@ -41,8 +53,7 @@ def test_split_campaign_chips_keys_markers_scope_and_move(page):
     pw.expect(page.locator('.party-marker')).to_have_count(1)            # only parties with a location here
     assert page.locator('#party-name').input_value() == 'Heroes'
     page.locator('#viewport').focus()
-    page.keyboard.press('2')
-    page.wait_for_function("document.querySelector('#toast').textContent.includes('active party')")
+    press_until(page, '2', "document.querySelector('#toast').textContent.includes('active party')")
     assert ('/api/maps/1/parties/active', {'party': 2}) in state['posts']
     page.check('#party-scope-all')
     page.click('#btn-reveal-all')
@@ -80,8 +91,7 @@ def test_party_maps_players_shared_screen_and_following_the_active_party(page):
     page.route('**/maps/5', lambda r: r.fulfill(content_type='text/html', body='<title>Cellar</title>'))
     parties['active'] = 2
     page.locator('#viewport').focus()
-    page.keyboard.press('2')
-    page.wait_for_url('**/maps/5')
+    press_until(page, '2', "location.pathname === '/maps/5'")
     assert not state['errors']
 
 
