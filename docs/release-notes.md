@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.7.3 — 2026-12-21
+
+### Fixed
+
+- The fix in 3.7.2 did not reach player screens whose image was already
+  cached on the server: those kept showing dimmed areas with their walls cut
+  out until the fog changed. Player images rendered by an older version are
+  no longer reused.
+
 ## 3.7.2 — 2026-12-21
 
 ### Fixed

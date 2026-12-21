@@ -337,7 +337,9 @@ class FogEngine:
                 f.unlink(missing_ok=True)
 
     def cache_identity(self, spec: MapSpec) -> str:
-        config = ("fog-cache-v3-inward-feather", spec.identity, self.work_max_dim, self.thickness,
+        # Bump the tag whenever rendering changes, so images cached on disk by an older
+        # version are not served again (v4: dimmed areas keep their walls, 3.7.2).
+        config = ("fog-cache-v4-dimmed-walls", spec.identity, self.work_max_dim, self.thickness,
                   self.feather, self.fog_rgb, self.viewer_max_dim,
                   self.viewer_format, self.viewer_quality)
         return hashlib.sha256(repr(config).encode()).hexdigest()[:32]
