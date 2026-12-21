@@ -197,11 +197,22 @@ class _PartyState:
         return set(self.window)
 
 
-class PartyReplay:
-    """Result of ``FogEngine.replay``: the group's and each party's fog (I18)."""
+def _take_notes(notes, attached, states, only=None):
+    """Scribes write down what the party they are with has seen (I18 step 3)."""
+    for user, party in attached.items():
+        if (only is None or user == only) and party in states:
+            notes.setdefault(user, {}).update(states[party].seen)
 
-    def __init__(self, states, view):
-        self.states, self.view, self._count = states, view, None
+
+class PartyReplay:
+    """Result of ``FogEngine.replay``: the group's and each party's fog (I18).
+
+    ``scribes``: (current scribes per party, notes per player), or None when the
+    campaign is not split.
+    """
+
+    def __init__(self, states, view, scribes=None):
+        self.states, self.view, self._count, self.scribes = states, view, None, scribes
 
     def bind(self, count):
         self._count = count
@@ -237,6 +248,12 @@ class PartyReplay:
                 if label not in window or clock > window[label][1]:
                     window[label] = (point, clock)
         window = {label: entry[0] for label, entry in sorted(window.items(), key=lambda item: item[1][1])}
+        if view is not None and not group and self.scribes is not None:
+            # A party remembers only what its scribes wrote down (I18 step 3).
+            current, notes = self.scribes
+            seen = {}
+            for user in current.get(view, ()):
+                seen.update(notes.get(user, {}))
         return LabyrinthState(visible=visible, seen=seen, window=window, all_mode=all(s.all_mode for s in states))
 
     def location(self, party):
@@ -400,19 +417,42 @@ class FogEngine:
         sizes = getattr(ops, "party_sizes", {}) or {}
         size_of = (lambda party: sizes.get(party) or map_size) if map_size else (lambda party: None)
         states: dict = {None: _PartyState(size_of(None))}
+        # Scribes (I18 step 3): each player's notes (label -> point) and the party they keep
+        # them with. A player without a scribe step on this map has been with their current
+        # party from the start; otherwise with the party their first step left.
+        scribes = getattr(ops, "scribes", None) or {}
+        attached = {user: party for party, users in scribes.items() for user in users}
+        first_seen: set = set()
+        for op in ops:
+            if op.op == "scribe" and op.scribe is not None and op.scribe not in first_seen:
+                first_seen.add(op.scribe)
+                attached[op.scribe] = op.source
+        attached = {user: party for user, party in attached.items() if party is not None}
+        notes: dict = {user: {} for user in attached}
         clock = 0
         for op in ops:
             clock += 1
             party = getattr(op, "party", None)
+            if op.op == "scribe":
+                if op.scribe is not None:
+                    notes.setdefault(op.scribe, {})
+                    if party is None:
+                        attached.pop(op.scribe, None)
+                    else:
+                        attached[op.scribe] = party
+                        _take_notes(notes, attached, states, op.scribe)
+                continue
             if op.op == "split":
                 if party is not None:
                     states[party] = states.get(getattr(op, "source", None), states[None]).copy(size_of(party))
+                    _take_notes(notes, attached, states)
                 continue
             if op.op == "merge":
                 source = getattr(op, "source", None)
                 absorbed = states.pop(source, None) if source is not None else None   # never the group
                 if party in states and absorbed is not None:
                     states[party].absorb(absorbed)
+                    _take_notes(notes, attached, states)
                 continue
             lab = None
             if op.op in ("reveal", "hide"):
@@ -424,7 +464,20 @@ class FogEngine:
             targets = states.values() if party is None else [states.setdefault(party, states[None].copy(size_of(party)))]
             for state in targets:
                 state.apply(op.op, lab, (op.x, op.y), clock, area.count)
-        return PartyReplay(states, getattr(ops, "view", None)).bind(area.count)
+            if attached:
+                touched = set(states) if party is None else {party}
+                if op.op == "hide_all":   # the party starts over: so do its scribes' notes
+                    for user, with_party in attached.items():
+                        if with_party in touched:
+                            notes[user] = {}
+                elif op.op == "reveal":
+                    for user, with_party in attached.items():
+                        if with_party in touched and with_party in states:
+                            notes[user][lab] = (op.x, op.y)
+                elif op.op == "reveal_all":
+                    _take_notes(notes, attached, states)
+        return PartyReplay(states, getattr(ops, "view", None),
+                           None if getattr(ops, "scribes", None) is None else (ops.scribes, notes)).bind(area.count)
 
     def labyrinth_state(self, area: AreaMap, ops: list[FogOp], size: int) -> LabyrinthState:
         """The labyrinth window of ``ops`` with window ``size`` (I16), for ``ops.view``:
@@ -434,11 +487,9 @@ class FogEngine:
 
     @staticmethod
     def dimmed(spec: MapSpec, ops: list[FogOp]) -> bool:
-        """Whether areas seen before show dimmed: the viewed party's choice, else the map's (I16, I18)."""
-        if not getattr(ops, "labyrinth", None):
-            return False
-        explored = getattr(ops, "explored", None)
-        return spec.labyrinth_explored if explored is None else bool(explored)
+        """Whether areas seen before show dimmed: the map's setting (I16). While the party
+        is split, the areas are what the viewed party's scribes know (I18 step 3)."""
+        return bool(getattr(ops, "labyrinth", None)) and spec.labyrinth_explored
 
     def revealed_labels(self, area: AreaMap, ops: list[FogOp]) -> set[int]:
         """Areas visible in ``ops.view``: a party's, or everyone's together (the DM)."""

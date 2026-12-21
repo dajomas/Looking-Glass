@@ -11,9 +11,10 @@ def checkpoint_operations(conn, map_id, like=None):
     data = [] if row is None else json.loads(row["operations"])
     if not isinstance(data, list):
         raise ValueError("Invalid saved reveal checkpoint.")
-    ops = [FogOp(item["op"], item.get("x"), item.get("y"), item.get("party"), item.get("source")) for item in data]
+    ops = [FogOp(item["op"], item.get("x"), item.get("y"), item.get("party"), item.get("source"),
+                 item.get("scribe")) for item in data]
     if isinstance(like, FogOps):
-        return FogOps(ops, like.labyrinth, like.party_sizes, like.view, like.explored)
+        return FogOps(ops, like.labyrinth, like.party_sizes, like.view, like.scribes)
     return ops
 
 

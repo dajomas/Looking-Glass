@@ -11,18 +11,22 @@ SLOT_COLOURS = {1: "#f5a524", 2: "#22c3e6", 3: "#8bd450"}   # amber, cyan, lime
 NAME_LIMIT = 40
 
 
-def _valid_step(row):
-    op, party, source = row.get("op"), row.get("party"), row.get("source")
-    if any(v is not None and (type(v) is not int or v < 1) for v in (party, source)):
+def valid_step(row, scribes=True):
+    """Party fields of a fog step are consistent (the fog_ops checks). Backups carry no
+    scribe steps (``scribes`` False): they name players, who are not in backups."""
+    op, party, source, scribe = row.get("op"), row.get("party"), row.get("source"), row.get("scribe")
+    if any(v is not None and (type(v) is not int or v < 1) for v in (party, source, scribe)):
+        return False
+    if (op == "scribe") != (scribe is not None) or (op == "scribe" and not scribes):
         return False
     if op in ("split", "merge"):
         return party is not None and (op == "split" or source is not None)
-    return source is None
+    return op == "scribe" or source is None
 
 
-def validate_backup(value, fog_rows):
+def validate_backup(value, fog_rows, scribes=False):
     """Normalize the ``parties`` part of a backup's campaign; None when the campaign was not split."""
-    if not all(isinstance(r, dict) and _valid_step(r) for r in fog_rows):
+    if not all(isinstance(r, dict) and valid_step(r, scribes) for r in fog_rows):
         raise ValueError("Invalid party fog step")
     if value is None:
         if any(r.get("party") is not None or r.get("source") is not None for r in fog_rows):
@@ -180,9 +184,11 @@ def merge(conn, campaign_id, party, into, user_id):
         raise ValueError("Choose two different parties.")
     _get(conn, campaign_id, party)
     _get(conn, campaign_id, into)
+    before = scribes_now(conn, campaign_id)
     _record(conn, campaign_id, "merge", into, party, user_id)
-    # Its players come along; the remaining party stays on its own map.
+    # Its players (and scribes, with their notes) come along; the remaining party stays on its own map.
     conn.execute("UPDATE campaign_party_members SET party=? WHERE campaign_id=? AND party=?", (into, campaign_id, party))
+    record_scribes(conn, campaign_id, user_id, before)
     conn.execute("DELETE FROM campaign_parties WHERE campaign_id=? AND party=?", (campaign_id, party))
     conn.execute("UPDATE campaigns SET active_party=?,active_map_id=(SELECT map_id FROM campaign_parties "
                  "WHERE campaign_id=? AND party=?) WHERE id=? AND active_party=?", (into, campaign_id, into, campaign_id, party))
@@ -213,23 +219,68 @@ def set_shared_blank(conn, campaign_id, blank):
 def players(conn, campaign_id):
     """The campaign's players and the party each belongs to (None: the shared screen)."""
     return [dict(r) for r in conn.execute(
-        "SELECT u.id, COALESCE(NULLIF(u.display_name,''), u.username) AS name, m.party "
+        "SELECT u.id, COALESCE(NULLIF(u.display_name,''), u.username) AS name, m.party, "
+        "COALESCE(m.is_scribe, 0) AS scribe "
         "FROM campaign_viewers v JOIN users u ON u.id=v.user_id "
         "LEFT JOIN campaign_party_members m ON m.campaign_id=v.campaign_id AND m.user_id=v.user_id "
         "WHERE v.campaign_id=? ORDER BY lower(name), u.id", (campaign_id,))]
 
 
-def set_members(conn, campaign_id, party, user_ids):
-    """The players who see this party's screen: exactly ``user_ids`` (taken from other parties)."""
+def set_members(conn, campaign_id, party, user_ids, scribe_ids=(), actor=None):
+    """The players who see this party's screen: exactly ``user_ids`` (taken from other parties);
+    those in ``scribe_ids`` keep notes for it (I18 step 3)."""
     _get(conn, campaign_id, party)
     allowed = {p["id"] for p in players(conn, campaign_id)}
     if not set(user_ids) <= allowed:
         raise ValueError("Only players of this campaign can be in a party.")
+    if not set(scribe_ids) <= set(user_ids):
+        raise ValueError("A scribe must be one of the party's players.")
+    before = scribes_now(conn, campaign_id)
     conn.execute("DELETE FROM campaign_party_members WHERE campaign_id=? AND party=?", (campaign_id, party))
     for user_id in sorted(set(user_ids)):
-        conn.execute("INSERT INTO campaign_party_members(campaign_id,user_id,party) VALUES(?,?,?) "
-                     "ON CONFLICT(campaign_id,user_id) DO UPDATE SET party=excluded.party", (campaign_id, user_id, party))
+        conn.execute("INSERT INTO campaign_party_members(campaign_id,user_id,party,is_scribe) VALUES(?,?,?,?) "
+                     "ON CONFLICT(campaign_id,user_id) DO UPDATE SET party=excluded.party,is_scribe=excluded.is_scribe",
+                     (campaign_id, user_id, party, int(user_id in set(scribe_ids))))
+    record_scribes(conn, campaign_id, actor, before)
     conn.execute("UPDATE campaigns SET session_version=session_version+1 WHERE id=?", (campaign_id,))
+
+
+def scribes_now(conn, campaign_id):
+    """{player: party} of the campaign's scribes."""
+    return {r[0]: r[1] for r in conn.execute(
+        "SELECT user_id, party FROM campaign_party_members WHERE campaign_id=? AND is_scribe=1", (campaign_id,))}
+
+
+def record_scribes(conn, campaign_id, actor=None, before=None):
+    """Write 'scribe' steps into every map where the history disagrees with the current
+    scribes, so the replay knows from when a player kept notes with which party (I18 step 3).
+
+    ``before``: the scribes before the change, for maps where a player has no step yet
+    (on such a map the replay assumes the player was with their current party from the
+    start); a player not in it was no scribe. Without it, only maps whose latest step
+    disagrees get a step (after a checkpoint restore put an older history back).
+    """
+    desired = scribes_now(conn, campaign_id)
+    known = before is not None
+    before = before or {}
+    changed = False
+    for map_id in _map_ids(conn, campaign_id):
+        last = {r[0]: r[1] for r in conn.execute(
+            "SELECT scribe, party FROM fog_ops f WHERE map_id=? AND op='scribe' AND id=(SELECT MAX(id) FROM fog_ops "
+            "WHERE map_id=f.map_id AND op='scribe' AND scribe=f.scribe)", (map_id,))}
+        for user in sorted(set(desired) | set(last) | set(before)):
+            if user in last:
+                current = last[user]
+            elif known:
+                current = before.get(user)   # None: they become a scribe now
+            else:
+                continue            # no step: the replay already assumes their current party
+            if current != desired.get(user):
+                conn.execute("INSERT INTO fog_ops(map_id,op,created_by,party,source,scribe) VALUES(?,'scribe',?,?,?,?)",
+                             (map_id, actor, desired.get(user), current, user))
+                changed = True
+    if changed:
+        _refresh(conn, campaign_id)
 
 
 def screen(conn, user_id, campaign):
@@ -247,13 +298,14 @@ def screen(conn, user_id, campaign):
     return campaign["active_map_id"], None
 
 
-def update(conn, campaign_id, party, name, size, explored):
-    """Rename a party and set its labyrinth window and dimmed view (None: the map's)."""
+def update(conn, campaign_id, party, name, size):
+    """Rename a party and set its labyrinth window (None: the map's). Its dimmed areas
+    are what its scribes noted (I18 step 3)."""
     _get(conn, campaign_id, party)
     if size is not None and not (1 <= size <= 99):
         raise ValueError("Choose between 1 and 99 areas.")
-    conn.execute("UPDATE campaign_parties SET name=?,labyrinth_size=?,labyrinth_explored=? WHERE campaign_id=? AND party=?",
-                 (_clean_name(name), size, None if explored is None else int(explored), campaign_id, party))
+    conn.execute("UPDATE campaign_parties SET name=?,labyrinth_size=?,labyrinth_explored=NULL WHERE campaign_id=? AND party=?",
+                 (_clean_name(name), size, campaign_id, party))
     return _refresh(conn, campaign_id)
 
 
@@ -274,6 +326,8 @@ def payload(conn, campaign_id, engine=None, area=None, ops=None, map_id=None):
                     "labyrinth_explored": None if row["labyrinth_explored"] is None else bool(row["labyrinth_explored"]),
                     "map_id": row["map_id"], "map_name": row["map_name"],
                     "members": [p["id"] for p in people if p["party"] == row["party"]],
+                    "scribes": [p["id"] for p in people if p["party"] == row["party"] and p["scribe"]],
                     "location": list(location) if location else None})
     return {"active": campaign["active_party"], "shared_blank": bool(campaign["shared_blank"]), "list": out,
-            "players": [{"id": p["id"], "name": p["name"], "party": p["party"]} for p in people]}
+            "players": [{"id": p["id"], "name": p["name"], "party": p["party"], "scribe": bool(p["scribe"])}
+                        for p in people]}

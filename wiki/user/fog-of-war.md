@@ -128,8 +128,7 @@ them.
   campaign has one party again; it keeps its name, and **Split off a party**
   splits it again.
 - **Active party settings**: its name and, in labyrinth mode, its own number of
-  areas that stay uncovered and whether its players see areas seen before
-  dimmed (empty or **As the map**: the map's setting). Turning labyrinth mode
+  areas that stay uncovered (empty: the map's setting). Turning labyrinth mode
   off keeps each party's map as it is.
 - **Open exact player image** shows the active party's view.
 
@@ -152,7 +151,21 @@ them.
 - **Shared screen shows only the background**: while the party is split, the
   shared screen can show the campaign background instead of a map, so a
   party's screen at the table is the only one showing their map.
-- When a party joins another, its players come along. If the remaining
+- **Scribes.** Next to each ticked player is a **Scribe** tickbox: a scribe
+  keeps notes for the party, like a player drawing the route on paper. While the
+  party is split, a party's areas seen before (dimmed, in labyrinth mode with
+  **Players see areas seen before, dimmed** on) are exactly what its scribes
+  noted; a party without a scribe sees no dimmed areas.
+  - A scribe's notes start with everything their party had seen when they
+    became scribe (also from before the split), and grow with everything the
+    party sees while they are with it, on every map.
+  - The notes go with the scribe: tick them in another party and that party
+    sees their notes dimmed; the party they left no longer does (unless
+    another scribe noted the same).
+  - A party's own **Reset** starts its scribes' notes over.
+  - Only a player who sees the party's screen can be its scribe; several are
+    fine.
+- When a party joins another, its players and scribes come along. If the remaining
   party is on another map, you go along to that map (the shared screen shows
   it too). Once one party remains,
   every player sees the shared screen again.

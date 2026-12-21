@@ -95,6 +95,15 @@ def campaign_payload(conn, campaign_id):
             if "created_by" in row:
                 row["created_by"] = None
         data["tables"][table] = rows
+    # Scribe steps name players (I18 step 3); players are not part of a backup.
+    data["tables"]["fog_ops"] = [r for r in data["tables"]["fog_ops"] if r["op"] != "scribe"]
+    for row in data["tables"]["map_fog_snapshots"]:
+        try:
+            ops = json.loads(row["operations"])
+        except (TypeError, ValueError):
+            continue
+        if isinstance(ops, list):
+            row["operations"] = json.dumps([op for op in ops if not (isinstance(op, dict) and op.get("op") == "scribe")])
     _move_legacy_wall_types(data["tables"])
     for row in data["tables"]["maps"]:
         for name in LEGACY_MAP_COLUMNS:

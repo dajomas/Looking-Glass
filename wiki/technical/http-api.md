@@ -102,9 +102,9 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | `POST /api/maps/{id}/parties/split` | `{name?}`: split the party (the first split makes two parties); returns the map |
 | `POST /api/maps/{id}/parties/merge` | `{party, into}`: `party` joins `into` |
 | `POST /api/maps/{id}/parties/active` | `{party}`: the active party |
-| `POST /api/maps/{id}/parties/{party}` | `{name, labyrinth_size, labyrinth_explored}` (null: the map's setting) |
+| `POST /api/maps/{id}/parties/{party}` | `{name, labyrinth_size}` (null: the map's setting) |
 | `POST /api/maps/{id}/parties/shared` | `{blank}`: while split, the shared screen shows only the background |
-| `POST /api/maps/{id}/parties/{party}/members` | `{user_ids}`: the campaign players who see this party's screen |
+| `POST /api/maps/{id}/parties/{party}/members` | `{user_ids, scribe_ids}`: the campaign players who see this party's screen, and which of them are its scribes |
 | `POST /api/maps/{id}/parties/{party}/move` | `{x, y}`: the area there becomes the party's location (a reveal for that party) |
 | `POST /api/maps/{id}/door-arrows` | Arrow colours and visibility flags |
 | `POST /api/maps/{id}/door-arrows/reveal` | Reveal through an arrow |

@@ -18,10 +18,15 @@ def _campaign_parties(conn: sqlite3.Connection, map_id: int):
     row = conn.execute("SELECT c.id, c.active_party FROM maps m JOIN campaigns c ON c.id = m.campaign_id "
                        "WHERE m.id = ?", (map_id,)).fetchone()
     if row is None:
-        return None, []
-    rows = conn.execute("SELECT party, labyrinth_size, labyrinth_explored FROM campaign_parties "
-                        "WHERE campaign_id = ?", (row[0],)).fetchall()
-    return row[1], rows
+        return None, [], None
+    rows = conn.execute("SELECT party, labyrinth_size FROM campaign_parties WHERE campaign_id = ?", (row[0],)).fetchall()
+    scribes = None
+    if rows:   # I18 step 3: a split campaign's parties remember what their scribes noted
+        scribes = {}
+        for member in conn.execute("SELECT party, user_id FROM campaign_party_members "
+                                   "WHERE campaign_id = ? AND is_scribe = 1", (row[0],)):
+            scribes.setdefault(member["party"], []).append(member["user_id"])
+    return row[1], rows, scribes
 
 
 def active_party(conn: sqlite3.Connection, map_id: int) -> int | None:
@@ -31,14 +36,13 @@ def active_party(conn: sqlite3.Connection, map_id: int) -> int | None:
 def list_for_map(conn: sqlite3.Connection, map_id: int, view=ACTIVE) -> FogOps:
     """The map's fog history, replayed for ``view``: a party, None for every party together
     (what the DM sees), or by default the active party (what the shared screen shows)."""
-    rows = conn.execute("SELECT op, x, y, party, source FROM fog_ops WHERE map_id = ? ORDER BY id",
+    rows = conn.execute("SELECT op, x, y, party, source, scribe FROM fog_ops WHERE map_id = ? ORDER BY id",
                         (map_id,)).fetchall()
-    active, parties = _campaign_parties(conn, map_id)
+    active, parties, scribes = _campaign_parties(conn, map_id)
     view = active if view is ACTIVE else view
     sizes = {r["party"]: r["labyrinth_size"] for r in parties if r["labyrinth_size"] is not None}
-    explored = next((r["labyrinth_explored"] for r in parties if r["party"] == view), None)
-    return FogOps((FogOp(r["op"], r["x"], r["y"], r["party"], r["source"]) for r in rows),
-                  labyrinth_size(conn, map_id), sizes, view, explored)
+    return FogOps((FogOp(r["op"], r["x"], r["y"], r["party"], r["source"], r["scribe"]) for r in rows),
+                  labyrinth_size(conn, map_id), sizes, view, scribes)
 
 
 def count(conn: sqlite3.Connection, map_id: int) -> int:
@@ -46,19 +50,19 @@ def count(conn: sqlite3.Connection, map_id: int) -> int:
 
 
 def add(conn: sqlite3.Connection, map_id: int, op: str, x: float | None, y: float | None, user_id: int,
-        party=ACTIVE, source: int | None = None) -> None:
+        party=ACTIVE, source: int | None = None, scribe: int | None = None) -> None:
     """``party``: whose fog the step changes; None for everyone, by default the active party (I18)."""
     if party is ACTIVE:
         party = active_party(conn, map_id)
-    conn.execute("INSERT INTO fog_ops (map_id, op, x, y, created_by, party, source) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                 (map_id, op, x, y, user_id, party, source))
+    conn.execute("INSERT INTO fog_ops (map_id, op, x, y, created_by, party, source, scribe) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                 (map_id, op, x, y, user_id, party, source, scribe))
 
 
 def undo(conn: sqlite3.Connection, map_id: int) -> bool:
     """Remove the newest step of the active party (or for everyone) since the last split or merge."""
     party = active_party(conn, map_id)
     row = conn.execute(
-        "SELECT MAX(id) FROM fog_ops WHERE map_id = ? AND (party IS NULL OR party = ?) AND op NOT IN ('split','merge') "
+        "SELECT MAX(id) FROM fog_ops WHERE map_id = ? AND (party IS NULL OR party = ?) AND op NOT IN ('split','merge','scribe') "
         "AND id > COALESCE((SELECT MAX(id) FROM fog_ops WHERE map_id = ? AND op IN ('split','merge')), 0)",
         (map_id, party, map_id)).fetchone()
     if row[0] is None:

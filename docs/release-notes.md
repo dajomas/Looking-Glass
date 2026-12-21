@@ -10,6 +10,26 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.7.0 — 2026-12-21
+
+### Added
+
+- I18 (step 3): **scribes.**
+  - In **Active party settings**, each ticked player has a **Scribe** tickbox.
+  - While the party is split, a party's dimmed areas in labyrinth mode are what
+    its scribes noted. A party without a scribe sees none.
+  - A scribe's notes start with everything their party had seen and grow on
+    every map.
+  - The notes go with the scribe to another party; a party's own Reset starts
+    them over.
+  - Checkpoints keep the scribe history; backups leave it out, like players.
+
+### Changed
+
+- The per-party **Dimmed areas seen before** choice is gone: scribes decide
+  it. The map's **Players see areas seen before, dimmed** still turns dimmed
+  areas on or off.
+
 ## 3.6.5 — 2026-12-21
 
 ### Changed

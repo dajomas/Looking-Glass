@@ -2,7 +2,7 @@
 {% block title %}{{ map.name }} · fog editor{% endblock %}
 {% block body_class %}editor-page{% endblock %}
 {% block main_class %}editor{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=party-views-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-display-1">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=scribes-1"><link rel="stylesheet" href="/static/css/scrying_glass.css?v=scrying-display-1">{% endblock %}
 {% block flash_messages %}{% endblock %}
 {% block content %}
 <aside class="sidebar" id="sidebar">
@@ -53,11 +53,9 @@
       <details id="party-settings" hidden><summary>Active party settings</summary>
         <label>Name <input id="party-name" type="text" maxlength="40"></label>
         <label>Labyrinth: areas that stay uncovered <input id="party-size" type="number" min="1" max="99" step="1" placeholder="map's"></label>
-        <label>Dimmed areas seen before
-          <select id="party-explored"><option value="">As the map</option><option value="true">Show</option><option value="false">Don't show</option></select>
-        </label>
         <button id="party-save" type="button">Save</button>
         <fieldset class="party-players"><legend>Players who see this party's screen</legend>
+          <p class="small muted">A scribe keeps notes: in labyrinth mode the party sees the areas its scribes noted dimmed.</p>
           <div id="party-players"></div>
           <p id="party-no-players" class="small muted" hidden>This campaign has no players yet.</p>
           <button id="party-members-save" type="button">Save players</button>
@@ -381,7 +379,7 @@
 <script src="/static/js/double_reveal_markers.js?v=labyrinth-1"></script>
 <script src="/static/js/double_reveal.js?v=labyrinth-1"></script>
 <script src="/static/js/admin_wall_renderer.js?v=wall-render-split-1"></script>
-<script src="/static/js/party_bar.js?v=party-4"></script>
+<script src="/static/js/party_bar.js?v=party-5"></script>
 <script src="/static/js/admin_map_editor.js?v=party-3"></script>
 <script src="/static/js/wall_source_library.js?v=empty-source-8"></script>
 <script src="/static/js/sidebar_sections.js?v=sidebar-accordion-2"></script>

@@ -541,6 +541,48 @@ MIGRATIONS: list[str] = [
         UPDATE campaign_parties SET map_id = NEW.active_map_id WHERE campaign_id = NEW.id AND party = NEW.active_party;
     END;
     """,
+    # 26: I18 step 3, scribes. A party member can be a scribe; a party's dimmed
+    # labyrinth areas are what its scribes noted. A 'scribe' fog step (in every map's
+    # history) records that a player now keeps notes with ``party`` (NULL: with no
+    # party), having been with ``source`` before, so the replay knows who saw what.
+    """
+    CREATE TABLE fog_ops_new (
+        id          INTEGER PRIMARY KEY,
+        map_id      INTEGER NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+        op          TEXT NOT NULL CHECK (op IN ('reveal','hide','reveal_all','hide_all','split','merge','scribe')),
+        x           REAL,
+        y           REAL,
+        created_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+        party       INTEGER CHECK (party IS NULL OR party >= 1),
+        source      INTEGER CHECK (source IS NULL OR source >= 1),
+        scribe      INTEGER CHECK (scribe IS NULL OR scribe >= 1),
+        CHECK (op NOT IN ('split','merge') OR (party IS NOT NULL AND (op = 'split' OR source IS NOT NULL))),
+        CHECK (op IN ('split','merge','scribe') OR source IS NULL),
+        CHECK ((op = 'scribe') = (scribe IS NOT NULL))
+    );
+    INSERT INTO fog_ops_new(id,map_id,op,x,y,created_by,created_at,party,source)
+        SELECT id,map_id,op,x,y,created_by,created_at,party,source FROM fog_ops;
+    DROP TABLE fog_ops;
+    ALTER TABLE fog_ops_new RENAME TO fog_ops;
+    CREATE INDEX idx_fog_ops_map ON fog_ops(map_id, id);
+    CREATE TRIGGER reset_runtime_doors AFTER INSERT ON fog_ops
+    WHEN NEW.op='hide_all' AND NEW.party IS NULL
+    BEGIN
+        UPDATE maps SET walls_version=walls_version+1 WHERE id=NEW.map_id AND EXISTS (
+            SELECT 1 FROM door_runtime_states r JOIN walls w ON w.id=r.wall_id WHERE w.map_id=NEW.map_id);
+        DELETE FROM door_runtime_states WHERE wall_id IN (SELECT id FROM walls WHERE map_id=NEW.map_id);
+    END;
+    CREATE TRIGGER reset_runtime_passages AFTER INSERT ON fog_ops
+    WHEN NEW.op='hide_all' AND NEW.party IS NULL
+    BEGIN
+        UPDATE maps SET walls_version=walls_version+1 WHERE id=NEW.map_id AND EXISTS (
+            SELECT 1 FROM passage_runtime_states r JOIN walls w ON w.id=r.wall_id WHERE w.map_id=NEW.map_id);
+        DELETE FROM passage_runtime_states WHERE wall_id IN (SELECT id FROM walls WHERE map_id=NEW.map_id);
+    END;
+    ALTER TABLE campaign_party_members ADD COLUMN is_scribe INTEGER NOT NULL DEFAULT 0 CHECK (is_scribe IN (0,1));
+    UPDATE campaign_parties SET labyrinth_explored = NULL;
+    """,
 ]
 
 

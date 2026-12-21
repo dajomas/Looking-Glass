@@ -9,7 +9,7 @@ PARTIES = {'active': 1, 'shared_blank': False, 'list': [
      'labyrinth_explored': None, 'location': [50, 100], 'map_id': 1, 'map_name': 'M', 'members': [7]},
     {'party': 2, 'slot': 2, 'name': 'Scouts', 'colour': '#22c3e6', 'labyrinth_size': 4,
      'labyrinth_explored': True, 'location': None, 'map_id': 1, 'map_name': 'M', 'members': []}],
-    'players': [{'id': 7, 'name': 'Alice', 'party': 1}, {'id': 8, 'name': 'Bob', 'party': None}]}
+    'players': [{'id': 7, 'name': 'Alice', 'party': 1, 'scribe': True}, {'id': 8, 'name': 'Bob', 'party': None, 'scribe': False}]}
 
 
 def press_until(page, key, condition, attempts=10):
@@ -82,11 +82,15 @@ def test_party_maps_players_shared_screen_and_following_the_active_party(page):
     pw.expect(page.locator('.party-chip').nth(1)).to_contain_text('on Cellar')
     pw.expect(page.locator('.party-chip').first.locator('.party-map')).to_have_text('')
     page.locator('#party-settings summary').click()
-    pw.expect(page.locator('#party-players label')).to_have_count(2)
-    page.locator('#party-players input[value="8"]').check()
+    pw.expect(page.locator('#party-players .party-player')).to_have_count(2)
+    pw.expect(page.locator('.party-scribe-box[value="7"]')).to_be_checked()          # alice is a scribe
+    assert page.locator('.party-scribe-box[value="8"]').is_disabled()             # bob is no member yet
+    page.locator('.party-member[value="8"]').check()
+    page.locator('.party-scribe-box[value="8"]').check()
+    page.locator('.party-scribe-box[value="7"]').uncheck()
     page.click('#party-members-save')
     page.wait_for_function("document.querySelector('#toast').textContent.includes('Players saved')")
-    assert state['posts'][-1] == ('/api/maps/1/parties/1/members', {'user_ids': [7, 8]})
+    assert state['posts'][-1] == ('/api/maps/1/parties/1/members', {'user_ids': [7, 8], 'scribe_ids': [8]})
     page.check('#party-shared-blank')
     page.wait_for_function("document.querySelector('#toast').textContent.includes('only the background')")
     assert state['posts'][-1] == ('/api/maps/1/parties/shared', {'blank': True})

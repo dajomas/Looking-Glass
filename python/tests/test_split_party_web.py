@@ -47,7 +47,7 @@ def test_split_active_party_scopes_move_and_merge(maze):
     moved = dm.post(f"{base}/2/move", json={"x": 50, "y": 100}, headers=headers).json()      # backtracked to room 0
     assert next(p for p in moved["parties"]["list"] if p["party"] == 2)["location"] == [50, 100]
     assert dm.post(f"{base}/9/move", json={"x": 50, "y": 100}, headers=headers).status_code == 400
-    named = dm.post(f"{base}/2", json={"name": "Rogues", "labyrinth_size": 2, "labyrinth_explored": True},
+    named = dm.post(f"{base}/2", json={"name": "Rogues", "labyrinth_size": 2},
                     headers=headers).json()
     assert next(p for p in named["parties"]["list"] if p["party"] == 2)["labyrinth_size"] == 2
     assert dm.post(f"{base}/2", json={"name": ""}, headers=headers).status_code == 422
@@ -59,7 +59,7 @@ def test_split_active_party_scopes_move_and_merge(maze):
 def test_editor_page_has_the_party_bar(maze):
     ctx, dm, alice, cid, mid, headers = maze
     page = dm.get(f"/maps/{mid}").text
-    for marker in ('id="parties-panel"', 'id="party-bar"', 'id="party-split"', 'id="party-markers"', 'party_bar.js?v=party-4'):
+    for marker in ('id="parties-panel"', 'id="party-bar"', 'id="party-split"', 'id="party-markers"', 'party_bar.js?v=party-5'):
         assert marker in page
 
 
@@ -74,8 +74,11 @@ def test_party_members_see_their_party_screen(maze):
     bar = dm.post(f"{base}/split", json={}, headers=headers).json()["parties"]
     assert [p["name"] for p in bar["players"]] == ["alice"]
     assert dm.post(f"{base}/2/members", json={"user_ids": [1]}, headers=headers).status_code == 400  # not a player
-    bar = dm.post(f"{base}/2/members", json={"user_ids": [4]}, headers=headers).json()["parties"]
-    assert bar["list"][1]["members"] == [4]
+    assert dm.post(f"{base}/2/members", json={"user_ids": [], "scribe_ids": [4]},
+                   headers=headers).status_code == 400                          # a scribe must be a member
+    bar = dm.post(f"{base}/2/members", json={"user_ids": [4], "scribe_ids": [4]}, headers=headers).json()["parties"]
+    assert bar["list"][1]["members"] == [4] and bar["list"][1]["scribes"] == [4]
+    assert bar["players"][0]["scribe"] is True
     reveal(dm, mid, headers, 1)                                         # party 1 (active)
     shared = alice.get(f"/api/c/{cid}/state").json()
     assert shared["party"] == "Party 2" and shared["map"]["version"].endswith("@p2")

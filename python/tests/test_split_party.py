@@ -137,7 +137,7 @@ def test_backups_and_checkpoints_keep_the_parties(tmp_path, spec, db):
     with db.connect() as c:
         reveal(c, 0)
         parties.split(c, 1, 1)
-        parties.update(c, 1, 2, "Scouts", 4, True)
+        parties.update(c, 1, 2, "Scouts", 4)
         reveal(c, 1)
         raw = export_campaign(c, 1, maps)
     with db.connect() as c:
@@ -146,7 +146,7 @@ def test_backups_and_checkpoints_keep_the_parties(tmp_path, spec, db):
     with db.connect() as c:
         assert [tuple(r) for r in c.execute("SELECT party,slot,name,labyrinth_size,labyrinth_explored "
                                             "FROM campaign_parties WHERE campaign_id=2 ORDER BY slot")] == [
-            (1, 1, "Party 1", None, None), (2, 2, "Scouts", 4, 1)]
+            (1, 1, "Party 1", None, None), (2, 2, "Scouts", 4, None)]
         assert tuple(c.execute("SELECT active_party,next_party FROM campaigns WHERE id=2").fetchone()) == (1, 3)
         new_map = c.execute("SELECT MIN(id) FROM maps WHERE campaign_id=2").fetchone()[0]
         assert [(r[0], r[1]) for r in c.execute("SELECT op,party FROM fog_ops WHERE map_id=? ORDER BY id", (new_map,))] == [
@@ -306,3 +306,84 @@ def test_showing_a_map_reads_its_saved_fog_with_parties(engine, spec, db):
         assert has_restorable_reveals(engine, *spec, saved)
     # Partyless split and merge steps (never written, but tolerated) do not break a replay.
     assert rooms(engine, spec, [FogOp("reveal", 50, 50), FogOp("split"), FogOp("merge")]) == {0}
+
+
+# ------------------------------------------------------------------ step 3: scribes
+def dimmed(engine, spec, ops):
+    spec_, segs = spec
+    area = engine.area_map(spec_, segs)
+    room = {engine.label_at(area, i * 100 + 50, 50): i for i in range(ROOMS)}
+    return {room[label] for label in engine.labyrinth_state(area, ops, ops.labyrinth).previously_seen}
+
+
+def test_a_party_remembers_what_its_scribes_noted_and_notes_travel_with_them(engine, spec, db):
+    with db.connect() as c:
+        players(c)
+        c.execute("UPDATE maps SET labyrinth_enabled=1,labyrinth_size=1 WHERE id=1")
+        c.execute("UPDATE campaigns SET active_map_id=1 WHERE id=1")
+        reveal(c, 0)                                                     # the whole group sees room 0
+        parties.split(c, 1, 1)
+        parties.set_members(c, 1, 1, [2], [2], 1)                        # alice keeps notes for party 1
+        parties.set_members(c, 1, 2, [3], [], 1)                         # bob is in party 2, no scribe
+        reveal(c, 1, 1); reveal(c, 2, 1)
+        reveal(c, 3, 2); reveal(c, 4, 2)
+        view = lambda party: fog_repo.list_for_map(c, 1, party)
+        assert dimmed(engine, spec, view(1)) == {0, 1}                   # her notes, before the split too
+        assert dimmed(engine, spec, view(2)) == set()                    # no scribe: no dimmed areas
+        assert dimmed(engine, spec, view(None)) == {0, 1, 3}             # the DM sees everything seen
+        # Alice moves to party 2: her notes go with her, party 1 forgets.
+        parties.set_members(c, 1, 2, [2, 3], [2], 1)
+        assert [(o.party, o.source, o.scribe) for o in view(2) if o.op == "scribe"] == [(1, None, 2), (2, 1, 2)]
+        assert dimmed(engine, spec, view(1)) == set()
+        assert dimmed(engine, spec, view(2)) == {0, 1, 2, 3}             # her notes and what party 2 saw
+        # Bob becomes a scribe: he knows everything his party saw, not alice's notes from party 1.
+        parties.set_members(c, 1, 2, [2, 3], [3], 1)
+        assert dimmed(engine, spec, view(2)) == {0, 3}
+        # A scribe's notes cover every map, including maps added later.
+        c.execute("INSERT INTO maps(id,campaign_id,name,image_file,width,height,labyrinth_enabled,labyrinth_size) "
+                  "VALUES(3,1,'O','1/a.png',?,?,1,1)", (W, H))
+        fog_repo.add(c, 3, "reveal", 50, 50, 1, 2); fog_repo.add(c, 3, "reveal", 150, 50, 1, 2)
+        assert dimmed(engine, spec, fog_repo.list_for_map(c, 3, 2)) == {0}
+        # Reset for party 2 starts its scribe's notes over.
+        fog_repo.add(c, 1, "hide_all", None, None, 1, 2)
+        reveal(c, 4, 2)
+        assert dimmed(engine, spec, view(2)) == set()
+        # Joining moves scribes along: party 2 joins party 1, which then knows everything both saw.
+        reveal(c, 3, 2)
+        parties.merge(c, 1, 2, 1, 1)
+        assert parties.scribes_now(c, 1) == {3: 1}
+        assert dimmed(engine, spec, view(1)) == {0, 1, 3, 4}            # party 1 stays in room 2
+        # Only party members can be scribes.
+        with pytest.raises(ValueError):
+            parties.set_members(c, 1, 1, [2], [3], 1)
+
+
+def test_checkpoints_keep_scribe_steps_and_learn_the_current_scribes(engine, spec, tmp_path, db):
+    from looking_glass.services import session_checkpoints as checkpoints
+    maps, config = tmp_path / "maps", dict(DEFAULTS["fog"])
+    with db.connect() as c:
+        players(c)
+        c.execute("UPDATE maps SET labyrinth_enabled=1,labyrinth_size=1 WHERE id=1")
+        c.execute("UPDATE campaigns SET active_map_id=1 WHERE id=1")
+        parties.split(c, 1, 1)
+        parties.set_members(c, 1, 1, [2], [2], 1)
+        reveal(c, 0, 1); reveal(c, 1, 1)
+        c.execute("BEGIN IMMEDIATE") if not c.in_transaction else None
+        saved = checkpoints.create(c, 1, "cp", "", maps, config, 1)
+        parties.set_members(c, 1, 2, [2], [2], 1)                       # alice moves to party 2 afterwards
+        c.execute("COMMIT")
+    with db.connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        view = checkpoints.preview(c, 1, saved, maps, config)
+        checkpoints.restore(c, 1, saved, maps, config, 1, view["token"])
+        c.execute("COMMIT")
+        assert parties.scribes_now(c, 1) == {2: 2}                       # players keep their roles
+        steps = [(o.party, o.source, o.scribe) for o in fog_repo.list_for_map(c, 1) if o.op == "scribe"]
+        assert steps == [(1, None, 2), (2, 1, 2)]                       # the restored history learns the move
+        assert dimmed(engine, spec, fog_repo.list_for_map(c, 1, 2)) == {0, 1}  # her notes from party 1
+        # Backups leave scribe steps (players) out, also from the last-shown fog.
+        from looking_glass.services.campaign_backup import campaign_payload
+        data = campaign_payload(c, 1)
+        assert all(r["op"] != "scribe" for r in data["tables"]["fog_ops"])
+        assert all('"scribe", "x"' not in r["operations"] and '"op": "scribe"' not in r["operations"]
+                   for r in data["tables"]["map_fog_snapshots"])

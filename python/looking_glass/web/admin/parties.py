@@ -33,11 +33,11 @@ class ActiveIn(_Strict):
 class PartyIn(_Strict):
     name: str = Field(min_length=1, max_length=parties.NAME_LIMIT)
     labyrinth_size: int | None = Field(default=None, ge=1, le=99)   # None: the map's
-    labyrinth_explored: bool | None = None                          # None: the map's
 
 
 class MembersIn(_Strict):
     user_ids: list[int] = Field(max_length=500)
+    scribe_ids: list[int] = Field(default_factory=list, max_length=500)   # I18 step 3
 
 
 class SharedIn(_Strict):
@@ -92,13 +92,14 @@ def register_parties(router: APIRouter, map_payload):
     async def party_members(ctx: CtxDep, user: CsrfUserDep, map_id: int, party: int, body: MembersIn):
         """The players who see this party's screen when they log in."""
         return await _campaign_change(ctx, user, map_id,
-                                      lambda conn, cid: parties.set_members(conn, cid, party, body.user_ids))
+                                      lambda conn, cid: parties.set_members(conn, cid, party, body.user_ids,
+                                                                            body.scribe_ids, user["id"]))
 
     @router.post("/maps/{map_id}/parties/{party}")
     async def update_party(ctx: CtxDep, user: CsrfUserDep, map_id: int, party: int, body: PartyIn):
-        """Name, labyrinth window and dimmed view of one party (None: the map's setting)."""
+        """Name and labyrinth window of one party (None: the map's setting)."""
         return await _campaign_change(ctx, user, map_id, lambda conn, cid: parties.update(
-            conn, cid, party, body.name, body.labyrinth_size, body.labyrinth_explored))
+            conn, cid, party, body.name, body.labyrinth_size))
 
     @router.post("/maps/{map_id}/parties/{party}/move")
     async def move_party(ctx: CtxDep, user: CsrfUserDep, map_id: int, party: int, body: MoveIn):

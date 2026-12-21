@@ -186,3 +186,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [I17: restore a backup as a new campaign, version 3.3.0 (2026-12-20)](docs/handover/125-i17-restore-as-new-campaign-2026-12-20.md)
 - [I18 step 1: split party in fog and labyrinth, version 3.4.0 (2026-12-20)](docs/handover/126-i18-split-party-step-1-2026-12-20.md)
 - [I18 step 2: party maps and party screens, version 3.6.0 (2026-12-21)](docs/handover/127-i18-split-party-step-2-2026-12-21.md)
+- [I18 step 3: scribes, version 3.7.0 (2026-12-21)](docs/handover/128-i18-scribes-2026-12-21.md)

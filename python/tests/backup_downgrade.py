@@ -10,6 +10,9 @@ def strip_newer(data, schema):
                 row.pop(key, None)
         for row in tables.get("double_reveal_rooms", []):
             row.pop("labyrinth_revert", None)
+    if schema < 26:   # I18 step 3 scribes
+        for row in tables.get("fog_ops", []):
+            row.pop("scribe", None)
     if schema < 24:   # I18 split party
         data["campaign"].pop("parties", None)
         tables["fog_ops"] = [r for r in tables.get("fog_ops", []) if r.get("op") not in ("split", "merge")]

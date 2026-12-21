@@ -32,14 +32,26 @@
       if (!party || root.dataset.playersDirty) return;
       const others = Object.fromEntries((data.list || []).map((p) => [p.party, p.name]));
       box.replaceChildren(...data.players.map((player) => {
+        const row = document.createElement("div");
+        row.className = "party-player";
         const label = document.createElement("label");
         label.className = "check wrap-check";
         const input = document.createElement("input");
-        input.type = "checkbox"; input.value = player.id; input.checked = player.party === party.party;
+        input.type = "checkbox"; input.value = player.id; input.className = "party-member";
+        input.checked = player.party === party.party;
         const text = document.createElement("span");
         text.textContent = player.name + (player.party && player.party !== party.party ? ` (now ${others[player.party]})` : "");
         label.append(input, " ", text);
-        return label;
+        // I18 step 3: a scribe keeps notes for the party (its dimmed areas in labyrinth mode).
+        const scribeLabel = document.createElement("label");
+        scribeLabel.className = "check party-scribe";
+        const scribe = document.createElement("input");
+        scribe.type = "checkbox"; scribe.value = player.id; scribe.className = "party-scribe-box";
+        scribe.checked = input.checked && player.scribe; scribe.disabled = !input.checked;
+        input.addEventListener("change", () => { scribe.disabled = !input.checked; if (!input.checked) scribe.checked = false; });
+        scribeLabel.append(scribe, " Scribe");
+        row.append(label, scribeLabel);
+        return row;
       }));
       $("party-no-players").hidden = data.players.length > 0;
       $("party-members-save").hidden = !data.players.length;
@@ -51,7 +63,6 @@
       if (!party || root.dataset.dirty) return;
       $("party-name").value = party.name;
       $("party-size").value = party.labyrinth_size ?? "";
-      $("party-explored").value = party.labyrinth_explored === null ? "" : String(party.labyrinth_explored);
     }
 
     function redraw() {
@@ -149,9 +160,10 @@
       else if (e.target.closest("#party-settings")) root.dataset.dirty = "1";
     });
     $("party-members-save").onclick = () => run(async () => {
-      const ids = [...$("party-players").querySelectorAll("input:checked")].map((input) => Number(input.value));
+      const ids = (selector) => [...$("party-players").querySelectorAll(selector)].map((input) => Number(input.value));
       delete root.dataset.playersDirty;
-      apply(await post(`/${data.active}/members`, {user_ids: ids}));
+      apply(await post(`/${data.active}/members`, {user_ids: ids(".party-member:checked"),
+                                                  scribe_ids: ids(".party-scribe-box:checked")}));
       toast("Players saved: they see this party's screen");
     });
     $("party-shared-blank").onchange = (e) => {
@@ -162,10 +174,9 @@
       });
     };
     $("party-save").onclick = () => run(async () => {
-      const size = $("party-size").value.trim(), explored = $("party-explored").value;
+      const size = $("party-size").value.trim();
       delete root.dataset.dirty;
-      apply(await post(`/${data.active}`, {name: $("party-name").value.trim(),
-        labyrinth_size: size ? Number(size) : null, labyrinth_explored: explored === "" ? null : explored === "true"}));
+      apply(await post(`/${data.active}`, {name: $("party-name").value.trim(), labyrinth_size: size ? Number(size) : null}));
       toast("Party settings saved");
     });
 
