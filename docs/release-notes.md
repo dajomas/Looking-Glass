@@ -10,6 +10,13 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.6.4 — 2026-12-21
+
+### Changed
+
+- **Parties** is its own sidebar panel, between **Players** and **Fog**,
+  instead of a box inside the Fog panel.
+
 ## 3.6.3 — 2026-12-21
 
 ### Fixed

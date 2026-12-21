@@ -100,7 +100,7 @@ labyrinth mode; see [Double reveal](double-reveal.md#labyrinth-mode).
 ## Split party
 
 When the party splits up, each group can have its own fog: at most three
-parties per campaign. The **Parties** box at the top of the Fog panel holds
+parties per campaign. The **Parties** panel (between **Players** and **Fog**) holds
 them.
 
 - **Split the party** turns everyone into **Party 1** and a second party, or
@@ -197,9 +197,10 @@ notes or anything else.
 
 ## Sidebar layout
 
-The sidebar panels **Players**, **Fog**, **Map passages**, **Walls**, **Saved
+The sidebar panels **Players**, **Parties**, **Fog**, **Map passages**, **Walls**, **Saved
 wall sources**, **Double reveal** and **Replace map image** start closed and
-behave as an accordion: opening one closes the others. **Wall legend and types**
+behave as an accordion: opening one closes the others. When choosing a party
+takes you to another map, the panel you had open stays open. **Wall legend and types**
 starts open and is not part of the accordion. **Alignment** sits inside
 **Walls**. **Map passages** only appears when the campaign has at least two
 maps.

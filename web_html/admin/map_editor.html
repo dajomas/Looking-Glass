@@ -35,11 +35,10 @@
   </div>
 
   <div class="side-block">
-    <details id="fog-panel" class="sidebar-panel" name="fog-editor-panels">
-      <summary>Fog</summary>
+    <details id="parties-panel" class="sidebar-panel" name="fog-editor-panels">
+      <summary>Parties</summary>
       <div class="panel-content">
-    <p id="offline-reveal-warning" role="status" class="small" hidden>Warning: this map is not shown to players. Reveals affect this map only.</p>
-    <fieldset id="party-bar" class="party-bar"><legend>Parties</legend>
+    <div id="party-bar" class="party-bar">
       <div id="party-list" class="party-list" role="radiogroup" aria-label="Active party (keys 1, 2, 3)"></div>
       <div class="btn-row">
         <input id="party-new-name" type="text" maxlength="40" placeholder="New party name" aria-label="New party name">
@@ -66,7 +65,16 @@
         </fieldset>
       </details>
       <p id="party-status" class="small" role="status"></p>
-    </fieldset>
+    </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="side-block">
+    <details id="fog-panel" class="sidebar-panel" name="fog-editor-panels">
+      <summary>Fog</summary>
+      <div class="panel-content">
+    <p id="offline-reveal-warning" role="status" class="small" hidden>Warning: this map is not shown to players. Reveals affect this map only.</p>
     <div class="segmented" role="radiogroup" aria-label="Click mode">
       <label><input type="radio" name="mode" value="reveal" checked><span>Reveal area</span></label>
       <label><input type="radio" name="mode" value="hide"><span>Hide area</span></label>

@@ -122,3 +122,8 @@ is still to do.
   `sessionStorage` (`lg-open-panel`). The next editor page opens that section
   once and clears the key. `party_bar.js` calls it before navigating. Covered
   in `test_sidebar_sections.js`.
+- Changed in 3.6.4 (user request): the party bar moved out of the Fog panel
+  into its own accordion panel, `#parties-panel` ("Parties"), between Players
+  and Fog. `#party-bar` is now a div inside it; the ids and behaviour are
+  unchanged. The browser tests open `#parties-panel`, and open the Fog panel
+  for Reveal all.

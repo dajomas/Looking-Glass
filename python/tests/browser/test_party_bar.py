@@ -25,7 +25,8 @@ def press_until(page, key, condition, attempts=10):
 
 
 def open_fog(page):
-    page.evaluate("document.getElementById('fog-panel').open=true")
+    """Open the Parties section (its own sidebar section, between Players and Fog)."""
+    page.evaluate("document.getElementById('parties-panel').open=true")
 
 
 def test_unsplit_campaign_offers_split_only(page):
@@ -56,9 +57,11 @@ def test_split_campaign_chips_keys_markers_scope_and_move(page):
     press_until(page, '2', "document.querySelector('#toast').textContent.includes('active party')")
     assert ('/api/maps/1/parties/active', {'party': 2}) in state['posts']
     page.check('#party-scope-all')
+    page.evaluate("document.getElementById('fog-panel').open=true")
     page.click('#btn-reveal-all')
     page.wait_for_function("document.querySelector('#toast').textContent.includes('Reveal all')")
     assert any(url.endswith('/api/maps/1/reveal-all?scope=all') for url in urls)
+    page.evaluate("document.getElementById('parties-panel').open=true")
     page.click('#party-move')
     page.locator('#viewport').click(position={'x': 200, 'y': 300})
     page.wait_for_function("document.querySelector('#toast').textContent.includes('moved')")
