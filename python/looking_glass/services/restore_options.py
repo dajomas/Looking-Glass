@@ -1,17 +1,21 @@
 """Evaluate saved reveal operations, not merely their count or presence."""
 import json
 
-from .wall_model import FogOp
+from .wall_model import FogOp, FogOps
 
 
-def checkpoint_operations(conn, map_id):
+def checkpoint_operations(conn, map_id, like=None):
+    """The map's last-shown fog steps, with their parties (I18). ``like``: the live
+    history whose replay settings (labyrinth, party view) apply to them too."""
     row = conn.execute("SELECT operations FROM map_fog_snapshots WHERE map_id = ?", (map_id,)).fetchone()
-    if row is None:
-        return []
-    data = json.loads(row["operations"])
+    data = [] if row is None else json.loads(row["operations"])
     if not isinstance(data, list):
         raise ValueError("Invalid saved reveal checkpoint.")
-    return [FogOp(item["op"], item.get("x"), item.get("y")) for item in data]
+    ops = [FogOp(item["op"], item.get("x"), item.get("y"), item.get("party"), item.get("source"),
+                 item.get("scribe")) for item in data]
+    if isinstance(like, FogOps):
+        return FogOps(ops, like.labyrinth, like.party_sizes, like.view, like.scribes)
+    return ops
 
 
 def has_restorable_reveals(engine, spec, segments, operations):

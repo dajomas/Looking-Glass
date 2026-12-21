@@ -5,7 +5,7 @@ room as it seems (the **initial** artwork); later the DM reveals its **true**
 appearance, for example an illusion dropping away or a collapsed floor exposing
 stairs. Optionally the true room leads to another map.
 
-The **Double reveal** panel is in the fog editor sidebar.
+**Double reveal** is an item in the fog editor's menu bar.
 
 ## Preparing
 

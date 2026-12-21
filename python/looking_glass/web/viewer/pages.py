@@ -22,7 +22,7 @@ def index(request: Request, ctx: CtxDep):
         campaigns = campaigns_repo.list_viewable(conn, user)
     if len(campaigns) == 1 and request.query_params.get("pick") is None:
         return RedirectResponse(f"/c/{campaigns[0]['id']}", status_code=303)
-    return render(request, "viewer/index.html", campaigns=campaigns)
+    return render(request, "viewer/index.html", campaigns=campaigns, show_version=True)
 
 
 @router.get("/c/{campaign_id}")

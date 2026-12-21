@@ -56,7 +56,10 @@ class ViewerSync:
         return True
 
     def snapshot(self, campaign_id, expected):
+        """``expected``: the version every viewer should show, or a function of the
+        viewer's user id when screens differ (party screens, I18)."""
         self._prune()
+        expected_for = expected if callable(expected) else (lambda user_id: expected)
         now = self.clock()
         rows = []
         for key,row in self.records.items():
@@ -69,7 +72,7 @@ class ViewerSync:
                 status = "connected"
             elif row["state"] == "failed":
                 status = "failed"
-            elif row["version"] != expected:
+            elif row["version"] != expected_for(row["user_id"]):
                 status = "loading"
             elif row["state"] == "ready":
                 status = "up-to-date"
@@ -79,5 +82,5 @@ class ViewerSync:
                          "last_report_seconds":age, "connected":row["closed"] is None})
         return {"viewers":rows, "counts":{s:sum(r["status"]==s for r in rows)
                 for s in ("connected","loading","up-to-date","failed","reconnecting")},
-                "blank":expected.startswith("blank"), "stale_after_seconds":self.STALE_SECONDS,
+                "blank":(expected if isinstance(expected, str) else expected(None)).startswith("blank"), "stale_after_seconds":self.STALE_SECONDS,
                 "retained_for_seconds":self.RETAIN_SECONDS}

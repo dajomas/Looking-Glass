@@ -210,10 +210,8 @@ def test_backups_keep_the_setting_and_older_backups_restore_with_it_off(tmp_path
         for name in src.namelist():
             body = src.read(name)
             if name == "campaign.json":
-                data = json.loads(body); data["schema"] = 22
-                for row in data["tables"]["maps"]:
-                    for key in ("labyrinth_enabled", "labyrinth_size", "labyrinth_explored"):
-                        row.pop(key)
+                from backup_downgrade import strip_newer
+                data = strip_newer(json.loads(body), 22); data["schema"] = 22
                 body = json.dumps(data).encode()
             dst.writestr(name, body)
     assert restored(out.getvalue()) == (0, 3, 0)

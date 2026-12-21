@@ -10,6 +10,176 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.8.0 — 2026-12-21
+
+### Changed
+
+- I19: **the fog editor has a menu bar instead of a left-hand sidebar.**
+  - The bar starts with the campaign and map switcher, then Players, Parties,
+    Fog, Double reveal, Map passages, Walls, Alignment, Wall sources and
+    Replace image. Reload map, Wall types and the **?** help are on the right.
+  - Clicking an item opens its options in a panel that lies over the left of
+    the map, so the map keeps its size. Clicking the item again, or the panel's
+    **×**, closes it; with no panel open the map is fully visible.
+  - The open panel stays open when you switch maps or reload, per browser tab.
+  - **Alignment** is now its own item (it was inside Walls). **Wall types** no
+    longer starts open.
+
+## 3.7.3 — 2026-12-21
+
+### Fixed
+
+- The fix in 3.7.2 did not reach player screens whose image was already
+  cached on the server: those kept showing dimmed areas with their walls cut
+  out until the fog changed. Player images rendered by an older version are
+  no longer reused.
+
+## 3.7.2 — 2026-12-21
+
+### Fixed
+
+- Dimmed areas (areas seen before, in labyrinth mode) showed fog lines where
+  their walls are. The walls between two dimmed areas, or between a dimmed and
+  an uncovered area, now show dimmed too; walls next to never-seen areas still
+  show only their seen side.
+
+## 3.7.1 — 2026-12-21
+
+### Changed
+
+- While the party is split, a party with a scribe sees its noted areas dimmed
+  whatever the map's **Players see areas seen before, dimmed** says; that
+  option now only applies when the party is together.
+- On your map, while the party is split, each party's areas seen before are
+  tinted in that party's colour (stripes where several parties went), instead
+  of all purple.
+
+## 3.7.0 — 2026-12-21
+
+### Added
+
+- I18 (step 3): **scribes.**
+  - In **Active party settings**, each ticked player has a **Scribe** tickbox.
+  - While the party is split, a party's dimmed areas in labyrinth mode are what
+    its scribes noted. A party without a scribe sees none.
+  - A scribe's notes start with everything their party had seen and grow on
+    every map.
+  - The notes go with the scribe to another party; a party's own Reset starts
+    them over.
+  - Checkpoints keep the scribe history; backups leave it out, like players.
+
+### Changed
+
+- The per-party **Dimmed areas seen before** choice is gone: scribes decide
+  it. The map's **Players see areas seen before, dimmed** still turns dimmed
+  areas on or off.
+
+## 3.6.5 — 2026-12-21
+
+### Changed
+
+- **Reveal all and Reset apply to every party** is back in the Fog panel,
+  below the Reveal all and Reset buttons.
+
+## 3.6.4 — 2026-12-21
+
+### Changed
+
+- **Parties** is its own sidebar panel, between **Players** and **Fog**,
+  instead of a box inside the Fog panel.
+
+## 3.6.3 — 2026-12-21
+
+### Fixed
+
+- Choosing a party on another map (or joining into one) opened that map with
+  the Fog panel closed. The panel that was open stays open.
+
+## 3.6.2 — 2026-12-21
+
+### Fixed
+
+- After a party had split and joined, **Show** (in the fog editor and on the
+  campaign page) failed with "Cannot check saved reveals" for a map that was
+  not being shown. The saved fog of that map lost which party each step
+  belonged to, and replaying a join without its parties failed. The saved fog
+  now keeps its parties, and the "restore or reset" question looks at what
+  the active party would see.
+
+## 3.6.1 — 2026-12-21
+
+### Fixed
+
+- After a **Join**, the DM's editor stayed on the joining party's map while
+  the remaining party (and the shared screen) was on another map. The editor
+  now goes to the remaining party's map, as it does when you choose an active
+  party.
+
+## 3.6.0 — 2026-12-21
+
+### Added
+
+- I18 (step 2): **party maps and party screens.**
+  - Each party is on its own map. The shared screen shows the active party's
+    map and fog, and choosing another active party takes you to its map.
+    **Show this map**, **Blank screen** and passages move the active party
+    only.
+  - Under **Active party settings**, choose the players who see this party's
+    screen. When they log in, they see their party's map and fog; everyone
+    else sees the shared screen.
+  - While the party is split, the shared screen can show only the campaign
+    background.
+  - A party's button names its map when that is not the one you are on; the
+    location circles show only the parties on this map.
+  - Backups (schema 25) and checkpoints keep each party's map and the
+    shared-screen setting. Players' parties are not part of a backup.
+  - The DM's viewer status compares each player with their own screen.
+
+## 3.5.0 — 2026-12-21
+
+### Added
+
+- The players' campaigns page shows the version number in the header, as the
+  DM pages do.
+
+### Fixed
+
+- After a **Join**, the remaining party keeps its own location instead of
+  taking the joining party's newest area; in labyrinth mode that area stays
+  uncovered.
+- More space between the **Save** button and the dimmed-areas choice in
+  **Active party settings**.
+
+## 3.4.1 — 2026-12-20
+
+### Fixed
+
+- In 3.4.0 the fog editor stopped loading maps: a zoom update at start-up
+  reached the new party bar before it existed. The editor loads again; a
+  browser test now covers the party bar.
+
+## 3.4.0 — 2026-12-20
+
+### Added
+
+- I18 (step 1): **Split party.** The Fog panel has a **Parties** box. Split
+  the party into up to three parties, each with its own fog on every map of
+  the campaign; a new party knows everything the party it split from knew.
+  - One party is active (keys 1, 2 and 3). Fog actions, Undo and door and
+    passage reveals are for the active party, and the player screen shows its
+    fog. **Reveal all** and **Reset** can apply to every party instead; a
+    party's own Reset leaves doors and passages as they are.
+  - Your map shows what all parties uncovered, with a circle in each party's
+    colour where it is (only you see them). **Move party** sets a party's
+    location when it went back.
+  - **Join** ends a party; the other party then knows everything both saw.
+  - Per party, in labyrinth mode: its own number of areas and dimmed view
+    (else the map's). Turning labyrinth mode off keeps each party's map as it
+    is; a double-reveal room reverts only once no party has it uncovered.
+  - Backups (schema 24) and session checkpoints keep the parties and each fog
+    step's party; older backups and checkpoints restore as one party.
+  - Party screens, a map per party and scribes follow in later steps.
+
 ## 3.3.0 — 2026-12-20
 
 ### Added

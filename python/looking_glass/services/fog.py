@@ -28,7 +28,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 from scipy import ndimage
 
-from .wall_model import Calibration, FogOp, WallSegment
+from .wall_model import Calibration, FogOp, FogOps, WallSegment
 
 DOOR_KINDS = frozenset({"door", "secret", "locked_door", "unlocked_door", "portal"})
 
@@ -127,6 +127,141 @@ class LabyrinthState:
         return set(self.seen) - self.visible
 
 
+class _PartyState:
+    """Fog of the group or one party during a replay; ``size`` None means no labyrinth."""
+
+    def __init__(self, size):
+        self.size = size
+        self.window: dict = {}      # label -> (point, time), oldest first (labyrinth) or all revealed
+        self.seen: dict = {}        # label -> point, since the last reset (labyrinth)
+        self.all_mode = False
+        self.hidden_in_all: set = set()
+        self.last = None            # (label, point, time) of the newest reveal: the location (I18)
+
+    def copy(self, size):
+        state = _PartyState(size)
+        state.window, state.seen = dict(self.window), dict(self.seen)
+        state.all_mode, state.hidden_in_all, state.last = self.all_mode, set(self.hidden_in_all), self.last
+        state._trim()
+        return state
+
+    def _trim(self):
+        if self.size:
+            while len(self.window) > self.size:
+                del self.window[next(iter(self.window))]
+
+    def apply(self, op, lab, point, clock, count):
+        if op == "reveal_all":
+            self.all_mode, self.hidden_in_all = True, set()
+            if self.size:
+                for label in range(1, count + 1):
+                    self.seen.setdefault(label, None)
+        elif op == "hide_all":
+            self.window, self.seen, self.all_mode, self.hidden_in_all, self.last = {}, {}, False, set(), None
+        elif op == "hide":
+            self.window.pop(lab, None)
+            if self.all_mode:
+                self.hidden_in_all.add(lab)
+        elif op == "reveal":
+            if self.size:
+                self.all_mode = False
+            else:
+                self.hidden_in_all.discard(lab)
+            self.window.pop(lab, None)
+            self.window[lab] = (point, clock)
+            self.seen[lab] = point
+            self.last = (lab, point, clock)
+            self._trim()
+
+    def absorb(self, other):
+        """Merge (I18): everything both saw; in a labyrinth the newest areas of both, trimmed.
+
+        The joining party comes to this party, so this party's location stays (and stays
+        uncovered in a labyrinth); only a party without a location takes the other's."""
+        merged = {**self.window, **other.window}
+        for label in set(self.window) & set(other.window):
+            merged[label] = max(self.window[label], other.window[label], key=lambda entry: entry[1])
+        self.window = dict(sorted(merged.items(), key=lambda item: item[1][1]))
+        self.seen = {**other.seen, **self.seen}
+        self.all_mode = self.all_mode or other.all_mode
+        self.hidden_in_all = (self.hidden_in_all & other.hidden_in_all) if self.all_mode else set()
+        if not self.last:
+            self.last = other.last
+        if self.last and self.last[0] in self.window:
+            self.window[self.last[0]] = self.window.pop(self.last[0])
+        self._trim()
+
+    def visible(self, count):
+        if self.all_mode:
+            return set(range(1, count + 1)) - self.hidden_in_all
+        return set(self.window)
+
+
+def _take_notes(notes, attached, states, only=None):
+    """Scribes write down what the party they are with has seen (I18 step 3)."""
+    for user, party in attached.items():
+        if (only is None or user == only) and party in states:
+            notes.setdefault(user, {}).update(states[party].seen)
+
+
+class PartyReplay:
+    """Result of ``FogEngine.replay``: the group's and each party's fog (I18).
+
+    ``scribes``: (current scribes per party, notes per player), or None when the
+    campaign is not split.
+    """
+
+    def __init__(self, states, view, scribes=None):
+        self.states, self.view, self._count, self.scribes = states, view, None, scribes
+
+    def bind(self, count):
+        self._count = count
+        return self
+
+    @property
+    def parties(self):
+        return sorted(p for p in self.states if p is not None)
+
+    def _states(self, view):
+        if view is not None:
+            return [self.states.get(view, self.states[None])]
+        parties = [s for p, s in self.states.items() if p is not None]
+        return parties or [self.states[None]]
+
+    def visible(self, view=...):
+        view = self.view if view is ... else view
+        out = set()
+        for state in self._states(view):
+            out |= state.visible(self._count)
+        return out
+
+    def state(self, view=..., group=False) -> LabyrinthState:
+        """A LabyrinthState for one view (everyone together when None)."""
+        view = self.view if view is ... else view
+        states = [self.states[None]] if group else self._states(view)
+        visible = set()
+        seen, window = {}, {}
+        for state in states:
+            visible |= state.visible(self._count)
+            seen.update(state.seen)
+            for label, (point, clock) in state.window.items():
+                if label not in window or clock > window[label][1]:
+                    window[label] = (point, clock)
+        window = {label: entry[0] for label, entry in sorted(window.items(), key=lambda item: item[1][1])}
+        if view is not None and not group and self.scribes is not None:
+            # A party remembers only what its scribes wrote down (I18 step 3).
+            current, notes = self.scribes
+            seen = {}
+            for user in current.get(view, ()):
+                seen.update(notes.get(user, {}))
+        return LabyrinthState(visible=visible, seen=seen, window=window, all_mode=all(s.all_mode for s in states))
+
+    def location(self, party):
+        """(point) of a party's newest reveal on this map, or None."""
+        state = self.states.get(party)
+        return state.last[1] if state and state.last else None
+
+
 @dataclass(slots=True)
 class RevealResult:
     label: int
@@ -202,7 +337,9 @@ class FogEngine:
                 f.unlink(missing_ok=True)
 
     def cache_identity(self, spec: MapSpec) -> str:
-        config = ("fog-cache-v3-inward-feather", spec.identity, self.work_max_dim, self.thickness,
+        # Bump the tag whenever rendering changes, so images cached on disk by an older
+        # version are not served again (v4: dimmed areas keep their walls, 3.7.2).
+        config = ("fog-cache-v4-dimmed-walls", spec.identity, self.work_max_dim, self.thickness,
                   self.feather, self.fog_rgb, self.viewer_max_dim,
                   self.viewer_format, self.viewer_quality)
         return hashlib.sha256(repr(config).encode()).hexdigest()[:32]
@@ -269,67 +406,117 @@ class FogEngine:
         return RevealResult(label=lab, fraction=frac, leak_warning=frac >= self.leak_fraction)
 
     # ------------------------------------------------------------------ masks
-    def labyrinth_state(self, area: AreaMap, ops: list[FogOp], size: int) -> LabyrinthState:
-        """Keep only the last ``size`` distinct revealed areas (I16).
+    def replay(self, area: AreaMap, ops: list[FogOp]) -> "PartyReplay":
+        """Replay the fog history once, keeping one state per party (I18).
 
-        Revealing a visible area moves it to the newest place. Hide takes an area
-        out of the window. Hide all empties the window and forgets what was seen.
-        Reveal all shows everything until the next reveal, which shrinks the map
-        back to the window plus the newly revealed area.
+        Untagged steps apply to everyone (the group and every party). A split gives
+        a party a copy of its source's state (the group's when the source is None);
+        a merge unites the source into the party and ends the source. In labyrinth
+        mode every state keeps only its own last N areas (I16): a party's own N, or
+        the map's.
         """
-        window: dict[int, tuple | None] = {}
-        seen: dict[int, tuple | None] = {}
-        all_mode, hidden_in_all = False, set()
+        map_size = getattr(ops, "labyrinth", None)
+        sizes = getattr(ops, "party_sizes", {}) or {}
+        size_of = (lambda party: sizes.get(party) or map_size) if map_size else (lambda party: None)
+        states: dict = {None: _PartyState(size_of(None))}
+        # Scribes (I18 step 3): each player's notes (label -> point) and the party they keep
+        # them with. A player without a scribe step on this map has been with their current
+        # party from the start; otherwise with the party their first step left.
+        scribes = getattr(ops, "scribes", None) or {}
+        attached = {user: party for party, users in scribes.items() for user in users}
+        first_seen: set = set()
         for op in ops:
-            match op.op:
-                case "reveal_all":
-                    all_mode, hidden_in_all = True, set()
-                    for lab in range(1, area.count + 1):
-                        seen.setdefault(lab, None)
-                case "hide_all":
-                    window, seen, all_mode, hidden_in_all = {}, {}, False, set()
-                case "reveal" | "hide" if op.x is not None and op.y is not None:
-                    lab = self.label_at(area, op.x, op.y)
-                    if not lab:
-                        continue
-                    if op.op == "hide":
-                        window.pop(lab, None)
-                        if all_mode:
-                            hidden_in_all.add(lab)
-                        continue
-                    all_mode = False
-                    window.pop(lab, None)
-                    window[lab] = seen[lab] = (op.x, op.y)
-                    while len(window) > size:
-                        del window[next(iter(window))]
-        visible = set(range(1, area.count + 1)) - hidden_in_all if all_mode else set(window)
-        return LabyrinthState(visible=visible, seen=seen, window=window, all_mode=all_mode)
+            if op.op == "scribe" and op.scribe is not None and op.scribe not in first_seen:
+                first_seen.add(op.scribe)
+                attached[op.scribe] = op.source
+        attached = {user: party for user, party in attached.items() if party is not None}
+        notes: dict = {user: {} for user in attached}
+        clock = 0
+        for op in ops:
+            clock += 1
+            party = getattr(op, "party", None)
+            if op.op == "scribe":
+                if op.scribe is not None:
+                    notes.setdefault(op.scribe, {})
+                    if party is None:
+                        attached.pop(op.scribe, None)
+                    else:
+                        attached[op.scribe] = party
+                        _take_notes(notes, attached, states, op.scribe)
+                continue
+            if op.op == "split":
+                if party is not None:
+                    states[party] = states.get(getattr(op, "source", None), states[None]).copy(size_of(party))
+                    _take_notes(notes, attached, states)
+                continue
+            if op.op == "merge":
+                source = getattr(op, "source", None)
+                absorbed = states.pop(source, None) if source is not None else None   # never the group
+                if party in states and absorbed is not None:
+                    states[party].absorb(absorbed)
+                    _take_notes(notes, attached, states)
+                continue
+            lab = None
+            if op.op in ("reveal", "hide"):
+                if op.x is None or op.y is None:
+                    continue
+                lab = self.label_at(area, op.x, op.y)
+                if not lab:
+                    continue
+            targets = states.values() if party is None else [states.setdefault(party, states[None].copy(size_of(party)))]
+            for state in targets:
+                state.apply(op.op, lab, (op.x, op.y), clock, area.count)
+            if attached:
+                touched = set(states) if party is None else {party}
+                if op.op == "hide_all":   # the party starts over: so do its scribes' notes
+                    for user, with_party in attached.items():
+                        if with_party in touched:
+                            notes[user] = {}
+                elif op.op == "reveal":
+                    for user, with_party in attached.items():
+                        if with_party in touched and with_party in states:
+                            notes[user][lab] = (op.x, op.y)
+                elif op.op == "reveal_all":
+                    _take_notes(notes, attached, states)
+        return PartyReplay(states, getattr(ops, "view", None),
+                           None if getattr(ops, "scribes", None) is None else (ops.scribes, notes)).bind(area.count)
+
+    def labyrinth_state(self, area: AreaMap, ops: list[FogOp], size: int) -> LabyrinthState:
+        """The labyrinth window of ``ops`` with window ``size`` (I16), for ``ops.view``:
+        one party, or every party together (I18)."""
+        ops = ops.with_labyrinth(size) if isinstance(ops, FogOps) else FogOps(ops, size)
+        return self.replay(area, ops).state()
+
+    @staticmethod
+    def dimmed(spec: MapSpec, ops: list[FogOp]) -> bool:
+        """Whether a screen shows areas seen before dimmed (labyrinth mode, I16). While the
+        party is split a party's screen shows them when the party has a scribe, whatever the
+        map's setting (I18 step 3); otherwise the map's setting decides."""
+        if not getattr(ops, "labyrinth", None):
+            return False
+        scribes, view = getattr(ops, "scribes", None), getattr(ops, "view", None)
+        if scribes is not None and view is not None:
+            return bool(scribes.get(view))
+        return spec.labyrinth_explored
 
     def revealed_labels(self, area: AreaMap, ops: list[FogOp]) -> set[int]:
-        size = getattr(ops, "labyrinth", None)
-        if size:
-            return self.labyrinth_state(area, ops, size).visible
-        revealed: set[int] = set()
-        for op in ops:
-            match op.op:
-                case "reveal_all":
-                    revealed = set(range(1, area.count + 1))
-                case "hide_all":
-                    revealed = set()
-                case "reveal" | "hide" if op.x is not None and op.y is not None:
-                    lab = self.label_at(area, op.x, op.y)
-                    if lab:
-                        (revealed.add if op.op == "reveal" else revealed.discard)(lab)
-        return revealed
+        """Areas visible in ``ops.view``: a party's, or everyone's together (the DM)."""
+        return self.replay(area, ops).visible()
 
     def mask(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> np.ndarray:
         """Boolean revealed-mask at work resolution."""
-        key = (spec.id, self.cache_identity(spec), spec.walls_version, spec.fog_version)
+        key = (spec.id, self.cache_identity(spec), spec.walls_version, spec.fog_version,
+               ops.view_key() if hasattr(ops, "view_key") else "")
         cached = self._masks.get(key)
         if cached is not None:
             return cached
         area = self.area_map(spec, segments)
-        revealed = self.revealed_labels(area, ops)
+        m = self._labels_mask(area, self.revealed_labels(area, ops))
+        self._masks.put(key, m)
+        return m
+
+    def _labels_mask(self, area: AreaMap, revealed: set) -> np.ndarray:
+        """Areas ``revealed`` with their share of the walls around them (see ``mask``)."""
         if area.count and len(revealed) == area.count:
             m = np.ones(area.shape, dtype=bool)
         elif not revealed:
@@ -347,8 +534,18 @@ class FogEngine:
             hidden = (area.labels > 0) & ~interiors
             if hidden.any():
                 m = interiors | self._nearer_revealed(m & ~interiors, interiors, hidden)
-        self._masks.put(key, m)
         return m
+
+    def dimmed_mask(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> np.ndarray:
+        """Areas seen before, with the walls around and between them, outside the uncovered
+        mask (labyrinth mode's dimmed view). Walls are shared out as for uncovered areas, so a
+        wall between two dimmed areas, or a dimmed and an uncovered one, shows (not as fog)."""
+        area = self.area_map(spec, segments)
+        size = getattr(ops, "labyrinth", None)
+        seen = self.labyrinth_state(area, ops, size).previously_seen if size else set()
+        if not seen:
+            return np.zeros(area.shape, dtype=bool)
+        return self._labels_mask(area, seen | self.revealed_labels(area, ops)) & ~self.mask(spec, segments, ops)
 
     def _nearer_revealed(self, candidates: np.ndarray, interiors: np.ndarray,
                          hidden: np.ndarray) -> np.ndarray:
@@ -393,15 +590,49 @@ class FogEngine:
         """What the players can see at work resolution: the mask, plus dimmed areas seen before
         when the map shows them (labyrinth mode's dimmed option). Used for their automatic fit."""
         visible = self.mask(spec, segments, ops)
-        if spec.labyrinth_explored and getattr(ops, "labyrinth", None):
-            visible = visible | self.previously_seen_interiors(spec, segments, ops)
+        if self.dimmed(spec, ops):
+            visible = visible | self.dimmed_mask(spec, segments, ops)
         return visible
 
-    def labyrinth_png(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> bytes:
-        """RGBA PNG at work resolution: previously seen areas tinted, everything else transparent."""
-        seen = self.previously_seen_interiors(spec, segments, ops)
-        rgba = np.zeros(seen.shape + (4,), dtype=np.uint8)
-        rgba[seen] = self.LABYRINTH_SEEN_RGBA
+    def party_history(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> dict:
+        """{party: labels it has seen that no party sees now}: each party's route for the DM
+        (I18, labyrinth mode). Empty when the campaign is not split or not a labyrinth."""
+        size = getattr(ops, "labyrinth", None)
+        if not size:
+            return {}
+        area = self.area_map(spec, segments)
+        replay = self.replay(area, ops.with_view(None) if isinstance(ops, FogOps) else ops)
+        visible = replay.visible(None)
+        return {party: set(replay.states[party].seen) - visible for party in replay.parties}
+
+    STRIPE_PX = 12
+
+    def labyrinth_png(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp],
+                      colours: dict | None = None) -> bytes:
+        """RGBA PNG at work resolution: previously seen areas tinted, everything else transparent.
+
+        With ``colours`` ({party: "#rrggbb"}) and a split campaign, each party's areas seen
+        before are tinted in its colour; areas several parties saw get diagonal stripes of
+        their colours (I18)."""
+        history = self.party_history(spec, segments, ops) if colours else {}
+        if history:
+            area = self.area_map(spec, segments)
+            rgba = np.zeros(area.shape + (4,), dtype=np.uint8)
+            masks = [(party, np.isin(area.labels, np.fromiter(labels, dtype=np.int32)))
+                     for party, labels in sorted(history.items()) if labels]
+            if masks:
+                count = sum(mask.astype(np.int32) for _, mask in masks)
+                yy, xx = np.indices(area.shape)
+                stripe = (xx + yy) // self.STRIPE_PX
+                before = np.zeros(area.shape, dtype=np.int32)
+                for party, mask in masks:
+                    pick = mask & (stripe % np.maximum(count, 1) == before)
+                    rgba[pick] = (*_hex_to_rgb(colours.get(party, "#a855f7")), self.LABYRINTH_SEEN_RGBA[3])
+                    before += mask
+        else:
+            seen = self.previously_seen_interiors(spec, segments, ops)
+            rgba = np.zeros(seen.shape + (4,), dtype=np.uint8)
+            rgba[seen] = self.LABYRINTH_SEEN_RGBA
         buf = io.BytesIO()
         Image.fromarray(rgba, "RGBA").save(buf, "PNG", optimize=False, compress_level=3)
         return buf.getvalue()
@@ -478,7 +709,8 @@ class FogEngine:
     def viewer_image(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> Path:
         """Composite the fogged map with viewer-only arrow visibility; never mutate admin state."""
         spec = replace(spec, door_arrows_enabled=spec.viewer_arrows_enabled, arrow_audience="viewer")
-        out = self.cache_dir / f"viewer_{spec.id}_{self.cache_identity(spec)}_{spec.walls_version}_{spec.fog_version}.{self.viewer_ext}"
+        view = ops.view_key() if hasattr(ops, "view_key") else ""
+        out = self.cache_dir / f"viewer_{spec.id}_{self.cache_identity(spec)}_{spec.walls_version}_{spec.fog_version}{'_' + hashlib.sha1(view.encode()).hexdigest()[:12] if view else ''}.{self.viewer_ext}"
         if out.exists():
             return out
         with self._lock(spec.id):
@@ -497,10 +729,10 @@ class FogEngine:
                     # Soften inward only; neither resizing nor blur may expand support.
                     mask_img = ImageChops.darker(support.filter(ImageFilter.GaussianBlur(self.feather)), support)
                 composed = Image.composite(base, fog, mask_img)
-            if spec.labyrinth_explored and getattr(ops, "labyrinth", None):
+            if self.dimmed(spec, ops):
                 # I16 option: areas seen before show dimmed, as they look now (a reverted
                 # double-reveal room shows its initial artwork); never their surroundings.
-                seen = self.previously_seen_interiors(spec, segments, ops) & ~m
+                seen = self.dimmed_mask(spec, segments, ops)
                 if seen.any():
                     dimmed = Image.blend(fog, ImageOps.grayscale(base).convert("RGB"), 0.45)
                     seen_img = Image.fromarray((seen * 255).astype(np.uint8), "L").resize(base.size, Image.Resampling.NEAREST)

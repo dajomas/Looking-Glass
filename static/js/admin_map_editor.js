@@ -18,6 +18,7 @@
   let portalCycle = null;
   let mapTransitions = null;
   let doubleReveal = null;
+  let partyBar = null;  // I18; assigned below, but zoom callbacks may run before
   const arrowHit = new LGDoorArrowHit();
   const doorTapQueue = new LGDoorTapQueue();
   const areaTaps = new LGAdminAreaTaps();
@@ -36,6 +37,7 @@
   function updateWallWidth() {
     areaTaps.cancel();
     doubleReveal?.redraw?.();
+    partyBar?.redraw();
     mapTransitions?.draw();
     portalCycle?.refresh();
     const base = wallWidth / pz.scale;
@@ -79,6 +81,7 @@
   const roomNotes = new LGRoomNotes(MAP_ID, toast);
   doubleReveal = LGDoubleReveal({mapId:MAP_ID,run,reload:reloadMap,
     fogMode:()=>!roomNotes.editing(),scale:()=>pz.scale});
+  partyBar = window.LGPartyBar?.({mapId:MAP_ID, run, apply:(s)=>applyState(s), toast, scale:()=>pz.scale});
 
   // ------------------------------------------------------------------ rendering
   const {cal, fillCalibration, renderWalls} = window.LGAdminWallRenderer({
@@ -127,7 +130,7 @@
       portalCycle?.setState(state,true);
       drawFog();
     } catch (error) {
-      if (isCurrent()) loadError("Fog mask could not load: " + error.message + ". Use Retry loading map.");
+      if (isCurrent()) loadError("Fog mask could not load: " + error.message + ". Use Reload map (top right).");
     }
   }
 
@@ -165,6 +168,7 @@
     $("wall-source").textContent = s.walls_source || (s.walls.length ? "" : "- import a Foundry wall file to enable area reveal");
     $("op-count").textContent = s.op_count;
     syncLabyrinth(s);
+    partyBar?.refresh(s);
     updateLive(s);
     drawFog();
     loadMask();
@@ -198,6 +202,11 @@
       areaTaps.cancel();doorTapQueue.cancel();
       if(state && !busy && x>=0 && y>=0 && x<state.width && y<state.height)
         run(()=>doubleReveal?.quickAction(x,y));
+      return;
+    }
+    if (partyBar?.moving() && event?.button === 0) {          // I18: the next click places the active party
+      areaTaps.cancel();doorTapQueue.cancel();
+      if (state && !busy && x>=0 && y>=0 && x<state.width && y<state.height) run(()=>partyBar.move(x,y));
       return;
     }
     if (state && !busy && x>=0 && y>=0 && x<state.width && y<state.height && mapTransitions?.tap(x,y,event)) {
@@ -291,7 +300,9 @@
   }
 
   const simple = (path, msg) => run(async () => {
-    const result = await LGApi.post(`/api/maps/${MAP_ID}/${path}`); applyState(result);
+    // I18: Reveal all and Reset act on the active party unless "every party" is ticked.
+    const scope = path !== "undo" && partyBar?.scope() === "all" ? "?scope=all" : "";
+    const result = await LGApi.post(`/api/maps/${MAP_ID}/${path}${scope}`); applyState(result);
     if (path === "reveal-all" && !result.is_active) toast("Warning: this map is NOT shown to players. Reveal all was saved on this map only.", "warn", 7000);
     else toast(msg);
   });
@@ -301,7 +312,7 @@
     if (!lab?.enabled) return "Off: every revealed area stays uncovered.";
     const st = lab.state || {};
     if (st.all_revealed) return `Everything revealed; the next reveal keeps the last ${lab.size} areas.`;
-    return `${st.visible ?? 0} of ${lab.size} areas uncovered · ${st.previously_seen ?? 0} seen before (purple on your map)`;
+    return `${st.visible ?? 0} of ${lab.size} areas uncovered · ${st.previously_seen ?? 0} seen before (tinted on your map: purple, or while split each party's colour)`;
   }
   function askDimmed(count) {
     const dialog = $("labyrinth-off-dialog");
@@ -447,6 +458,7 @@
   window.addEventListener("keydown", (e) => {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("btn-undo").click(); return; }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && partyBar?.key(e.key.toLowerCase())) return;
     switch (e.key.toLowerCase()) {
       case "r": doubleReveal?.leaveSelection(); document.querySelector('input[name="mode"][value="reveal"]').checked = true; break;
       case "h": doubleReveal?.leaveSelection(); document.querySelector('input[name="mode"][value="hide"]').checked = true; break;
@@ -470,7 +482,7 @@
       setTimeout(refreshAfterArtwork, 0);
     }
   };
-  img.onerror = () => loadError("Map artwork could not load. Check the image file/server log and use Retry loading map.");
+  img.onerror = () => loadError("Map artwork could not load. Check the image file/server log and use Reload map (top right).");
   // Load artwork independently: a failed metadata request must not leave an empty viewport.
   img.src = `/api/maps/${MAP_ID}/image?boot=${Date.now()}`;
   async function readState(poll = false) {
@@ -488,7 +500,7 @@
   }
   async function reloadMap() {
     try {await readState();}
-    catch (error) {loadError("Map state/walls could not load: " + error.message + ". Use Retry loading map."); throw error;}
+    catch (error) {loadError("Map state/walls could not load: " + error.message + ". Use Reload map (top right)."); throw error;}
   }
   if ($("retry-map-load")) $("retry-map-load").onclick = () => run(async () => {
     imageKey = ""; await reloadMap();

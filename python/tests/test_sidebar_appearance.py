@@ -26,21 +26,25 @@ class Structure(HTMLParser):
 
 
 def test_battle_panels_and_control_ancestry():
+    """I19: every section is a menu item of one accordion, closed at first, each with its options
+    in a .panel-content (the panel that lies over the map)."""
     page = Structure((ROOT / "web_html/admin/map_editor.html").read_text())
-    for ident in ("players-panel", "fog-panel", "map-passages-panel", "walls-panel", "saved-wall-library", "replace-map-panel"):
+    sections = ("players-panel", "parties-panel", "fog-panel", "map-passages-panel", "walls-panel", "calibration",
+                "saved-wall-library", "wall-legend", "replace-map-panel")
+    for ident in sections:
         tag, attrs, _ = page.nodes[ident]
         assert tag == "details" and "open" not in attrs
         assert attrs["name"] == "fog-editor-panels"
-    assert "open" in page.nodes["wall-legend"][1]
-    assert "name" not in page.nodes["wall-legend"][1]
+        assert not any(tag == "details" for tag, _ in page.nodes[ident][2])     # top level: a menu item
     text=(ROOT / "web_html/admin/map_editor.html").read_text()
-    assert text.index('id="map-passages-panel"') < text.index('id="walls-panel"')
-    for ident, panel in (("btn-show", "players-panel"), ("fog-opacity", "fog-panel"), ("wall-width", "walls-panel"), ("calibration", "walls-panel"), ("apply-wall-types", "wall-legend")):
+    assert text.index('id="map-passages-panel"') < text.index('id="walls-panel"') < text.index('id="calibration"')
+    for ident, panel in (("btn-show", "players-panel"), ("fog-opacity", "fog-panel"), ("wall-width", "walls-panel"),
+                         ("btn-cal-save", "calibration"), ("apply-wall-types", "wall-legend")):
         assert ("details", panel) in page.nodes[ident][2]
-    assert ("details", "walls-panel") in page.nodes["calibration"][2]
-    for ident in ("saved-wall-library", "wall-legend"):
-        assert not any(tag == "details" for tag, _ in page.nodes[ident][2])
-    assert "open" not in page.nodes["calibration"][1]
+    for ident in sections:
+        assert f'id="{ident}"' in text
+    assert text.count('class="panel-content') >= len(sections)
+    assert 'fog-editor-page' in text
 
 
 def test_wall_editor_save_panel_below_tools():

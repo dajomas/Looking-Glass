@@ -8,7 +8,8 @@ from ..repositories import maps as maps_repo
 
 
 def checkpoint(conn, map_id: int) -> None:
-    ops = [{"op": op.op, "x": op.x, "y": op.y} for op in fog_repo.list_for_map(conn, map_id)]
+    ops = [{"op": op.op, "x": op.x, "y": op.y, "party": op.party, "source": op.source, "scribe": op.scribe}
+           for op in fog_repo.list_for_map(conn, map_id)]
     conn.execute(
         "INSERT INTO map_fog_snapshots(map_id, operations) VALUES (?, ?) "
         "ON CONFLICT(map_id) DO UPDATE SET operations = excluded.operations, updated_at = datetime('now')",
@@ -17,7 +18,9 @@ def checkpoint(conn, map_id: int) -> None:
 
 
 def checkpoint_if_active(conn, map_id: int) -> None:
-    if conn.execute("SELECT 1 FROM campaigns WHERE active_map_id = ?", (map_id,)).fetchone():
+    """Keep the last-shown fog of a map players see: on the shared screen or a party's (I18)."""
+    if conn.execute("SELECT 1 FROM campaigns WHERE active_map_id = ? UNION "
+                    "SELECT 1 FROM campaign_parties WHERE map_id = ?", (map_id, map_id)).fetchone():
         checkpoint(conn, map_id)
 
 
@@ -42,7 +45,8 @@ def activate(conn, campaign_id: int, map_id: int | None, fog_action: str | None,
             if saved is not None:
                 fog_repo.clear(conn, map_id)
                 for op in json.loads(saved["operations"]):
-                    fog_repo.add(conn, map_id, op["op"], op["x"], op["y"], user_id)
+                    fog_repo.add(conn, map_id, op["op"], op["x"], op["y"], user_id,
+                                 op.get("party"), op.get("source"), op.get("scribe"))
         maps_repo.bump_fog(conn, map_id)
         checkpoint(conn, map_id)
     campaigns_repo.set_active_map(conn, campaign_id, map_id)

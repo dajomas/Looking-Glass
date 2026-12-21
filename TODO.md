@@ -96,6 +96,9 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I15. Scrying Glass: setup display names (SG-TODO-046)](docs/handover/122-i15-scrying-glass-setup-display-names-2026-12-17.md) — closed; built in 2.9.0, accepted 2026-12-17
 - [I16. Labyrinth mode: only the last X uncovered areas stay uncovered](docs/todo/025-labyrinth-mode-2026-12-18.md) — built in 3.1.0 ([handover 124](docs/handover/124-i16-labyrinth-mode-2026-12-18.md)), off choice for dimmed areas in 3.2.0, player fit with dimmed areas in 3.2.1 — closed; accepted 2026-12-20
 - [I17. Restore a backup as a new campaign from the Campaigns page](docs/handover/125-i17-restore-as-new-campaign-2026-12-20.md) — closed; built in 3.3.0, accepted 2026-12-20
+- [I18. Split party: up to 3 parties with their own fog, windows, screens and maps](docs/todo/026-split-party-2026-12-20.md) — open; design agreed 2026-12-20; step 1 (parties in fog and labyrinth) built in 3.4.0–3.5.0 and accepted; step 2 (party maps and screens) built in 3.6.0–3.6.5 and accepted ([handover 127](docs/handover/127-i18-split-party-step-2-2026-12-21.md)) ([handover 126](docs/handover/126-i18-split-party-step-1-2026-12-20.md)); step 3 (scribes) built in 3.7.0–3.7.3 and accepted ([handover 128](docs/handover/128-i18-scribes-2026-12-21.md)); step 4 (route trail) shelved as I21
+- [I19. Top menu that opens options in the left-hand panel (panel hidden when nothing is open); mock-up first](docs/todo/027-top-menu-redesign-2026-12-20.md) — closed: built in 3.8.0 and accepted ([handover 129](docs/handover/129-i19-top-menu-2026-12-21.md))
+- [I21. Route trail for the split party (I18 step 4)](docs/todo/028-split-party-route-trail-2026-12-21.md) — shelved
 
 ## Preservation
 

@@ -89,6 +89,7 @@ class Session:
         panel = self.dm.locator("#fog-panel")
         panel.evaluate("el => el.open = true")
         self.dm.locator(f'input[name="mode"][value="{action}"]').check()
+        panel.evaluate("el => el.open = false")    # I19: an open section lies over the map's left side
         rect = self.dm.locator("#map-img").bounding_box()
         with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
                 f"/api/maps/{self.mid}/{action}") and response.request.method == "POST") as pending:
@@ -98,6 +99,7 @@ class Session:
         expect(self.dm.locator("#busy")).to_be_hidden()
 
     def undo(self):
+        self.dm.locator("#fog-panel").evaluate("el => el.open = true")
         with self.dm.expect_response(lambda response: response.url.endswith(
                 f"/api/maps/{self.mid}/undo") and response.request.method == "POST") as pending:
             self.dm.locator("#btn-undo").click()

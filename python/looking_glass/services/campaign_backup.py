@@ -13,7 +13,7 @@ import io
 import json
 import uuid
 import zipfile
-from . import images, scrying_glass_connection
+from . import images, parties, scrying_glass_connection
 from .backup_room_notes import normalize_backup, validate_room_note_rows
 from ..db import MIGRATIONS
 
@@ -78,7 +78,9 @@ def campaign_payload(conn, campaign_id):
             "campaign": {**{k: campaign[k] for k in ("name", "description", "active_map_id")},
                          "background": bool(campaign["background_file"]),
                          # Where the campaign was linked, never the token (I14).
-                         "scrying_glass_link": scrying_glass_connection.hint_of(conn, campaign_id)}, "tables": {}}
+                         "scrying_glass_link": scrying_glass_connection.hint_of(conn, campaign_id),
+                         # I18: party definitions; fog steps carry their party in fog_ops.
+                         "parties": parties.export(conn, campaign_id)}, "tables": {}}
     for table in TABLES:
         if table in ("maps", "wall_sources"):
             where = "campaign_id=?"
@@ -93,6 +95,15 @@ def campaign_payload(conn, campaign_id):
             if "created_by" in row:
                 row["created_by"] = None
         data["tables"][table] = rows
+    # Scribe steps name players (I18 step 3); players are not part of a backup.
+    data["tables"]["fog_ops"] = [r for r in data["tables"]["fog_ops"] if r["op"] != "scribe"]
+    for row in data["tables"]["map_fog_snapshots"]:
+        try:
+            ops = json.loads(row["operations"])
+        except (TypeError, ValueError):
+            continue
+        if isinstance(ops, list):
+            row["operations"] = json.dumps([op for op in ops if not (isinstance(op, dict) and op.get("op") == "scribe")])
     _move_legacy_wall_types(data["tables"])
     for row in data["tables"]["maps"]:
         for name in LEGACY_MAP_COLUMNS:
@@ -179,6 +190,7 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         active = data["campaign"]["active_map_id"]
         if active is not None and active not in map_ids:
             raise ValueError("Invalid active map")
+        party_state = parties.validate_backup(data["campaign"]["parties"], tables["fog_ops"])  # I18
         conn.execute("UPDATE campaigns SET active_map_id=NULL WHERE id=?", (campaign_id,))
         conn.execute("DELETE FROM map_transition_travel WHERE campaign_id=?", (campaign_id,))
         conn.execute("DELETE FROM maps WHERE campaign_id=?", (campaign_id,))
@@ -242,6 +254,7 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
         conn.execute("UPDATE campaigns SET name=?,description=?,active_map_id=? WHERE id=?", (campaign["name"], campaign["description"], mapping.get(active), campaign_id))
         # A connected target keeps its own connection and token; others get the hint (I14).
         scrying_glass_connection.set_hint(conn, campaign_id, campaign["scrying_glass_link"])
+        parties.replace(conn, campaign_id, party_state, mapping.get)
         # The caller retires the previous background file; this only replaces the reference.
         if campaign["background"]:
             stored = images.store_map_image(archive.read("background.png"), maps_dir, campaign_id)

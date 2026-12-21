@@ -25,7 +25,7 @@ one area.
 
 ## The wall legend: Show and Enabled
 
-The editor's **Wall legend and types** panel has two independent check boxes
+The editor's **Wall types** panel (in the menu bar, right) has two independent check boxes
 per type:
 
 - **Show** hides or shows that type in the DM's wall overlay. It is remembered
@@ -81,7 +81,7 @@ Each campaign has a library of wall sources. A source is an uploaded wall file,
 stored unchanged in the database. A source can contain several scenes; each
 non-empty scene is a **wall set**.
 
-In the editor, open **Saved wall sources**:
+In the editor, open **Wall sources**:
 
 1. Choose a file and press **Save source**. This stores it in the library and
    does not change the map.
@@ -116,7 +116,7 @@ Auto-alignment computes the offset from the scene padding and background offset
 and the scale from the image size against the scene size, so artwork exported at
 twice the grid resolution still lines up.
 
-To fine-tune it, open **Walls → Alignment**. Type Offset X/Y and Scale X/Y, or
+To fine-tune it, open **Alignment** in the menu bar. Type Offset X/Y and Scale X/Y, or
 use the arrow buttons (hold Shift for 10-pixel steps); the overlay updates as you
 type. Press **Apply alignment** to save; the areas and the player image are then
 recalculated. Because the offset is subtracted, increasing it moves the walls the

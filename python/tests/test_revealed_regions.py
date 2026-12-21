@@ -97,11 +97,15 @@ def test_viewer_state_exposes_only_visible_signatures(engine,scene):
     from looking_glass.repositories import maps as maps_repo
     tree=ast.parse((Path(__file__).parents[1]/'looking_glass/web/viewer/api.py').read_text())
     fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='state');fn.decorator_list=[]
+    helpers=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('_version','_screen','_view')]
+    from looking_glass.services import parties
+    from looking_glass.services.viewer_sync import display_version
+    from looking_glass.repositories import fog_ops as fog_repo
     future=ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0)
-    namespace=dict(campaign_for_view=authorize,maps_repo=maps_repo,fog_inputs=lambda ctx,c,mid:inputs(c),
+    namespace=dict(campaign_for_view=authorize,maps_repo=maps_repo,fog_inputs=lambda ctx,c,mid,view=None:inputs(c),
         revealed_bounds=revealed_bounds,revealed_area_signatures=revealed_area_signatures,
-        _version=lambda m:f"{m['id']}:{m['cache_token']}-{m['walls_version']}-{m['fog_version']}")
-    exec(compile(ast.fix_missing_locations(ast.Module(body=[future,fn],type_ignores=[])),'state','exec'),namespace)
+        parties=parties,fog_repo=fog_repo,display_version=display_version)
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[future,*helpers,fn],type_ignores=[])),'state','exec'),namespace)
     response=namespace['state'](SimpleNamespace(db=db,fog=engine),{'id':1},1)
     assert len(response['map']['revealed_area_signatures'])==1
     assert 'walls' not in response['map'] and 'labels' not in response['map']

@@ -17,7 +17,7 @@ def nav(entry, **globals_):
 
 def test_version_is_semantic_and_current():
     assert re.fullmatch(r"\d+\.\d+\.\d+", looking_glass.__version__)
-    assert looking_glass.__version__ == "3.3.0"
+    assert looking_glass.__version__ == "3.8.0"
 
 
 def test_admin_header_shows_version_between_title_and_dm_badge():
@@ -26,9 +26,13 @@ def test_admin_header_shows_version_between_title_and_dm_badge():
     assert title < version < badge
 
 
-def test_viewer_header_has_no_version_and_missing_global_is_harmless():
-    assert "app-version" not in nav("viewer", app_version="2.0.0")
+def test_viewer_header_shows_version_only_on_the_campaigns_page_and_missing_global_is_harmless():
+    assert "app-version" not in nav("viewer", app_version="2.0.0")          # e.g. the player display
+    html = nav("viewer", app_version="2.0.0", show_version=True)
+    assert html.index("Looking Glass</span>") < html.index(">v2.0.0</span>") < html.index(">Players</span>")
     assert "app-version" not in nav("admin")
+    source = (ROOT / "python/looking_glass/web/viewer/pages.py").read_text()
+    assert 'render(request, "viewer/index.html", campaigns=campaigns, show_version=True)' in source
 
 
 def test_templating_exposes_the_package_version():

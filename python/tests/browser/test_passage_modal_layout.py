@@ -3,18 +3,27 @@ from test_portal_tools import admin
 from playwright.sync_api import expect
 
 
-def test_sidebar_defaults_and_legend_independence(admin):
+def test_menu_sections_start_closed_and_open_one_at_a_time(admin):
+    """I19: the sidebar is a menu bar; one section's options at a time lie over the map."""
     page,posts,data=admin
     expect(page.locator('details[name="fog-editor-panels"][open]')).to_have_count(0)
-    expect(page.locator("#wall-legend")).to_have_attribute("open","")
+    expect(page.locator("#wall-legend")).not_to_have_attribute("open","")
     page.locator("#map-passages-panel > summary").click()
     page.locator("#walls-panel > summary").click()
     expect(page.locator("#map-passages-panel")).not_to_have_attribute("open","")
-    expect(page.locator("#wall-legend")).to_have_attribute("open","")
     page.locator("#wall-legend > summary").click()
+    expect(page.locator("#walls-panel")).not_to_have_attribute("open","")
     page.locator("#fog-panel > summary").click()
     expect(page.locator("#wall-legend")).not_to_have_attribute("open","")
     expect(page.locator('details[name="fog-editor-panels"][open]')).to_have_count(1)
+    # The panel's own close button closes it: no section open, no panel.
+    page.locator("#fog-panel .panel-close").click()
+    expect(page.locator('details[name="fog-editor-panels"][open]')).to_have_count(0)
+    # The open section is remembered for the tab: a reload (or another map) opens it again.
+    page.locator("#walls-panel > summary").click()
+    page.wait_for_function("sessionStorage.getItem('lg-open-panel') === 'walls-panel'")
+    page.reload()
+    expect(page.locator("#walls-panel")).to_have_attribute("open","")
     assert not posts
 
 

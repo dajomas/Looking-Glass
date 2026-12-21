@@ -33,21 +33,48 @@ class Calibration:
 
 @dataclass(slots=True, frozen=True)
 class FogOp:
-    op: str                 # reveal | hide | reveal_all | hide_all
+    op: str                 # reveal | hide | reveal_all | hide_all | split | merge | scribe
     x: float | None = None  # image coordinates
     y: float | None = None
+    party: int | None = None   # I18: the party it belongs to; None: everyone
+    source: int | None = None  # split: the party it copies (None: the group); merge: the party it absorbs;
+                               # scribe: the party the scribe was with before (None: none)
+    scribe: int | None = None  # scribe (I18 step 3): the player (user id) who now keeps notes with ``party``
 
 
 class FogOps(list):
-    """A map's ordered fog operations. ``labyrinth`` is N in labyrinth mode (I16), else None.
+    """A map's ordered fog operations with how to replay them.
 
-    The replay (``FogEngine.revealed_labels``) keeps only the last N distinct areas
-    uncovered when it is set; a plain list replays normally.
+    ``labyrinth``: N in labyrinth mode (I16), else None. ``party_sizes``: per-party
+    N overriding the map's (I18). ``view``: whose fog to show: None for everyone
+    together (the DM), or a party (what that party's players see). ``scribes``: the
+    current scribes per party (step 3), or None when the campaign is not split; a
+    party's dimmed areas are then what its scribes know. A plain list replays as one
+    group, as before parties existed.
     """
 
-    def __init__(self, ops=(), labyrinth=None):
+    def __init__(self, ops=(), labyrinth=None, party_sizes=None, view=None, scribes=None):
         super().__init__(ops)
         self.labyrinth = labyrinth
+        self.party_sizes = dict(party_sizes or {})
+        self.view = view
+        self.scribes = None if scribes is None else {p: tuple(sorted(u)) for p, u in scribes.items()}
+
+    def with_view(self, view):
+        """The same history replayed for another view."""
+        return FogOps(self, self.labyrinth, self.party_sizes, view, self.scribes)
+
+    def with_labyrinth(self, size):
+        """The same history and view with another labyrinth window (None: a plain replay)."""
+        return FogOps(self, size, self.party_sizes, self.view, self.scribes)
+
+    def view_key(self) -> str:
+        """Part of every fog cache key: two views of the same history differ."""
+        if self.view is None and not self.party_sizes:
+            return ""
+        sizes = ",".join(f"{p}:{n}" for p, n in sorted(self.party_sizes.items()))
+        scribes = "none" if self.scribes is None else ",".join(map(str, self.scribes.get(self.view, ())))
+        return f"v{self.view}-{sizes}-s{scribes}"
 
 
 @dataclass(slots=True)

@@ -48,6 +48,9 @@ def test_every_help_disclosure_starts_closed_and_independent(count, expected):
     assert len(nested) == 5
     for d in [page.by_id["editor-help"], *main, *nested]:
         assert "open" not in d
+    # Help is the menu bar's "?" (I19): one of the sections; its topics stay independent.
+    assert page.by_id["editor-help"]["name"] == "fog-editor-panels"
+    for d in [*main, *nested]:
         assert "name" not in d
     assert page.by_id["editor-help"]["class"] == "sidebar-panel editor-help"
 

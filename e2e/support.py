@@ -133,7 +133,13 @@ class Admin:
         expect(self.page.locator("#busy")).to_be_hidden()
         self.mid = mid
 
+    def close_panels(self):
+        """The editor's open menu section lies over the left of the map (I19): close it first."""
+        self.page.evaluate("""() => document.querySelectorAll('details[name="fog-editor-panels"][open]')
+                                      .forEach(d => { d.open = false; })""")
+
     def click_map(self, x, y=HEIGHT / 2):
+        self.close_panels()
         box = self.page.locator("#map-img").bounding_box()
         self.page.mouse.click(box["x"] + box["width"] * x / WIDTH, box["y"] + box["height"] * y / HEIGHT)
 
@@ -141,6 +147,7 @@ class Admin:
         """Reveal or hide the area at image (x, y) with a real click in the fog editor."""
         self.page.locator("#fog-panel").evaluate("el => { el.open = true; }")
         self.page.locator(f'input[name="mode"][value="{action}"]').check()
+        self.close_panels()
         box = self.page.locator("#map-img").bounding_box()
         with self.page.expect_response(lambda r: urlsplit(r.url).path == f"/api/maps/{self.mid}/{action}"
                                        and r.request.method == "POST") as pending:
@@ -187,6 +194,7 @@ class Admin:
 
     def door(self, x, y, gesture):
         """Single or double click on a managed door arrow; returns the server's door action."""
+        self.close_panels()
         box = self.page.locator("#map-img").bounding_box()
         target = (box["x"] + box["width"] * x / WIDTH, box["y"] + box["height"] * y / HEIGHT)
         with self.page.expect_response(lambda r: urlsplit(r.url).path.endswith("/door-action")
@@ -200,6 +208,7 @@ class Admin:
         return pending.value.json()["door_action"]
 
     def undo(self):
+        self.page.locator("#fog-panel").evaluate("el => { el.open = true; }")
         with self.page.expect_response(lambda r: urlsplit(r.url).path == f"/api/maps/{self.mid}/undo"
                                        and r.request.method == "POST") as pending:
             self.page.locator("#btn-undo").click()

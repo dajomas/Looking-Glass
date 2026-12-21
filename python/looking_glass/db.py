@@ -467,6 +467,122 @@ MIGRATIONS: list[str] = [
     ALTER TABLE maps ADD COLUMN labyrinth_explored INTEGER NOT NULL DEFAULT 0 CHECK(labyrinth_explored IN (0,1));
     ALTER TABLE double_reveal_rooms ADD COLUMN labyrinth_revert INTEGER NOT NULL DEFAULT 0 CHECK(labyrinth_revert IN (0,1));
     """,
+    # 24: I18 split party. A fog step can belong to a party (NULL: everyone); split
+    # and merge are steps in each map's history, so the replay knows who saw what
+    # and the order survives backups and checkpoints. Only an untagged Reset (all
+    # parties) resets door and passage runtime states.
+    """
+    CREATE TABLE fog_ops_new (
+        id          INTEGER PRIMARY KEY,
+        map_id      INTEGER NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+        op          TEXT NOT NULL CHECK (op IN ('reveal','hide','reveal_all','hide_all','split','merge')),
+        x           REAL,
+        y           REAL,
+        created_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+        party       INTEGER CHECK (party IS NULL OR party >= 1),
+        source      INTEGER CHECK (source IS NULL OR source >= 1),
+        CHECK ((op IN ('split','merge')) = (party IS NOT NULL AND (op = 'split' OR source IS NOT NULL))),
+        CHECK (op IN ('split','merge') OR source IS NULL)
+    );
+    INSERT INTO fog_ops_new(id,map_id,op,x,y,created_by,created_at)
+        SELECT id,map_id,op,x,y,created_by,created_at FROM fog_ops;
+    DROP TABLE fog_ops;
+    ALTER TABLE fog_ops_new RENAME TO fog_ops;
+    CREATE INDEX idx_fog_ops_map ON fog_ops(map_id, id);
+    CREATE TRIGGER reset_runtime_doors AFTER INSERT ON fog_ops
+    WHEN NEW.op='hide_all' AND NEW.party IS NULL
+    BEGIN
+        UPDATE maps SET walls_version=walls_version+1 WHERE id=NEW.map_id AND EXISTS (
+            SELECT 1 FROM door_runtime_states r JOIN walls w ON w.id=r.wall_id WHERE w.map_id=NEW.map_id);
+        DELETE FROM door_runtime_states WHERE wall_id IN (SELECT id FROM walls WHERE map_id=NEW.map_id);
+    END;
+    CREATE TRIGGER reset_runtime_passages AFTER INSERT ON fog_ops
+    WHEN NEW.op='hide_all' AND NEW.party IS NULL
+    BEGIN
+        UPDATE maps SET walls_version=walls_version+1 WHERE id=NEW.map_id AND EXISTS (
+            SELECT 1 FROM passage_runtime_states r JOIN walls w ON w.id=r.wall_id WHERE w.map_id=NEW.map_id);
+        DELETE FROM passage_runtime_states WHERE wall_id IN (SELECT id FROM walls WHERE map_id=NEW.map_id);
+    END;
+    CREATE TABLE campaign_parties (
+        campaign_id        INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+        party              INTEGER NOT NULL CHECK (party >= 1),
+        slot               INTEGER NOT NULL CHECK (slot BETWEEN 1 AND 3),
+        name               TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 40),
+        labyrinth_size     INTEGER CHECK (labyrinth_size IS NULL OR labyrinth_size BETWEEN 1 AND 99),
+        labyrinth_explored INTEGER CHECK (labyrinth_explored IS NULL OR labyrinth_explored IN (0,1)),
+        PRIMARY KEY (campaign_id, party),
+        UNIQUE (campaign_id, slot)
+    );
+    ALTER TABLE campaigns ADD COLUMN active_party INTEGER;
+    ALTER TABLE campaigns ADD COLUMN next_party INTEGER NOT NULL DEFAULT 1 CHECK (next_party >= 1);
+    """,
+    # 25: I18 step 2, party views. Each party has its own current map; the shared
+    # screen shows the active party's map (campaigns.active_map_id), and the trigger
+    # keeps the active party on it whatever moves the shared screen. Players can be
+    # members of a party and then see its map and fog. While the party is split the
+    # shared screen can show only the campaign background.
+    """
+    ALTER TABLE campaign_parties ADD COLUMN map_id INTEGER REFERENCES maps(id) ON DELETE SET NULL;
+    UPDATE campaign_parties SET map_id = (SELECT active_map_id FROM campaigns c WHERE c.id = campaign_parties.campaign_id);
+    CREATE TABLE campaign_party_members (
+        campaign_id INTEGER NOT NULL,
+        user_id     INTEGER NOT NULL,
+        party       INTEGER NOT NULL,
+        PRIMARY KEY (campaign_id, user_id),
+        FOREIGN KEY (campaign_id, party) REFERENCES campaign_parties(campaign_id, party) ON DELETE CASCADE,
+        FOREIGN KEY (campaign_id, user_id) REFERENCES campaign_viewers(campaign_id, user_id) ON DELETE CASCADE
+    );
+    CREATE INDEX idx_party_members_party ON campaign_party_members(campaign_id, party);
+    ALTER TABLE campaigns ADD COLUMN shared_blank INTEGER NOT NULL DEFAULT 0 CHECK (shared_blank IN (0,1));
+    CREATE TRIGGER active_party_follows_shared_screen AFTER UPDATE OF active_map_id ON campaigns
+    WHEN NEW.active_party IS NOT NULL
+    BEGIN
+        UPDATE campaign_parties SET map_id = NEW.active_map_id WHERE campaign_id = NEW.id AND party = NEW.active_party;
+    END;
+    """,
+    # 26: I18 step 3, scribes. A party member can be a scribe; a party's dimmed
+    # labyrinth areas are what its scribes noted. A 'scribe' fog step (in every map's
+    # history) records that a player now keeps notes with ``party`` (NULL: with no
+    # party), having been with ``source`` before, so the replay knows who saw what.
+    """
+    CREATE TABLE fog_ops_new (
+        id          INTEGER PRIMARY KEY,
+        map_id      INTEGER NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+        op          TEXT NOT NULL CHECK (op IN ('reveal','hide','reveal_all','hide_all','split','merge','scribe')),
+        x           REAL,
+        y           REAL,
+        created_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+        party       INTEGER CHECK (party IS NULL OR party >= 1),
+        source      INTEGER CHECK (source IS NULL OR source >= 1),
+        scribe      INTEGER CHECK (scribe IS NULL OR scribe >= 1),
+        CHECK (op NOT IN ('split','merge') OR (party IS NOT NULL AND (op = 'split' OR source IS NOT NULL))),
+        CHECK (op IN ('split','merge','scribe') OR source IS NULL),
+        CHECK ((op = 'scribe') = (scribe IS NOT NULL))
+    );
+    INSERT INTO fog_ops_new(id,map_id,op,x,y,created_by,created_at,party,source)
+        SELECT id,map_id,op,x,y,created_by,created_at,party,source FROM fog_ops;
+    DROP TABLE fog_ops;
+    ALTER TABLE fog_ops_new RENAME TO fog_ops;
+    CREATE INDEX idx_fog_ops_map ON fog_ops(map_id, id);
+    CREATE TRIGGER reset_runtime_doors AFTER INSERT ON fog_ops
+    WHEN NEW.op='hide_all' AND NEW.party IS NULL
+    BEGIN
+        UPDATE maps SET walls_version=walls_version+1 WHERE id=NEW.map_id AND EXISTS (
+            SELECT 1 FROM door_runtime_states r JOIN walls w ON w.id=r.wall_id WHERE w.map_id=NEW.map_id);
+        DELETE FROM door_runtime_states WHERE wall_id IN (SELECT id FROM walls WHERE map_id=NEW.map_id);
+    END;
+    CREATE TRIGGER reset_runtime_passages AFTER INSERT ON fog_ops
+    WHEN NEW.op='hide_all' AND NEW.party IS NULL
+    BEGIN
+        UPDATE maps SET walls_version=walls_version+1 WHERE id=NEW.map_id AND EXISTS (
+            SELECT 1 FROM passage_runtime_states r JOIN walls w ON w.id=r.wall_id WHERE w.map_id=NEW.map_id);
+        DELETE FROM passage_runtime_states WHERE wall_id IN (SELECT id FROM walls WHERE map_id=NEW.map_id);
+    END;
+    ALTER TABLE campaign_party_members ADD COLUMN is_scribe INTEGER NOT NULL DEFAULT 0 CHECK (is_scribe IN (0,1));
+    UPDATE campaign_parties SET labyrinth_explored = NULL;
+    """,
 ]
 
 

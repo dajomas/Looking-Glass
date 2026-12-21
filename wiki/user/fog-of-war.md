@@ -1,7 +1,7 @@
 # Fog of war
 
-The fog editor is the admin page of a map. The map fills the middle; the left
-sidebar holds the control panels and **? Help**; the right panel holds
+The fog editor is the admin page of a map. A menu bar runs across the top, the
+map fills the space below it, and the right panel holds
 [room notes](room-notes.md).
 
 ## Areas
@@ -62,6 +62,8 @@ setting per map, in the **Labyrinth mode** box of the Fog panel:
   uncovered** is the number of areas (1 to 99, default 3). Press **Apply**.
 - **Players see areas seen before, dimmed** (off by default): instead of full
   fog, areas uncovered earlier show to the players in grey, as they look now.
+  While the party is split, scribes decide this per party instead (see
+  **Scribes** below).
 
 How the window works:
 
@@ -77,7 +79,8 @@ How the window works:
   back.
 
 On your map, areas the players saw before but that are covered again are
-tinted purple; never-seen areas show the normal fog. **Player preview** hides
+tinted purple (while the party is split: each party's areas in its own colour,
+with stripes where several parties went); never-seen areas show the normal fog. **Player preview** hides
 the tint. The box shows how many areas are uncovered and how many were seen
 before.
 
@@ -96,6 +99,85 @@ areas are covered.
 
 Double-reveal rooms can return to their initial look when they are covered in
 labyrinth mode; see [Double reveal](double-reveal.md#labyrinth-mode).
+
+## Split party
+
+When the party splits up, each group can have its own fog: at most three
+parties per campaign. The **Parties** panel (between **Players** and **Fog**) holds
+them.
+
+- **Split the party** turns everyone into **Party 1** and a second party, or
+  (with two parties) splits a third off the active party. Type a name first if
+  you like. A new party knows everything the party it split from knew, on every
+  map of the campaign.
+- One party is **active** (outlined; keys **1**, **2** and **3** pick the party
+  in that colour slot). Everything you do in the fog (reveals, hides, door
+  arrows, passages, Undo) is for the active party only, and the player screen
+  shows the active party's fog.
+- **Reveal all** and **Reset** are for the active party too, unless you tick
+  **Reveal all and Reset apply to every party** (below those buttons in the
+  Fog panel). A party's own Reset leaves
+  doors and passages as they are; Reset for every party resets them, as without
+  parties.
+- **Undo** undoes the active party's last action since the last split or join.
+- Your map shows what all parties together have uncovered. A numbered circle
+  in each party's colour marks where it is: the area it uncovered last. Only you
+  see the circles. If a party went back, press **Move party** and click the area
+  where it is now.
+- **Join** (with the party to join chosen next to it) ends the active party:
+  the other party then knows everything both saw and becomes the active party.
+  It stays where it was (the joining party came to it); in labyrinth mode its
+  area stays uncovered. After the last join the
+  campaign has one party again; it keeps its name, and **Split off a party**
+  splits it again.
+- **Active party settings**: its name and, in labyrinth mode, its own number of
+  areas that stay uncovered (empty: the map's setting). Turning labyrinth mode
+  off keeps each party's map as it is.
+- **Open exact player image** shows the active party's view.
+
+### Party maps and party screens
+
+- **Each party is on its own map.** A new party starts on the map of the party
+  it split from. When a party is on another map than the one you are looking
+  at, its button says which (for example *on Cellar*).
+- **The shared screen** shows the active party: its map and its fog. Choosing
+  another active party takes you (and the shared screen) to that party's map.
+  **Show this map**, **Blank screen** and travelling through a passage move the
+  active party only; the other parties stay where they are.
+- **Party screens.** Under **Active party settings**, tick the players who
+  should see this party's screen, and press **Save players**. When they log in
+  on the player screen they see their party's map and fog instead of the
+  shared screen. A player belongs to at most one party; ticking them in
+  another party moves them. Players without a party (and you, on the player
+  screen) see the shared screen. A screen for a group of players at the table
+  is simply a player account in that party.
+- **Shared screen shows only the background**: while the party is split, the
+  shared screen can show the campaign background instead of a map, so a
+  party's screen at the table is the only one showing their map.
+- **Scribes.** Next to each ticked player is a **Scribe** tickbox: a scribe
+  keeps notes for the party, like a player drawing the route on paper. While the
+  party is split, a party with a scribe sees its areas seen before dimmed (in
+  labyrinth mode), whatever **Players see areas seen before, dimmed** says, and
+  those areas are exactly what its scribes noted. A party without a scribe sees
+  no dimmed areas.
+  - A scribe's notes start with everything their party had seen when they
+    became scribe (also from before the split), and grow with everything the
+    party sees while they are with it, on every map.
+  - The notes go with the scribe: tick them in another party and that party
+    sees their notes dimmed; the party they left no longer does (unless
+    another scribe noted the same).
+  - A party's own **Reset** starts its scribes' notes over.
+  - Only a player who sees the party's screen can be its scribe; several are
+    fine.
+- When a party joins another, its players and scribes come along. If the remaining
+  party is on another map, you go along to that map (the shared screen shows
+  it too). Once one party remains,
+  every player sees the shared screen again.
+
+Party numbers are never reused within a campaign. Backups and session
+checkpoints keep the parties, their maps and their fog, and the shared-screen
+setting. Which players are in which party is not part of a backup (like player
+access); a checkpoint leaves it as it is.
 
 ## Showing maps to players
 
@@ -131,21 +213,27 @@ scaled down to at most 4096 pixels on its longest side and sent as WebP (or
 JPEG or PNG, per configuration). Players never receive the artwork, walls,
 notes or anything else.
 
-## Sidebar layout
+## The menu bar
 
-The sidebar panels **Players**, **Fog**, **Map passages**, **Walls**, **Saved
-wall sources**, **Double reveal** and **Replace map image** start closed and
-behave as an accordion: opening one closes the others. **Wall legend and types**
-starts open and is not part of the accordion. **Alignment** sits inside
-**Walls**. **Map passages** only appears when the campaign has at least two
-maps.
+The menu bar starts with the campaign and the map switcher, followed by
+**Players**, **Parties**, **Fog**, **Double reveal**, **Map passages**,
+**Walls**, **Alignment**, **Wall sources** and **Replace image**. On the right
+are **Reload map**, **Wall types** and **?** (help). **Map passages** only
+appears when the campaign has at least two maps.
 
-**? Help** contains collapsible topics (Players, Fog and navigation, Door
-arrows, Wall alignment, Wall types, Map passages, Saved wall sources, Replace
-map image). They start closed on each page load and open independently.
+- Clicking a menu item opens its options in a panel on the left, over the map;
+  the map keeps its size and position. One panel is open at a time.
+- Clicking the item again, or the panel's **×**, closes it. With no panel open
+  you see the whole map.
+- The open panel stays open when you switch to another map (with the map
+  switcher, through a passage, or by choosing a party on another map) and when
+  you reload the page. That is remembered per browser tab.
+- **?** holds collapsible help topics (Players, Fog and navigation, Door
+  arrows, Wall alignment, Wall types, Map passages, Saved wall sources, Replace
+  map image). They start closed and open independently.
 
-If the map metadata fails to load, an error with **Retry loading map** appears;
-the editor also retries on its 15-second poll.
+If the map fails to load, an error message appears over the map; use **Reload
+map**. The editor also retries on its 15-second poll.
 
 ## Multiple DM tabs
 

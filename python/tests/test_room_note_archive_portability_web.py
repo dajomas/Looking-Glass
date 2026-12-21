@@ -71,7 +71,8 @@ def test_archive_survives_http_backup_inspection_restore_and_remains_recoverable
     raw = backup(f)
     assert state(f.ctx) == before
     data = document(raw)
-    assert data['schema'] == 23
+    from looking_glass.db import MIGRATIONS
+    assert data['schema'] == len(MIGRATIONS)
     exported = data['tables']['room_note_archives']
     assert len(exported) == 1 and history(exported[0]) == history(archive)
     token = preview_token(inspect(f, raw))
@@ -211,9 +212,6 @@ def test_clean_http_duplicate_preserves_archives_without_reattaching_or_publishi
 
 
 def strip_labyrinth(data):
-    """Remove the labyrinth columns (schema 23) from a backup downgraded to an older schema."""
-    for row in data['tables']['maps']:
-        for key in ('labyrinth_enabled', 'labyrinth_size', 'labyrinth_explored'):
-            row.pop(key, None)
-    for row in data['tables'].get('double_reveal_rooms', []):
-        row.pop('labyrinth_revert', None)
+    """Remove what schema steps 23 and later added from a downgraded backup."""
+    from backup_downgrade import strip_newer
+    strip_newer(data, data['schema'])

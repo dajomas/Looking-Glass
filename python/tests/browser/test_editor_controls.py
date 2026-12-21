@@ -84,6 +84,7 @@ def test_image_loads_even_if_metadata_fails_and_retry_recovers(page):
 def test_show_hide_and_enable_disable_are_independent(page):
     state=editor(page)
     pw.expect(page.locator('#walls-svg path')).to_have_count(2)
+    page.locator('#wall-legend > summary').click()                 # I19: Wall types is a menu item
     page.uncheck('[data-wall-show="wall"]')
     assert page.locator('#walls-svg .w-wall').count()==0
     assert state['posts']==[]

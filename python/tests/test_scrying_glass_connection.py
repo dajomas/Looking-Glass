@@ -305,11 +305,8 @@ def test_legacy_backup_without_link_clears_the_hint(env):
             body = src.read(name)
             if name == "campaign.json":
                 doc = json.loads(body); doc["schema"] = 19; doc["campaign"].pop("scrying_glass_link")
-                for row in doc["tables"]["maps"]:
-                    for key in ("labyrinth_enabled", "labyrinth_size", "labyrinth_explored"):
-                        row.pop(key, None)
-                for row in doc["tables"].get("double_reveal_rooms", []):
-                    row.pop("labyrinth_revert", None)
+                from backup_downgrade import strip_newer
+                strip_newer(doc, 19)
                 body = json.dumps(doc).encode()
             dst.writestr(name, body)
     with db.connect() as c:

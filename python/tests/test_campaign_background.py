@@ -211,9 +211,6 @@ def test_readiness_reports_a_missing_background(env):
 
 
 def older(data):
-    """Remove what later schemas added (labyrinth mode, schema 23) from a downgraded backup."""
-    for row in data["tables"]["maps"]:
-        for key in ("labyrinth_enabled", "labyrinth_size", "labyrinth_explored"):
-            row.pop(key, None)
-    for row in data["tables"].get("double_reveal_rooms", []):
-        row.pop("labyrinth_revert", None)
+    """Remove what later schemas added from a backup downgraded to schema 18."""
+    from backup_downgrade import strip_newer
+    strip_newer(data, 18)

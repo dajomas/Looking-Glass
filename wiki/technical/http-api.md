@@ -33,7 +33,7 @@ General rules:
 |---|---|
 | `GET /` | Campaign picker; redirects when there is only one campaign (`?pick=1` always lists) |
 | `GET /c/{campaign_id}` | Player display page |
-| `GET /api/c/{campaign_id}/state` | Active map name, size, version, revealed bounds, image URL; or, with no map, `"map": null` and `"blank": {"version", "background_url"}` |
+| `GET /api/c/{campaign_id}/state` | The map this player's screen shows: name, size, version, revealed bounds, image URL; or, with no map, `"map": null` and `"blank": {"version", "background_url"}`. A member of a party of a split campaign gets that party's map and fog (`"party"`: its name; the version ends in `@p<party>`); everyone else the shared screen |
 | `GET /api/c/{campaign_id}/background?v=` | The campaign background for the blank screen, scaled and encoded like the player image (400 for a stale `v`, 404 when none is set) |
 | `GET /api/c/{campaign_id}/image?v=` | The fogged player image for that version |
 | `GET /api/c/{campaign_id}/area-bounds?x=&y=&v=` | Bounds of the revealed area at a point (for room zoom), or none |
@@ -81,13 +81,13 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/maps/{id}` | Editor payload: size, versions, alignment, walls, wall types, arrows, passages, active state |
+| `GET /api/maps/{id}` | Editor payload: size, versions, alignment, walls, wall types, arrows, passages, active state, and `parties` (null, or the active party and each party's slot, name, colour, settings and location on this map) |
 | `GET /api/maps/{id}/image` | Original artwork |
-| `GET /api/maps/{id}/fog.png` | DM fog mask |
+| `GET /api/maps/{id}/fog.png` | DM fog mask (every party together) |
 | `GET /api/maps/{id}/labyrinth.png` | DM tint of areas seen before in labyrinth mode (transparent otherwise) |
 | `POST /api/maps/{id}/labyrinth` | `{enabled, size (1–99), explored, seen ("hide" or "reveal")}`: labyrinth mode; off appends plain hides so the map stays as it is, and with `seen: "reveal"` reveals the areas seen before; returns the map with `reverted_rooms` |
 | `GET /api/maps/{id}/door-arrows.png` | DM arrow overlay |
-| `GET /api/maps/{id}/viewer-preview` | The exact player image |
+| `GET /api/maps/{id}/viewer-preview` | The exact player image (the active party's; `?party=` another party's) |
 | `GET /api/maps/{id}/display-options` | Whether showing this map needs the Restore / Reset choice |
 | `POST /api/campaigns/{id}/active` | Show or blank (JSON variant) |
 | `GET /api/campaigns/{id}/viewer-status` | Synchronization status of connected player screens |
@@ -98,7 +98,14 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | Method and path | Purpose |
 |---|---|
 | `POST /api/maps/{id}/reveal`, `/hide` | Fog operation at `{x, y}` |
-| `POST /api/maps/{id}/reveal-all`, `/reset`, `/undo` | Whole-map operations |
+| `POST /api/maps/{id}/reveal-all`, `/reset`, `/undo` | Whole-map operations; for the active party, `?scope=all` (reveal all and reset) for every party |
+| `POST /api/maps/{id}/parties/split` | `{name?}`: split the party (the first split makes two parties); returns the map |
+| `POST /api/maps/{id}/parties/merge` | `{party, into}`: `party` joins `into` |
+| `POST /api/maps/{id}/parties/active` | `{party}`: the active party |
+| `POST /api/maps/{id}/parties/{party}` | `{name, labyrinth_size}` (null: the map's setting) |
+| `POST /api/maps/{id}/parties/shared` | `{blank}`: while split, the shared screen shows only the background |
+| `POST /api/maps/{id}/parties/{party}/members` | `{user_ids, scribe_ids}`: the campaign players who see this party's screen, and which of them are its scribes |
+| `POST /api/maps/{id}/parties/{party}/move` | `{x, y}`: the area there becomes the party's location (a reveal for that party) |
 | `POST /api/maps/{id}/door-arrows` | Arrow colours and visibility flags |
 | `POST /api/maps/{id}/door-arrows/reveal` | Reveal through an arrow |
 | `POST /api/maps/{id}/door-action` | Lock, unlock or discover a door or portal entry |

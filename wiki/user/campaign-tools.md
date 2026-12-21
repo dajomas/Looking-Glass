@@ -50,7 +50,8 @@ repairs or changes anything.
 for example "Before session 12", with optional notes. A checkpoint holds:
 
 - the active map (or the blank screen),
-- every map's fog history and last-shown fog,
+- the parties of a split party, the active party and their settings,
+- every map's fog history (with each step's party) and last-shown fog,
 - door lock and discovery states and portal entry states,
 - passage session states,
 - double-reveal appearances.

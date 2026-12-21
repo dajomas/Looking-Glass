@@ -37,25 +37,28 @@ def summary(engine, spec, segments, ops):
 def freeze_points(engine, spec, segments, ops, reveal_seen=False):
     """Operations that make a plain replay show what labyrinth mode shows now.
 
-    Returns ``[(op, x, y)]``: plain ``hide`` operations for areas the plain replay
-    would show but the window does not (never ``hide_all``, which would also reset
-    door and passage runtime states). With ``reveal_seen`` the areas seen before
+    Returns ``[(op, x, y, party)]``: plain ``hide`` operations for areas the plain
+    replay would show but the window does not (never ``hide_all``, which would also
+    reset door and passage runtime states). With ``reveal_seen`` the areas seen before
     (the players' dimmed areas) stay uncovered as well: ``reveal`` operations for
-    those the plain replay would not show.
+    those the plain replay would not show. A split campaign gets them per party (I18).
     """
     size = getattr(ops, "labyrinth", None)
     if not size:
         return []
     area = engine.area_map(spec, segments)
-    state = engine.labyrinth_state(area, ops, size)
-    plain = engine.revealed_labels(area, FogOps(ops, None))
-    target = state.visible | (state.previously_seen if reveal_seen else set())
+    parties = engine.replay(area, ops).parties or [None]
     result = []
-    for op, labels in (("hide", plain - target), ("reveal", target - plain)):
-        for label in sorted(labels):
-            point = state.seen.get(label) or label_point(area, label)
-            if point is not None and engine.label_at(area, *point) == label:
-                result.append((op, *point))
+    for party in parties:
+        view = ops.with_view(party) if isinstance(ops, FogOps) else FogOps(ops, size)
+        state = engine.labyrinth_state(area, view, size)
+        plain = engine.revealed_labels(area, view.with_labyrinth(None))
+        target = state.visible | (state.previously_seen if reveal_seen else set())
+        for op, labels in (("hide", plain - target), ("reveal", target - plain)):
+            for label in sorted(labels):
+                point = state.seen.get(label) or label_point(area, label)
+                if point is not None and engine.label_at(area, *point) == label:
+                    result.append((op, *point, party))
     return result
 
 
@@ -68,10 +71,10 @@ def update(conn, engine, spec, segments, map_id, enabled, size, explored, user_i
     """
     if not (MIN_SIZE <= size <= MAX_SIZE):
         raise ValueError(f"Choose between {MIN_SIZE} and {MAX_SIZE} areas.")
-    before = fog_repo.list_for_map(conn, map_id)
+    before = fog_repo.list_for_map(conn, map_id, view=None)
     if before.labyrinth and not enabled:
-        for op, x, y in freeze_points(engine, spec, segments, before, reveal_seen):
-            fog_repo.add(conn, map_id, op, x, y, user_id)
+        for op, x, y, party in freeze_points(engine, spec, segments, before, reveal_seen):
+            fog_repo.add(conn, map_id, op, x, y, user_id, party)
     conn.execute("UPDATE maps SET labyrinth_enabled=?, labyrinth_size=?, labyrinth_explored=?, "
                  "fog_version=fog_version+1 WHERE id=?", (int(enabled), size, int(explored), map_id))
     return revert_rooms(conn, engine, spec, segments, before)
@@ -87,7 +90,10 @@ def revert_rooms(conn, engine, spec, segments, before_ops):
     from . import double_reveal
     if not getattr(before_ops, "labyrinth", None) and not fog_repo.labyrinth_size(conn, spec.id):
         return 0
-    after = fog_repo.list_for_map(conn, spec.id)
+    # Every party together (I18): a room reverts once no party has it in its window.
+    after = fog_repo.list_for_map(conn, spec.id, view=None)
+    if isinstance(before_ops, FogOps):
+        before_ops = before_ops.with_view(None)
     if not after.labyrinth:
         return 0
     rooms = conn.execute("SELECT * FROM double_reveal_rooms WHERE map_id=? AND labyrinth_revert=1 AND true_active=1",

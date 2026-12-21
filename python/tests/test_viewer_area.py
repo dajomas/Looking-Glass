@@ -75,16 +75,22 @@ def endpoint(engine,tmp_path):
         return c.execute('SELECT * FROM campaigns WHERE id=?',(cid,)).fetchone()
     version=lambda m:f"{m['id']}:{m['cache_token']}-{m['walls_version']}-{m['fog_version']}"
     with db.connect() as c:v=version(maps_repo.get(c,1))
-    async_fn=next(n for n in ast.parse((Path(__file__).parents[1]/'looking_glass/web/viewer/api.py').read_text()).body
-                  if isinstance(n,ast.AsyncFunctionDef) and n.name=='area_bounds')
+    body=ast.parse((Path(__file__).parents[1]/'looking_glass/web/viewer/api.py').read_text()).body
+    async_fn=next(n for n in body if isinstance(n,ast.AsyncFunctionDef) and n.name=='area_bounds')
+    # The screen helpers (I18 party screens) the route uses.
+    helpers=[n for n in body if isinstance(n,ast.FunctionDef) and n.name in ('_version','_screen','_view','_current')]
     assert async_fn.args.args[1].annotation.id=='UserDep'
     assert async_fn.decorator_list[0].args[0].value=='/api/c/{campaign_id}/area-bounds'
     async_fn.decorator_list=[]
-    namespace=dict(asyncio=asyncio,campaign_for_view=authorize,maps_repo=maps_repo,_version=version,
-                   fog_inputs=lambda ctx,c,mid:(spec,segs,ops),revealed_area_bounds=revealed_area_bounds,
+    from looking_glass.services import parties
+    from looking_glass.services.viewer_sync import display_version
+    from looking_glass.repositories import fog_ops as fog_repo
+    namespace=dict(asyncio=asyncio,campaign_for_view=authorize,maps_repo=maps_repo,display_version=display_version,
+                   parties=parties,fog_repo=fog_repo,
+                   fog_inputs=lambda ctx,c,mid,view=None:(spec,segs,ops),revealed_area_bounds=revealed_area_bounds,
                    BadRequest=ValueError,NotFound=LookupError,JSONResponse=lambda data,headers:(data,headers))
     future=ast.ImportFrom(module='__future__',names=[ast.alias(name='annotations')],level=0)
-    exec(compile(ast.fix_missing_locations(ast.Module(body=[future,async_fn],type_ignores=[])),'route','exec'),namespace)
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[future,*helpers,async_fn],type_ignores=[])),'route','exec'),namespace)
     return namespace['area_bounds'],ctx,v,namespace
 
 

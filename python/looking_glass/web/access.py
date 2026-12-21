@@ -40,7 +40,10 @@ def map_for_manage(conn: sqlite3.Connection, user: User, map_id: int) -> tuple[s
     return m, campaign_for_manage(conn, user, m["campaign_id"])
 
 
-def fog_inputs(ctx: AppContext, conn: sqlite3.Connection, map_id: int) -> tuple[MapSpec, list[WallSegment], list[FogOp]]:
+def fog_inputs(ctx: AppContext, conn: sqlite3.Connection, map_id: int,
+               view=fog_repo.ACTIVE) -> tuple[MapSpec, list[WallSegment], list[FogOp]]:
+    """Map, walls and fog history; the fog replays for ``view`` (default: the active party,
+    what the shared screen shows; None: every party together, what the DM sees)."""
     m = maps_repo.get(conn, map_id)
     if m is None:
         raise NotFound("Map not found.")
@@ -49,4 +52,4 @@ def fog_inputs(ctx: AppContext, conn: sqlite3.Connection, map_id: int) -> tuple[
     return (replace(MapSpec.from_row(m, ctx.settings.maps_dir), transition_markers=viewer_markers(conn,map_id),
                     alternate_image_path=alternate, double_reveal_rooms=rooms),
             boundary_segments(walls_repo.list_for_map(conn, map_id), disabled_for_map(conn, m)),
-            fog_repo.list_for_map(conn, map_id))
+            fog_repo.list_for_map(conn, map_id, view))

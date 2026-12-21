@@ -53,7 +53,7 @@ async function sync(){await get("double-refresh").onclick();}
   const source=fs.readFileSync("static/js/admin_map_editor.js","utf8");
   const code=source.slice(source.indexOf("  function onTap("),source.indexOf("  const simple ="));
   let actions=0,cancels=0,transitions=0,notes=0,editing=false,prevented=0;
-  const route={doubleReveal:{selecting:()=>false,quickAction:()=>{actions++;}},roomNotes:{editing:()=>editing,select:()=>{notes++;}},
+  const route={partyBar:null,doubleReveal:{selecting:()=>false,quickAction:()=>{actions++;}},roomNotes:{editing:()=>editing,select:()=>{notes++;}},
     areaTaps:{cancel:()=>cancels++},doorTapQueue:{cancel:()=>cancels++},mapTransitions:{tap:()=>{transitions++;return false;}},
     state:{width:100,height:100},busy:false,maskKey:"stale",stateKey:()=>"current",run:fn=>fn()};
   vm.runInNewContext(code,route);const ctrl={button:0,ctrlKey:true,preventDefault:()=>prevented++};

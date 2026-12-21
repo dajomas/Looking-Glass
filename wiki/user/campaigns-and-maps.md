@@ -154,7 +154,7 @@ maps from the editor's map dropdown applies the same choice. See
 
 ## Replacing a map image
 
-In the editor, **Replace map image** uploads new artwork for the map. The
+In the editor, **Replace image** (menu bar) uploads new artwork for the map. The
 image dimensions, caches and player image update; walls, fog history and
 notes stay. Check the wall alignment and the player preview afterwards. If the
 map has [double-reveal](double-reveal.md) artwork, the replacement must have
