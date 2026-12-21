@@ -143,3 +143,4 @@ Step 1 covers the fog and labyrinth. Party screens and a map per party
 - Side request in 3.5.0: the version number shows on the players' campaigns
   page. `show_version=True` comes from `viewer/pages.py`; the player display
   still shows no version.
+- 2026-12-21: the user confirmed all three 3.5.0 changes. Step 1 is accepted.
