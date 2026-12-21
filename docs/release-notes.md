@@ -10,6 +10,17 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.6.2 — 2026-12-21
+
+### Fixed
+
+- After a party had split and joined, **Show** (in the fog editor and on the
+  campaign page) failed with "Cannot check saved reveals" for a map that was
+  not being shown. The saved fog of that map lost which party each step
+  belonged to, and replaying a join without its parties failed. The saved fog
+  now keeps its parties, and the "restore or reset" question looks at what
+  the active party would see.
+
 ## 3.6.1 — 2026-12-21
 
 ### Fixed

@@ -405,10 +405,12 @@ class FogEngine:
             clock += 1
             party = getattr(op, "party", None)
             if op.op == "split":
-                states[party] = states.get(getattr(op, "source", None), states[None]).copy(size_of(party))
+                if party is not None:
+                    states[party] = states.get(getattr(op, "source", None), states[None]).copy(size_of(party))
                 continue
             if op.op == "merge":
-                absorbed = states.pop(getattr(op, "source", None), None)
+                source = getattr(op, "source", None)
+                absorbed = states.pop(source, None) if source is not None else None   # never the group
                 if party in states and absorbed is not None:
                     states[party].absorb(absorbed)
                 continue

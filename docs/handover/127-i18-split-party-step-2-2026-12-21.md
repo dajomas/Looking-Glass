@@ -100,3 +100,19 @@ is still to do.
   handler in `party_bar.js` now uses the same `follow(state)` as `select`: when
   the active party is on another map, it navigates there. Covered by
   `test_join_takes_the_dm_to_the_remaining_partys_map`.
+- Fixed in 3.6.2: the user split the party on Maze 1, put alice in party 2,
+  and tried to show Maze 2 (from the editor and from the campaign page). Both
+  failed with "Cannot check saved reveals. No map was displayed." The cause
+  was in `GET /maps/{id}/display-options`:
+  - For a map not on the shared screen it reads the last-shown snapshot through
+    `restore_options.checkpoint_operations`, which built `FogOp(op, x, y)`
+    without party/source.
+  - The snapshot held the earlier test's split and merge steps. A `merge` with
+    source None popped the group state, and `replay` then raised `KeyError:
+    None` (a 500).
+  - Fixes:
+    - `checkpoint_operations(conn, map_id, like)` keeps party/source and takes
+      the live history's replay settings, including the active party's view;
+    - `replay` ignores a split without a party and never pops the group on a
+      merge.
+  - Regression test: `test_showing_a_map_reads_its_saved_fog_with_parties`.

@@ -15,7 +15,7 @@ def register_display_options(router):
             m, campaign = map_for_manage(conn, user, map_id)
             spec, segments, live_ops = fog_inputs(ctx, conn, map_id)
             try:
-                operations = live_ops if campaign["active_map_id"] == map_id else checkpoint_operations(conn, map_id)
+                operations = live_ops if campaign["active_map_id"] == map_id else checkpoint_operations(conn, map_id, live_ops)
             except (ValueError, TypeError, KeyError) as exc:
                 raise BadRequest("Cannot read saved reveals; no display change was made.") from exc
         can_restore = await asyncio.to_thread(has_restorable_reveals, ctx.fog, spec, segments, operations)

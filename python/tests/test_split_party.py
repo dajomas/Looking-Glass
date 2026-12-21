@@ -282,3 +282,27 @@ def test_backups_and_checkpoints_keep_party_maps_but_not_players(tmp_path, spec,
             (1, 1), (2, 2)]
         assert c.execute("SELECT active_party FROM campaigns WHERE id=1").fetchone()[0] == 2
         assert c.execute("SELECT party FROM campaign_party_members WHERE user_id=2").fetchone()[0] == 2   # players stay
+
+
+def test_showing_a_map_reads_its_saved_fog_with_parties(engine, spec, db):
+    """Regression (3.6.2): saved fog with a join in it made "Show" fail."""
+    from looking_glass.services import map_display
+    from looking_glass.services.restore_options import checkpoint_operations, has_restorable_reveals
+    with db.connect() as c:
+        map_display.activate(c, 1, 1, "reset", 1)
+        reveal(c, 0)
+        parties.split(c, 1, 1)
+        parties.merge(c, 1, 2, 1, 1)
+        parties.split(c, 1, 1)
+        map_display.checkpoint(c, 1)
+        parties.set_active(c, 1, 3)
+        c.execute("UPDATE campaigns SET active_map_id=2 WHERE id=1")      # party 3 goes elsewhere
+        reveal(c, 1, 1)                                                  # party 1 still on map 1
+        map_display.checkpoint(c, 1)
+        saved = checkpoint_operations(c, 1, fog_repo.list_for_map(c, 1, 3))
+        assert [(o.op, o.party, o.source) for o in saved][:4] == [
+            ("reveal", None, None), ("split", 1, None), ("split", 2, None), ("merge", 1, 2)]
+        assert rooms(engine, spec, saved) == {0}                          # what party 3 would see
+        assert has_restorable_reveals(engine, *spec, saved)
+    # Partyless split and merge steps (never written, but tolerated) do not break a replay.
+    assert rooms(engine, spec, [FogOp("reveal", 50, 50), FogOp("split"), FogOp("merge")]) == {0}
