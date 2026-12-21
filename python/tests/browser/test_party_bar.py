@@ -83,3 +83,23 @@ def test_party_maps_players_shared_screen_and_following_the_active_party(page):
     page.keyboard.press('2')
     page.wait_for_url('**/maps/5')
     assert not state['errors']
+
+
+def test_join_takes_the_dm_to_the_remaining_partys_map(page):
+    import copy
+    state = editor(page)
+    open_fog(page)
+    parties = copy.deepcopy(PARTIES)
+    parties['active'] = 2
+    parties['list'][0].update(map_id=5, map_name='Maze 1')     # party 1 elsewhere; the DM is on party 2's map
+    state['data']['parties'] = parties
+    state['data']['fog_version'] += 1
+    page.click('#retry-map-load')
+    pw.expect(page.locator('.party-chip')).to_have_count(2)
+    page.route('**/maps/5', lambda r: r.fulfill(content_type='text/html', body='<title>Maze 1</title>'))
+    page.evaluate("window.confirm = () => true")
+    parties['active'] = 1                                         # what the server answers after the join
+    parties['list'] = parties['list'][:1]
+    page.click('#party-merge')
+    page.wait_for_url('**/maps/5')
+    assert ('/api/maps/1/parties/merge', {'party': 2, 'into': 1}) in state['posts']

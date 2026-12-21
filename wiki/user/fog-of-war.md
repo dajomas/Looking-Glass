@@ -151,7 +151,9 @@ them.
 - **Shared screen shows only the background**: while the party is split, the
   shared screen can show the campaign background instead of a map, so a
   party's screen at the table is the only one showing their map.
-- When a party joins another, its players come along. Once one party remains,
+- When a party joins another, its players come along. If the remaining
+  party is on another map, you go along to that map (the shared screen shows
+  it too). Once one party remains,
   every player sees the shared screen again.
 
 Party numbers are never reused within a campaign. Backups and session

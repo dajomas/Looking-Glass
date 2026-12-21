@@ -106,14 +106,21 @@
       redraw();
     }
 
+    // The DM goes along to the active party's map (the shared screen shows it too).
+    function follow(state) {
+      const now = state.parties?.list.find((p) => p.party === state.parties.active);
+      if (!now?.map_id || now.map_id === mapId) return false;
+      location.assign(`/maps/${now.map_id}`);
+      return true;
+    }
+
     async function select(party) {
       if (!data || party === data.active) return;
       await run(async () => {
         delete root.dataset.dirty; delete root.dataset.playersDirty;
         const state = await post("/active", {party});
+        if (follow(state)) return;
         const now = state.parties?.list.find((p) => p.party === state.parties.active);
-        // The DM goes along to the active party's map (the shared screen shows it too).
-        if (now?.map_id && now.map_id !== mapId) { location.assign(`/maps/${now.map_id}`); return; }
         apply(state);
         toast(`${active()?.name} is the active party` + (now && !now.map_id ? " (no map: blank screen)" : ""));
       });
@@ -129,7 +136,11 @@
       const into = Number($("party-merge-into").value);
       const target = data?.list.find((p) => p.party === into);
       if (!target || !confirm(`${active()?.name} joins ${target.name}? ${target.name} then knows everything both saw.`)) return;
-      run(async () => { apply(await post("/merge", {party: data.active, into})); toast("Parties merged"); });
+      run(async () => {
+        const state = await post("/merge", {party: data.active, into});
+        if (follow(state)) return;                     // the remaining party is on another map
+        apply(state); toast("Parties merged");
+      });
     };
     $("party-move").onclick = () => setMoving(!moving);
     root.addEventListener("input", (e) => {

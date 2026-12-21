@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.6.1 — 2026-12-21
+
+### Fixed
+
+- After a **Join**, the DM's editor stayed on the joining party's map while
+  the remaining party (and the shared screen) was on another map. The editor
+  now goes to the remaining party's map, as it does when you choose an active
+  party.
+
 ## 3.6.0 — 2026-12-21
 
 ### Added

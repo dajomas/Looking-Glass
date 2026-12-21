@@ -91,3 +91,12 @@ Step 2 of the split party ([todo 026](../todo/026-split-party-2026-12-20.md)):
 
 Step 3, scribes (dimmed view per player, knowledge travelling with a player),
 is still to do.
+
+## User test (2026-12-21)
+
+- Fixed in 3.6.1: the user had party 2 (alice) on Maze 2 and party 1 on
+  Maze 1. After joining party 2 into party 1, the shared screen and alice
+  showed Maze 1 (correct), but the DM editor stayed on Maze 2. The merge
+  handler in `party_bar.js` now uses the same `follow(state)` as `select`: when
+  the active party is on another map, it navigates there. Covered by
+  `test_join_takes_the_dm_to_the_remaining_partys_map`.
