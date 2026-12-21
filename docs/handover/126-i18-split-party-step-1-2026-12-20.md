@@ -133,4 +133,13 @@ Step 1 covers the fog and labyrinth. Party screens and a map per party
   - the scope query;
   - Move party;
   - split.
-- Waiting for CI and the user's test.
+- User test (2026-12-21): the quick tests passed, with two remarks, fixed in
+  3.5.0:
+  - The Save button sat too close to the dimmed select (CSS margin).
+  - After a join, the location became the joining party's newest area. Now
+    `_PartyState.absorb` keeps the remaining party's `last` (taking the other's
+    only when it has none). In a labyrinth it moves that area to the newest
+    window position before trimming, so it stays uncovered.
+- Side request in 3.5.0: the version number shows on the players' campaigns
+  page. `show_version=True` comes from `viewer/pages.py`; the player display
+  still shows no version.

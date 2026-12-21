@@ -10,6 +10,21 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.5.0 — 2026-12-21
+
+### Added
+
+- The players' campaigns page shows the version number in the header, as the
+  DM pages do.
+
+### Fixed
+
+- After a **Join**, the remaining party keeps its own location instead of
+  taking the joining party's newest area; in labyrinth mode that area stays
+  uncovered.
+- More space between the **Save** button and the dimmed-areas choice in
+  **Active party settings**.
+
 ## 3.4.1 — 2026-12-20
 
 ### Fixed

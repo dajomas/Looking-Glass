@@ -74,6 +74,11 @@ def test_labyrinth_window_per_party_with_its_own_size(engine, spec):
     assert rooms(engine, spec, FogOps(ops, 2, view=None)) == {2, 3, 4}
     state = engine.labyrinth_state(engine.area_map(*spec), FogOps(ops, 2, view=1), 2)
     assert len(state.previously_seen) == 2
+    # Party 2 (rooms 3 and 4, both newer) joins party 1 in room 1: party 1's location stays uncovered.
+    joined = ops[:4] + [FogOp("reveal", 350, 50, 2), FogOp("reveal", 450, 50, 2), FogOp("merge", party=1, source=2)]
+    assert rooms(engine, spec, FogOps(joined, 2, view=1)) == {1, 4}
+    replay = engine.replay(engine.area_map(*spec), FogOps(joined, 2))
+    assert replay.location(1) == (150, 50)
 
 
 def test_split_merge_and_active_party(engine, spec, db):
@@ -97,7 +102,7 @@ def test_split_merge_and_active_party(engine, spec, db):
         assert rooms(engine, spec, fog_repo.list_for_map(c, 1)) == {0, 1, 2}
         bar = parties.payload(c, 1, engine, engine.area_map(*spec), fog_repo.list_for_map(c, 1, None))
         assert [(p["party"], p["slot"], p["name"]) for p in bar["list"]] == [(1, 1, "Party 1"), (3, 3, "Scouts")]
-        assert bar["list"][0]["location"] == [250, 50]   # the newest area it knows (from party 2)
+        assert bar["list"][0]["location"] == [150, 50]   # party 2 came to party 1: party 1's location stays
         assert parties.split(c, 1, 1) == 4              # numbers are never reused; the free slot is reused
         assert c.execute("SELECT slot FROM campaign_parties WHERE party=4").fetchone()[0] == 2
 

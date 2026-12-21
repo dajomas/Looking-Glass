@@ -121,7 +121,9 @@ them.
   see the circles. If a party went back, press **Move party** and click the area
   where it is now.
 - **Join** (with the party to join chosen next to it) ends the active party:
-  the other party then knows everything both saw. After the last join the
+  the other party then knows everything both saw and becomes the active party.
+  It stays where it was (the joining party came to it); in labyrinth mode its
+  area stays uncovered. After the last join the
   campaign has one party again; it keeps its name, and **Split off a party**
   splits it again.
 - **Active party settings**: its name and, in labyrinth mode, its own number of

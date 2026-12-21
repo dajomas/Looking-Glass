@@ -174,7 +174,10 @@ class _PartyState:
             self._trim()
 
     def absorb(self, other):
-        """Merge (I18): everything both saw; in a labyrinth the newest areas of both, trimmed."""
+        """Merge (I18): everything both saw; in a labyrinth the newest areas of both, trimmed.
+
+        The joining party comes to this party, so this party's location stays (and stays
+        uncovered in a labyrinth); only a party without a location takes the other's."""
         merged = {**self.window, **other.window}
         for label in set(self.window) & set(other.window):
             merged[label] = max(self.window[label], other.window[label], key=lambda entry: entry[1])
@@ -182,8 +185,10 @@ class _PartyState:
         self.seen = {**other.seen, **self.seen}
         self.all_mode = self.all_mode or other.all_mode
         self.hidden_in_all = (self.hidden_in_all & other.hidden_in_all) if self.all_mode else set()
-        if other.last and (not self.last or other.last[2] > self.last[2]):
+        if not self.last:
             self.last = other.last
+        if self.last and self.last[0] in self.window:
+            self.window[self.last[0]] = self.window.pop(self.last[0])
         self._trim()
 
     def visible(self, count):

@@ -15,7 +15,8 @@ walls and the DM's notes never leave the server, so nothing hidden can be found
 by inspecting the browser.
 
 The admin header shows the application name, its version number and a **DM**
-badge; the viewer header shows a **Players** badge.
+badge; the viewer header shows a **Players** badge, and on the campaigns page
+also the version number.
 
 After an action, the admin shows its result at the top of the page: a green
 message fades out after a few seconds, a red one stays until you close it with
