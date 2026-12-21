@@ -43,4 +43,4 @@ The mock-up was updated to match.
 
 ## Status
 
-Built in 3.8.0 ([handover 129](../handover/129-i19-top-menu-2026-12-21.md)); waiting for the user's test.
+Built in 3.8.0 ([handover 129](../handover/129-i19-top-menu-2026-12-21.md)); accepted 2026-12-21. Closed.
