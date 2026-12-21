@@ -116,9 +116,10 @@ async def fog_mask(ctx: CtxDep, user: UserDep, map_id: int):
 async def labyrinth_overlay(ctx: CtxDep, user: UserDep, map_id: int):
     """I16: DM-only tint of areas seen before in labyrinth mode (transparent elsewhere)."""
     with ctx.db.connect() as conn:
-        map_for_manage(conn, user, map_id)
+        _, campaign = map_for_manage(conn, user, map_id)
         spec, segs, ops = fog_inputs(ctx, conn, map_id, view=None)
-    png = await asyncio.to_thread(ctx.fog.labyrinth_png, spec, segs, ops)
+        colours = parties.colours(conn, campaign["id"])   # I18: each party's areas in its colour
+    png = await asyncio.to_thread(ctx.fog.labyrinth_png, spec, segs, ops, colours)
     return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
 
 

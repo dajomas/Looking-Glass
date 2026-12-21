@@ -387,3 +387,49 @@ def test_checkpoints_keep_scribe_steps_and_learn_the_current_scribes(engine, spe
         assert all(r["op"] != "scribe" for r in data["tables"]["fog_ops"])
         assert all('"scribe", "x"' not in r["operations"] and '"op": "scribe"' not in r["operations"]
                    for r in data["tables"]["map_fog_snapshots"])
+
+
+def test_dm_map_tints_each_partys_history_in_its_colour(engine, spec):
+    """Reported 2026-12-21: parties' routes on the DM map in their own colours (I18)."""
+    import io as _io
+    ops = [FogOp("reveal", 50, 50), FogOp("split", party=1), FogOp("split", party=2),
+           FogOp("reveal", 150, 50, 1), FogOp("reveal", 250, 50, 1),
+           FogOp("reveal", 350, 50, 2), FogOp("reveal", 450, 50, 2)]
+    fog_ops = FogOps(ops, 1, view=None)
+    assert engine.party_history(*spec, fog_ops) == {
+        1: {engine.label_at(engine.area_map(*spec), x, 50) for x in (50, 150)},
+        2: {engine.label_at(engine.area_map(*spec), x, 50) for x in (50, 350)}}
+    png = engine.labyrinth_png(*spec, fog_ops, {1: "#f5a524", 2: "#22c3e6"})
+    image = Image.open(_io.BytesIO(png)).convert("RGBA")
+    at = lambda x, y: image.getpixel((x * image.width // W, y * image.height // H))
+    assert at(150, 50)[:3] == (0xf5, 0xa5, 0x24) and at(350, 50)[:3] == (0x22, 0xc3, 0xe6)
+    assert at(250, 50)[3] == 0 and at(450, 50)[3] == 0                  # visible now: not tinted
+    stripes = {image.getpixel((x, y))[:3] for x in range(0, image.width // ROOMS - 2) for y in range(2, image.height - 2)}
+    assert {(0xf5, 0xa5, 0x24), (0x22, 0xc3, 0xe6)} <= stripes            # room 0: seen by both
+    plain = Image.open(_io.BytesIO(engine.labyrinth_png(*spec, fog_ops))).convert("RGBA")
+    assert plain.getpixel((150 * plain.width // W, 50 * plain.height // H)) == FogEngine.LABYRINTH_SEEN_RGBA
+
+
+def test_a_scribes_party_screen_shows_the_noted_areas_dimmed(engine, spec, db):
+    """Rendering check: only a party with a scribe gets dimmed areas on its screen."""
+    import dataclasses
+    import io as _io
+    with db.connect() as c:
+        players(c)
+        c.execute("UPDATE maps SET labyrinth_enabled=1,labyrinth_size=1,labyrinth_explored=1 WHERE id=1")
+        parties.split(c, 1, 1)
+        parties.set_members(c, 1, 2, [2], [2], 1)
+        reveal(c, 0, 2); reveal(c, 1, 2); reveal(c, 3, 1); reveal(c, 4, 1)
+        with_scribe, without = fog_repo.list_for_map(c, 1, 2), fog_repo.list_for_map(c, 1, 1)
+    spec_ = dataclasses.replace(spec[0], labyrinth_explored=True)
+    def pixel(ops, x):
+        image = Image.open(_io.BytesIO(engine.viewer_bytes(spec_, spec[1], ops))).convert("RGB")
+        return image.getpixel((x * image.width // W, 50 * image.height // H))
+    fog = pixel(without, 50)                                             # never seen by party 1
+    assert pixel(with_scribe, 50) != fog                                 # party 2: room 0 dimmed
+    assert pixel(without, 350) == fog                                    # party 1 has no scribe
+    # The scribe decides, not the map's "Players see areas seen before, dimmed" (off here).
+    spec_ = dataclasses.replace(spec[0], labyrinth_explored=False)
+    assert pixel(with_scribe, 50) != fog and pixel(without, 350) == fog
+    assert engine.dimmed(spec_, with_scribe) and not engine.dimmed(spec_, without)
+    assert not engine.dimmed(spec_, with_scribe.with_view(None))         # not a party's screen: the map's setting

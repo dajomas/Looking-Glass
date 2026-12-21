@@ -62,6 +62,8 @@ setting per map, in the **Labyrinth mode** box of the Fog panel:
   uncovered** is the number of areas (1 to 99, default 3). Press **Apply**.
 - **Players see areas seen before, dimmed** (off by default): instead of full
   fog, areas uncovered earlier show to the players in grey, as they look now.
+  While the party is split, scribes decide this per party instead (see
+  **Scribes** below).
 
 How the window works:
 
@@ -153,9 +155,10 @@ them.
   party's screen at the table is the only one showing their map.
 - **Scribes.** Next to each ticked player is a **Scribe** tickbox: a scribe
   keeps notes for the party, like a player drawing the route on paper. While the
-  party is split, a party's areas seen before (dimmed, in labyrinth mode with
-  **Players see areas seen before, dimmed** on) are exactly what its scribes
-  noted; a party without a scribe sees no dimmed areas.
+  party is split, a party with a scribe sees its areas seen before dimmed (in
+  labyrinth mode), whatever **Players see areas seen before, dimmed** says, and
+  those areas are exactly what its scribes noted. A party without a scribe sees
+  no dimmed areas.
   - A scribe's notes start with everything their party had seen when they
     became scribe (also from before the split), and grow with everything the
     party sees while they are with it, on every map.

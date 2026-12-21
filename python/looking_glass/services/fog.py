@@ -487,9 +487,15 @@ class FogEngine:
 
     @staticmethod
     def dimmed(spec: MapSpec, ops: list[FogOp]) -> bool:
-        """Whether areas seen before show dimmed: the map's setting (I16). While the party
-        is split, the areas are what the viewed party's scribes know (I18 step 3)."""
-        return bool(getattr(ops, "labyrinth", None)) and spec.labyrinth_explored
+        """Whether a screen shows areas seen before dimmed (labyrinth mode, I16). While the
+        party is split a party's screen shows them when the party has a scribe, whatever the
+        map's setting (I18 step 3); otherwise the map's setting decides."""
+        if not getattr(ops, "labyrinth", None):
+            return False
+        scribes, view = getattr(ops, "scribes", None), getattr(ops, "view", None)
+        if scribes is not None and view is not None:
+            return bool(scribes.get(view))
+        return spec.labyrinth_explored
 
     def revealed_labels(self, area: AreaMap, ops: list[FogOp]) -> set[int]:
         """Areas visible in ``ops.view``: a party's, or everyone's together (the DM)."""
@@ -571,11 +577,45 @@ class FogEngine:
             visible = visible | self.previously_seen_interiors(spec, segments, ops)
         return visible
 
-    def labyrinth_png(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> bytes:
-        """RGBA PNG at work resolution: previously seen areas tinted, everything else transparent."""
-        seen = self.previously_seen_interiors(spec, segments, ops)
-        rgba = np.zeros(seen.shape + (4,), dtype=np.uint8)
-        rgba[seen] = self.LABYRINTH_SEEN_RGBA
+    def party_history(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> dict:
+        """{party: labels it has seen that no party sees now}: each party's route for the DM
+        (I18, labyrinth mode). Empty when the campaign is not split or not a labyrinth."""
+        size = getattr(ops, "labyrinth", None)
+        if not size:
+            return {}
+        area = self.area_map(spec, segments)
+        replay = self.replay(area, ops.with_view(None) if isinstance(ops, FogOps) else ops)
+        visible = replay.visible(None)
+        return {party: set(replay.states[party].seen) - visible for party in replay.parties}
+
+    STRIPE_PX = 12
+
+    def labyrinth_png(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp],
+                      colours: dict | None = None) -> bytes:
+        """RGBA PNG at work resolution: previously seen areas tinted, everything else transparent.
+
+        With ``colours`` ({party: "#rrggbb"}) and a split campaign, each party's areas seen
+        before are tinted in its colour; areas several parties saw get diagonal stripes of
+        their colours (I18)."""
+        history = self.party_history(spec, segments, ops) if colours else {}
+        if history:
+            area = self.area_map(spec, segments)
+            rgba = np.zeros(area.shape + (4,), dtype=np.uint8)
+            masks = [(party, np.isin(area.labels, np.fromiter(labels, dtype=np.int32)))
+                     for party, labels in sorted(history.items()) if labels]
+            if masks:
+                count = sum(mask.astype(np.int32) for _, mask in masks)
+                yy, xx = np.indices(area.shape)
+                stripe = (xx + yy) // self.STRIPE_PX
+                before = np.zeros(area.shape, dtype=np.int32)
+                for party, mask in masks:
+                    pick = mask & (stripe % np.maximum(count, 1) == before)
+                    rgba[pick] = (*_hex_to_rgb(colours.get(party, "#a855f7")), self.LABYRINTH_SEEN_RGBA[3])
+                    before += mask
+        else:
+            seen = self.previously_seen_interiors(spec, segments, ops)
+            rgba = np.zeros(seen.shape + (4,), dtype=np.uint8)
+            rgba[seen] = self.LABYRINTH_SEEN_RGBA
         buf = io.BytesIO()
         Image.fromarray(rgba, "RGBA").save(buf, "PNG", optimize=False, compress_level=3)
         return buf.getvalue()

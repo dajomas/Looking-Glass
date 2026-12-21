@@ -312,7 +312,7 @@
     if (!lab?.enabled) return "Off: every revealed area stays uncovered.";
     const st = lab.state || {};
     if (st.all_revealed) return `Everything revealed; the next reveal keeps the last ${lab.size} areas.`;
-    return `${st.visible ?? 0} of ${lab.size} areas uncovered · ${st.previously_seen ?? 0} seen before (purple on your map)`;
+    return `${st.visible ?? 0} of ${lab.size} areas uncovered · ${st.previously_seen ?? 0} seen before (tinted on your map: purple, or while split each party's colour)`;
   }
   function askDimmed(count) {
     const dialog = $("labyrinth-off-dialog");

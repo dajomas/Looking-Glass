@@ -331,3 +331,9 @@ def payload(conn, campaign_id, engine=None, area=None, ops=None, map_id=None):
     return {"active": campaign["active_party"], "shared_blank": bool(campaign["shared_blank"]), "list": out,
             "players": [{"id": p["id"], "name": p["name"], "party": p["party"], "scribe": bool(p["scribe"])}
                         for p in people]}
+
+
+def colours(conn, campaign_id):
+    """{party: colour} of the campaign's parties (empty when it is not split)."""
+    return {r[0]: SLOT_COLOURS[r[1]] for r in conn.execute(
+        "SELECT party, slot FROM campaign_parties WHERE campaign_id=?", (campaign_id,))}
