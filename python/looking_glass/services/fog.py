@@ -364,7 +364,7 @@ class FogEngine:
     def cache_identity(self, spec: MapSpec) -> str:
         # Bump the tag whenever rendering changes, so images cached on disk by an older
         # version are not served again (v4: dimmed areas keep their walls, 3.7.2).
-        config = ("fog-cache-v4-dimmed-walls", spec.identity, self.work_max_dim, self.thickness,
+        config = ("fog-cache-v5-freehand-walls", spec.identity, self.work_max_dim, self.thickness,
                   self.feather, self.fog_rgb, self.viewer_max_dim,
                   self.viewer_format, self.viewer_quality)
         return hashlib.sha256(repr(config).encode()).hexdigest()[:32]
@@ -557,19 +557,31 @@ class FogEngine:
         return self.replay(area, ops).visible()
 
     def _freehand_mask(self, spec: MapSpec, area: AreaMap, replay, labels: set) -> np.ndarray:
-        """What strokes uncovered in the free-hand areas ``labels``, with their share of the walls."""
-        labels = set(labels) & replay.freehand
-        if not labels:
+        """What strokes uncovered in the free-hand areas among ``labels``, with the walls.
+
+        Each stroke is clipped to the area it starts in together with the whole wall
+        around it; the result is then shared out like a reveal of all of ``labels``, so a
+        wall between two uncovered areas shows completely and a wall next to a hidden
+        area keeps its safe margin (reported 2026-12-22: a fog line along such walls)."""
+        if not set(labels) & replay.freehand:
             return np.zeros(area.shape, dtype=bool)
         regions: dict = {}
 
-        def clip(x, y):   # each stroke stays inside the area it starts in, with its walls
+        def clip(x, y):   # the area a stroke starts in, with the whole wall around it
             label = self.label_at(area, x, y)
             if label not in regions:
-                regions[label] = self._labels_mask(area, {label}) if label else None
+                if label:
+                    inside = area.labels == label
+                    # Generous: only wall pixels are added, and the sharing below decides
+                    # which of them show.
+                    regions[label] = (ndimage.binary_dilation(inside, np.ones((3, 3), bool),
+                                                              iterations=self.thickness + 2)
+                                      & (inside | (area.labels == 0)))
+                else:
+                    regions[label] = None
             return regions[label]
         drawn = freehand.draw(replay.layers(), area.shape, area.shape[1] / max(1, spec.width), clip)
-        return drawn & self._labels_mask(area, labels) if drawn.any() else drawn
+        return drawn & self._labels_mask(area, set(labels)) if drawn.any() else drawn
 
     def mask(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> np.ndarray:
         """Boolean revealed-mask at work resolution."""

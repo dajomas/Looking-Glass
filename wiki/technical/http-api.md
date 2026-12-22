@@ -35,7 +35,7 @@ General rules:
 | `GET /c/{campaign_id}` | Player display page |
 | `GET /api/c/{campaign_id}/state` | The map this player's screen shows: name, size, version, revealed bounds, image URL; or, with no map, `"map": null` and `"blank": {"version", "background_url"}`. A member of a party of a split campaign gets that party's map and fog (`"party"`: its name; the version ends in `@p<party>`); everyone else the shared screen |
 | `GET /api/c/{campaign_id}/background?v=` | The campaign background for the blank screen, scaled and encoded like the player image (400 for a stale `v`, 404 when none is set) |
-| `GET /api/c/{campaign_id}/image?v=` | The fogged player image for that version |
+| `GET /api/c/{campaign_id}/image?v=` | The fogged player image for that version. When only the fog has moved on since `v` (same map, artwork, walls and screen), the current fog is rendered and sent, with its version in `X-Display-Version`; any other change, also during rendering, is refused with 400 |
 | `GET /api/c/{campaign_id}/area-bounds?x=&y=&v=` | Bounds of the revealed area at a point (for room zoom), or none |
 | `WS /ws/c/{campaign_id}` | Live updates |
 

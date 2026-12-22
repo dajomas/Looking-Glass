@@ -199,3 +199,18 @@ def test_the_party_is_where_the_stroke_ended(engine, spec):
     ops = FogOps([stroke("erase", [[210, 50], [250, 50], [290, 80], [320, 80]])], freehand=FREE)
     replay = engine.replay(engine.area_map(*spec), ops)
     assert replay.location(None) == (290.0, 80.0)      # the last point still in the area
+
+
+def test_uncovering_a_whole_area_shows_its_walls_like_a_reveal(engine, spec):
+    """Reported 2026-12-22: after "Uncover entire area" fog lines stayed along the walls
+    between the area and an uncovered neighbour."""
+    import numpy as np
+    s, segs = spec
+
+    def mask(ops):
+        s2 = MapSpec(s.id, s.width, s.height, s.image_path, s.calibration, s.doors_block, s.walls_version, next(version))
+        return engine.mask(s2, segs, ops)
+    for neighbours in ([], [FogOp("reveal", 150, 50)], [FogOp("reveal", 150, 50), FogOp("reveal", 350, 50)]):
+        erased = mask(FogOps(neighbours + [stroke("erase", [[250, 50]], shape="area")], freehand=FREE))
+        revealed = mask(FogOps(neighbours + [FogOp("reveal", 250, 50)]))
+        assert np.array_equal(erased, revealed), len(neighbours)

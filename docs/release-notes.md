@@ -10,6 +10,20 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.11.1 — 2026-12-22
+
+### Fixed
+
+- I22: Ctrl+drag still did not show on the player screens: the server refused
+  every player image (400), because the fog had changed again between the
+  screen reading the state and asking for the image. When only the fog has
+  moved on, the server now sends the image of the current fog; another map,
+  artwork, walls or screen is still refused.
+- I22: after **Uncover entire area** (or erasing up to a wall), a thin line of
+  fog stayed along the walls between the free-hand area and an uncovered
+  neighbour. Walls now show exactly as with an ordinary reveal. Cached player
+  images are made again.
+
 ## 3.11.0 — 2026-12-22
 
 ### Added
