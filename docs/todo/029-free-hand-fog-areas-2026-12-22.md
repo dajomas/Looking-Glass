@@ -29,6 +29,25 @@ An interactive mock-up on a design canvas
   6. Labyrinth mode: are free-hand areas left out of the last-N window?
   7. Are circle and square enough?
 
+## Decisions (user, 2026-12-22)
+
+1. **Free-hand areas** are marked from the existing areas between walls.
+2. **Brushes:** both erase and paint fog back. A left-drag uses the selected
+   brush, a right-drag the other one.
+3. **Undo** takes back one stroke at a time.
+4. **Players' screens:** a drag shows when the mouse is released;
+   Ctrl+drag shows it as you go.
+5. **Split party:** the erased parts are per party.
+6. **Labyrinth mode:** a free-hand area counts as one area in the last-N
+   window, whatever part of it is uncovered. What is covered and uncovered in
+   it is remembered when it leaves and re-enters the window.
+7. **Eraser shapes:** circle and square.
+
+Mock-up fix: a drag sometimes showed the browser's "not allowed" pointer and
+erased nothing; it was a native drag or text selection starting. The map now
+prevents the default on pointer down and drag start, and has no text
+selection. Right-drag and Ctrl were added to the mock-up.
+
 ## Status
 
-Open; mock-up waiting for the user's verdict. Build only after approval.
+Open; decisions made, mock-up updated; waiting for the go-ahead to build.
