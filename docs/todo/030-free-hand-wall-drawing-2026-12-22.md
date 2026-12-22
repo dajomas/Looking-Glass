@@ -32,6 +32,17 @@ with straight wall segments.
 5. Only in the wall editor, or also in the fog editor during play?
 6. Also remove walls by dragging over them (a wall eraser)?
 
+## Decisions (user, 2026-12-22)
+
+1. The Detail slider is fine.
+2. Join to nearby wall ends, and close the shape when ending near the start: yes.
+3. The drawn walls are ordinary walls.
+4. All wall types except doors and portals (normal wall, window / terrain,
+   invisible, ethereal).
+5. Open: the user asked what "also in the fog editor during play" means (see
+   the answer in the chat of 2026-12-22).
+6. No wall eraser: walls are removed with the existing Remove wall tool.
+
 ## Status
 
-Open; mock-up made, waiting for the user's answers.
+Open; decisions 1–4 and 6 made; 5 explained, waiting for the answer.
