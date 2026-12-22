@@ -50,4 +50,6 @@ selection. Right-drag and Ctrl were added to the mock-up.
 
 ## Status
 
-Open; decisions made, mock-up updated; waiting for the go-ahead to build.
+Open; built in 3.9.0 (see
+[handover 130](../handover/130-i22-free-hand-fog-areas-2026-12-22.md));
+waiting for the user's acceptance.

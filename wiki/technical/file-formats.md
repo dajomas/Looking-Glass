@@ -99,7 +99,7 @@ Markdown characters in names escaped, followed by the note unchanged.
 | `background.png` | The blank screen background, present exactly when `campaign.background` is `true` |
 
 Portable tables cover maps, walls, wall types, wall sources (raw bytes in
-base64), fog operations and snapshots, runtime door and passage states, map
+base64), fog operations (with eraser strokes) and snapshots, free-hand areas, runtime door and passage states, map
 passages, room notes, the imported library, retained notes and double-reveal
 data. Accounts, sessions, viewer assignments, checkpoints and travel records are
 never included; author references are cleared. Restoring replaces the target
@@ -117,10 +117,11 @@ inspection or restore names the reason, for a column mismatch the table and
 columns. No SQL from the
 archive is executed and no path from the archive is extracted. Ids, file names
 and passage destinations are remapped. Backups of the current schema are
-accepted, as are backups from schema steps 15 to 25, which are converted while
+accepted, as are backups from schema steps 15 to 26, which are converted while
 reading (before step 19 they never carry a background, and restoring one removes the
 target's background; before step 20 they carry no Scrying Glass link; before
 step 23 their maps restore with labyrinth mode off; before step 24 the campaign
 restores as one party and every fog step is for everyone; before step 25 every
-party is on the shared screen's map). Backups hold no scribe steps (in the fog
+party is on the shared screen's map; before step 27 a map has no free-hand areas and no
+strokes). Backups hold no scribe steps (in the fog
 history or the last-shown fog), because players are not part of a backup.

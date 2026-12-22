@@ -39,7 +39,7 @@ def test_passage_visibility_and_binding_targets(count):
                    "transition-viewer-markers", "transition-viewer-labels"]:
         assert target in page.by_id
 
-@pytest.mark.parametrize("count, expected", [(1, 7), (2, 8)])
+@pytest.mark.parametrize("count, expected", [(1, 8), (2, 9)])
 def test_every_help_disclosure_starts_closed_and_independent(count, expected):
     _, page = render(count)
     main = [d for d in page.details if d.get("class") == "help-topic"]

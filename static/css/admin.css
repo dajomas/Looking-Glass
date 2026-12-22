@@ -350,3 +350,14 @@ body.fog-editor-page .sidebar > .editor-load #map-load-error:not([hidden]) { pos
 @media (max-width: 860px) {
   body.fog-editor-page main.editor > .viewport { order: 0; }
 }
+
+/* I22: free-hand fog areas (Eraser menu) */
+
+#freehand-overlay[hidden], #freehand-cursor[hidden] { display: none !important; }
+#freehand-preview { opacity: 0.5; }
+
+#freehand-cursor { position: absolute; pointer-events: none; z-index: 3; box-sizing: border-box;
+  border: 2px solid #22d3ee; box-shadow: 0 0 0 1px #0009; }
+#freehand-cursor.circle { border-radius: 50%; }
+#eraser-panel .eraser-group { display: flex; flex-direction: column; gap: 6px; }
+#freehand-mark[aria-pressed="true"] { background: #d8b25a; color: #1b1608; }

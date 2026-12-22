@@ -6,6 +6,8 @@ three colour slots. Fog steps carry the party they belong to (None: everyone);
 party copies another's knowledge or absorbs it (see ``FogEngine.replay``).
 Callers own transactions.
 """
+from . import freehand
+
 MAX_PARTIES = 3
 SLOT_COLOURS = {1: "#f5a524", 2: "#22c3e6", 3: "#8bd450"}   # amber, cyan, lime
 NAME_LIMIT = 40
@@ -21,6 +23,16 @@ def valid_step(row, scribes=True):
         return False
     if op in ("split", "merge"):
         return party is not None and (op == "split" or source is not None)
+    # I22: a stroke step carries a valid stroke, and only a stroke step carries one.
+    stroke = row.get("stroke")
+    if (op in ("erase", "paint")) != (stroke is not None):
+        return False
+    if stroke is not None:
+        try:
+            if freehand.parse(stroke) != stroke:
+                return False
+        except (ValueError, TypeError):
+            return False
     return op == "scribe" or source is None
 
 

@@ -6,7 +6,7 @@ def normalize_backup(data):
     """Normalize only recognized legacy documents parsed privately from JSON."""
     if (not isinstance(data, dict) or data.get("format") != "looking-glass-campaign"
             or type(data.get("version")) is not int or data["version"] != 1
-            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26)):
+            or type(data.get("schema")) is not int or data["schema"] not in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27)):
         raise ValueError("Unsupported backup format or database schema")
     campaign = data.get("campaign")
     if not isinstance(campaign, dict):
@@ -66,6 +66,15 @@ def normalize_backup(data):
             row.update(party=None, source=None)
     elif "parties" not in campaign:
         raise ValueError("Missing backup parties")
+    if data["schema"] < 27:
+        # Free-hand fog areas start at schema 27 (I22).
+        if "map_freehand_areas" in tables:
+            raise ValueError("Unexpected free-hand areas in a legacy backup")
+        tables["map_freehand_areas"] = []
+        for row in tables.get("fog_ops") or []:
+            if not isinstance(row, dict) or "stroke" in row or row.get("op") in ("erase", "paint"):
+                raise ValueError("Unexpected stroke in a legacy backup")
+            row["stroke"] = None
     if data["schema"] < 26:
         # Scribes start at schema 26 (I18 step 3); backups never hold scribe steps.
         for row in tables.get("fog_ops") or []:

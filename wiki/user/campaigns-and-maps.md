@@ -170,7 +170,7 @@ wrong place.
 
 A clean copy keeps the artwork (as separate files), alignment, walls, door and
 portal design, passage endpoints, appearance settings, boundary settings,
-room names and notes, retained notes and the imported note library. A campaign
+free-hand areas, room names and notes, retained notes and the imported note library. A campaign
 copy also keeps the map order, description, saved wall sources and the
 blank screen background.
 

@@ -99,7 +99,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I18. Split party: up to 3 parties with their own fog, windows, screens and maps](docs/todo/026-split-party-2026-12-20.md) — open; design agreed 2026-12-20; step 1 (parties in fog and labyrinth) built in 3.4.0–3.5.0 and accepted; step 2 (party maps and screens) built in 3.6.0–3.6.5 and accepted ([handover 127](docs/handover/127-i18-split-party-step-2-2026-12-21.md)) ([handover 126](docs/handover/126-i18-split-party-step-1-2026-12-20.md)); step 3 (scribes) built in 3.7.0–3.7.3 and accepted ([handover 128](docs/handover/128-i18-scribes-2026-12-21.md)); step 4 (route trail) shelved as I21
 - [I19. Top menu that opens options in the left-hand panel (panel hidden when nothing is open); mock-up first](docs/todo/027-top-menu-redesign-2026-12-20.md) — closed: built in 3.8.0 and accepted ([handover 129](docs/handover/129-i19-top-menu-2026-12-21.md))
 - [I21. Route trail for the split party (I18 step 4)](docs/todo/028-split-party-route-trail-2026-12-21.md) — shelved
-- [I22. Free-hand fog areas cleared with an eraser (menu item right of Fog); mock-up first](docs/todo/029-free-hand-fog-areas-2026-12-22.md) — open; decisions made 2026-12-22, waiting for the go-ahead
+- [I22. Free-hand fog areas cleared with an eraser (menu item right of Fog); mock-up first](docs/todo/029-free-hand-fog-areas-2026-12-22.md) — open; built in 3.9.0 ([handover 130](docs/handover/130-i22-free-hand-fog-areas-2026-12-22.md)), waiting for acceptance
 - [I23. Free-hand wall drawing besides point-to-point walls](docs/todo/030-free-hand-wall-drawing-2026-12-22.md) — open
 
 ## Preservation

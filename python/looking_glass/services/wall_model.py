@@ -33,13 +33,14 @@ class Calibration:
 
 @dataclass(slots=True, frozen=True)
 class FogOp:
-    op: str                 # reveal | hide | reveal_all | hide_all | split | merge | scribe
+    op: str                 # reveal | hide | reveal_all | hide_all | split | merge | scribe | erase | paint
     x: float | None = None  # image coordinates
     y: float | None = None
     party: int | None = None   # I18: the party it belongs to; None: everyone
     source: int | None = None  # split: the party it copies (None: the group); merge: the party it absorbs;
                                # scribe: the party the scribe was with before (None: none)
     scribe: int | None = None  # scribe (I18 step 3): the player (user id) who now keeps notes with ``party``
+    stroke: str | None = None  # erase/paint (I22): the stroke as JSON (services.freehand)
 
 
 class FogOps(list):
@@ -53,8 +54,9 @@ class FogOps(list):
     group, as before parties existed.
     """
 
-    def __init__(self, ops=(), labyrinth=None, party_sizes=None, view=None, scribes=None):
+    def __init__(self, ops=(), labyrinth=None, party_sizes=None, view=None, scribes=None, freehand=()):
         super().__init__(ops)
+        self.freehand = tuple(freehand)   # I22: a point in each free-hand area
         self.labyrinth = labyrinth
         self.party_sizes = dict(party_sizes or {})
         self.view = view
@@ -62,11 +64,11 @@ class FogOps(list):
 
     def with_view(self, view):
         """The same history replayed for another view."""
-        return FogOps(self, self.labyrinth, self.party_sizes, view, self.scribes)
+        return FogOps(self, self.labyrinth, self.party_sizes, view, self.scribes, self.freehand)
 
     def with_labyrinth(self, size):
         """The same history and view with another labyrinth window (None: a plain replay)."""
-        return FogOps(self, size, self.party_sizes, self.view, self.scribes)
+        return FogOps(self, size, self.party_sizes, self.view, self.scribes, self.freehand)
 
     def view_key(self) -> str:
         """Part of every fog cache key: two views of the same history differ."""

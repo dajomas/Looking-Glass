@@ -4,6 +4,11 @@
 def strip_newer(data, schema):
     """Remove what schema steps after ``schema`` added, in place; returns ``data``."""
     tables = data["tables"]
+    if schema < 27:   # I22 free-hand fog areas
+        tables.pop("map_freehand_areas", None)
+        tables["fog_ops"] = [r for r in tables.get("fog_ops", []) if r.get("op") not in ("erase", "paint")]
+        for row in tables["fog_ops"]:
+            row.pop("stroke", None)
     if schema < 23:   # I16 labyrinth mode
         for row in tables["maps"]:
             for key in ("labyrinth_enabled", "labyrinth_size", "labyrinth_explored"):

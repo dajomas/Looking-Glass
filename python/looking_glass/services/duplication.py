@@ -3,7 +3,8 @@ import uuid
 from . import images, scrying_glass_connection
 from ..repositories import campaigns
 
-AUTHORED = ("walls", "map_wall_type_settings", "room_notes", "imported_room_notes", "room_note_archives", "map_transitions", "double_reveal_maps", "double_reveal_rooms")
+AUTHORED = ("walls", "map_wall_type_settings", "room_notes", "imported_room_notes", "room_note_archives", "map_transitions", "double_reveal_maps", "double_reveal_rooms",
+            "map_freehand_areas")
 
 
 def _insert(conn, table, row):

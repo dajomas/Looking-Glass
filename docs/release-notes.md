@@ -10,6 +10,27 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.9.0 — 2026-12-22
+
+### Added
+
+- I22: **free-hand fog areas**, cleared with an eraser.
+  - A new **Eraser** menu item, right of Fog. **Mark areas** turns areas
+    between walls into free-hand areas (and back); they are hatched on the DM
+    map while the Eraser panel is open.
+  - Left-drag in a free-hand area rubs the fog away (or paints it back, with
+    **Paint fog back** selected); right-drag uses the other brush; a click
+    makes one dab. The eraser is a circle or a square, 4 to 400 map pixels,
+    and never reaches past the area's walls.
+  - Players see a stroke when the mouse is released, or as you draw with
+    Ctrl held. Undo takes back one stroke. **Cover free-hand areas again**
+    paints over all of them.
+  - A free-hand area counts as one area in labyrinth mode, and what was
+    erased in it is remembered when it is hidden or leaves the window. While
+    the party is split, each party has its own erased parts.
+  - Backups, checkpoints, the last-shown fog and map copies keep free-hand
+    areas and strokes. Backups from before this version still restore.
+
 ## 3.8.0 — 2026-12-21
 
 ### Changed

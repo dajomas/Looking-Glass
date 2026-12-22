@@ -134,6 +134,33 @@
     </details>
   </div>
 
+  <div class="side-block">
+    <!-- I22: free-hand fog areas, cleared with the eraser (freehand_fog.js) -->
+    <details id="eraser-panel" class="sidebar-panel" name="fog-editor-panels">
+      <summary>Eraser</summary>
+      <div class="panel-content">
+    <p class="small">Free-hand areas keep old-fashioned fog: drag over them to rub the fog away. Other areas still uncover with one click.</p>
+    <fieldset class="eraser-group"><legend>Free-hand areas</legend>
+      <button id="freehand-mark" type="button" aria-pressed="false">Mark areas</button>
+      <p id="freehand-mark-hint" class="small muted">Hatched areas use the eraser. Mark areas to change which.</p>
+    </fieldset>
+    <div class="segmented" role="radiogroup" aria-label="Brush">
+      <label><input type="radio" name="eraser-brush" value="erase" checked><span>Erase fog</span></label>
+      <label><input type="radio" name="eraser-brush" value="paint"><span>Paint fog back</span></label>
+    </div>
+    <div class="segmented" role="radiogroup" aria-label="Eraser shape">
+      <label><input type="radio" name="eraser-shape" value="circle" checked><span>Circle</span></label>
+      <label><input type="radio" name="eraser-shape" value="square"><span>Square</span></label>
+    </div>
+    <label class="range">Eraser size: <output id="eraser-size-value" for="eraser-size">60 px</output>
+      <input id="eraser-size" type="range" min="4" max="400" step="2" value="60">
+    </label>
+    <p class="small muted">Left drag: the brush above. Right drag: the other one. Players see a stroke when you let go; hold Ctrl while dragging to show it as you draw. Undo removes one stroke.</p>
+    <button id="freehand-cover" type="button">Cover free-hand areas again</button>
+      </div>
+    </details>
+  </div>
+
   {% include "partials/_double_reveal.html" %}
 
   <div class="side-block" id="map-passages-section"{% if siblings|length <= 1 %} hidden{% endif %}><details id="map-passages-panel" class="sidebar-panel" name="fog-editor-panels"><summary>Map passages</summary><div class="panel-content">
@@ -254,6 +281,9 @@
   <div class="stage" id="stage">
     <img id="map-img" alt="{{ map.name }}" draggable="false">
     <canvas id="fog-canvas"></canvas>
+    <img id="freehand-overlay" alt="" draggable="false" hidden>
+    <canvas id="freehand-preview"></canvas>
+    <div id="freehand-cursor" aria-hidden="true" hidden></div>
     <img id="room-name-overlay" alt="" draggable="false" hidden>
     <img id="room-edit-overlay" alt="" draggable="false" hidden>
     <div id="double-fog-markers" aria-hidden="true" hidden></div>
@@ -389,7 +419,8 @@
 <script src="/static/js/double_reveal.js?v=labyrinth-1"></script>
 <script src="/static/js/admin_wall_renderer.js?v=wall-render-split-1"></script>
 <script src="/static/js/party_bar.js?v=party-5"></script>
-<script src="/static/js/admin_map_editor.js?v=top-menu-1"></script>
+<script src="/static/js/freehand_fog.js?v=freehand-1"></script>
+<script src="/static/js/admin_map_editor.js?v=freehand-1"></script>
 <script src="/static/js/wall_source_library.js?v=empty-source-8"></script>
 <script src="/static/js/sidebar_sections.js?v=top-menu-1"></script>
 {% endblock %}

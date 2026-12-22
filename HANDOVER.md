@@ -188,3 +188,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [I18 step 2: party maps and party screens, version 3.6.0 (2026-12-21)](docs/handover/127-i18-split-party-step-2-2026-12-21.md)
 - [I18 step 3: scribes, version 3.7.0 (2026-12-21)](docs/handover/128-i18-scribes-2026-12-21.md)
 - [I19: top menu instead of the left-hand panel, version 3.8.0 (2026-12-21)](docs/handover/129-i19-top-menu-2026-12-21.md)
+- [I22: free-hand fog areas with an eraser, version 3.9.0 (2026-12-22)](docs/handover/130-i22-free-hand-fog-areas-2026-12-22.md)
