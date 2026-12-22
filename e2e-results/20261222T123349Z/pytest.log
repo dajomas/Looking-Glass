@@ -1,0 +1,81 @@
+........................................F.....................           [100%]
+=================================== FAILURES ===================================
+________________ test_free_hand_area_with_the_eraser[chromium] _________________
+
+server = <conftest.Server object at 0x70ca61493770>
+actors = <function actors.<locals>.page at 0x70ca603bfed0>
+
+    def test_free_hand_area_with_the_eraser(server, actors):
+        table = Table(server, actors)
+        dm, player, name = table.dm, table.player, table.map_name
+        eraser = Eraser(dm)
+        dm.fog("reveal", 100)                                     # the party is in the left room
+        player.expect_pixels(name, [((100, 100), RED), ((300, 100), BLACK)])
+    
+        # Mark the right room: it stays covered, and the party is not in it.
+        result = eraser.mark(300, 100)
+        assert result["marked"] is True and result["freehand_state"]["any"] is False
+        player.expect_pixels(name, [((100, 100), RED), ((300, 100), BLACK)])
+    
+        # Entering it opens the Eraser menu by itself; a plain reveal uncovers nothing there.
+        dm.fog("reveal", 300)
+        expect(dm.page.locator("#eraser-panel")).to_have_js_property("open", True)
+        player.expect_pixels(name, [((300, 100), BLACK), ((255, 60), BLACK)])
+    
+        # A left drag erases along its path only (it starts near the wall at x=200).
+        eraser.size(40)
+        result = eraser.drag([(215, 60), (290, 60)])
+        assert result["freehand_state"]["active"] is not None
+        player.expect_pixels(name, [((255, 60), RED), ((290, 60), RED), ((255, 140), BLACK), ((360, 160), BLACK)])
+    
+        # A right drag uses the other brush: paint the fog back; Undo takes back that one stroke.
+        eraser.drag([(240, 60), (270, 60)], button="right")
+>       player.expect_pixels(name, [((255, 60), BLACK), ((290, 60), RED)])
+
+e2e/test_freehand.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+e2e/support.py:242: in expect_pixels
+    self.page.wait_for_function("""({name, points, width, height, tolerance}) => {
+.venv-e2e/lib64/python3.14/site-packages/playwright/sync_api/_generated.py:21268: in wait_for_function
+    self._sync(
+.venv-e2e/lib64/python3.14/site-packages/playwright/_impl/page.py:1609: in wait_for_function
+    return await self._main_frame.wait_for_function(
+.venv-e2e/lib64/python3.14/site-packages/playwright/_impl/frame.py:1209: in wait_for_function
+    result = await self._channel.waitForFunction(
+.venv-e2e/lib64/python3.14/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv-e2e/lib64/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv-e2e/lib64/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x70ca60921b80>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x70ca6041e770>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 15000ms exceeded.
+
+.venv-e2e/lib64/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+=============================== warnings summary ===============================
+test_campaign_features.py::test_passage_travel_switches_the_player_to_the_destination_map[chromium]
+  /mnt/d/git/Looking-Glass/.venv-e2e/lib64/python3.14/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Session-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'base_url' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- Generated html report: file:///mnt/d/git/Looking-Glass/e2e-results/20261222T123349Z/report.html -
+=========================== short test summary info ============================
+FAILED e2e/test_freehand.py::test_free_hand_area_with_the_eraser[chromium] - ...
+1 failed, 61 passed, 1 warning in 356.04s (0:05:56)
