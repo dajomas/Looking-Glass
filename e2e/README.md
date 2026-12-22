@@ -21,4 +21,5 @@ results and environment variables.
 | `test_journeys.py` | Journeys: login, first-login password change, fog, wall drag, account, revocation |
 | `test_campaign_features.py` | Passage travel, server restart, backup/restore, room notes, admin role, image formats (WebP, JPEG, PNG) |
 | `test_table_play.py` | Locked and plain doors, map switching with Restore/Reset, checkpoints, two players, DM-controlled zoom |
+| `test_freehand.py` | Free-hand fog areas: mark an area, the Eraser menu opening on entry, erase and paint strokes, Undo, Ctrl live strokes on the player screen, Uncover entire area and Cover current area |
 | `test_prep_tools.py` | Wall tools and UVTT round trip, Markdown notes import, campaign copy, sync panel, login lockout, readiness check, search, secret passage override |
