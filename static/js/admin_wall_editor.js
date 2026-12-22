@@ -88,6 +88,21 @@
       background.setAttribute("width",box.width+2*padX);background.setAttribute("height",box.height+2*padY);
       background.setAttribute("rx",3/pz.scale);background.setAttribute("ry",3/pz.scale);
     }
+    if (sketch) {   // I23: the line as drawn (dashed) and the walls it becomes
+      const raw = document.createElementNS(svg.namespaceURI, "polyline");
+      raw.setAttribute("points", sketch.points.map((p) => p.join(",")).join(" "));
+      raw.setAttribute("class", "freehand-raw"); raw.style.strokeWidth = `${1.5 / pz.scale}px`;
+      raw.style.strokeDasharray = `${4 / pz.scale} ${4 / pz.scale}`;
+      svg.appendChild(raw);
+      for (const [x1, y1, x2, y2] of sketch.result?.walls || []) {
+        const line = document.createElementNS(svg.namespaceURI, "path");
+        line.setAttribute("d", `M${x1} ${y1}L${x2} ${y2}`); line.setAttribute("class", "freehand-preview");
+        line.style.strokeWidth = `${baseWidth * 1.5}px`; svg.appendChild(line);
+        const dot = document.createElementNS(svg.namespaceURI, "circle");
+        dot.setAttribute("cx", x1); dot.setAttribute("cy", y1); dot.setAttribute("r", 3.5 / pz.scale);
+        dot.setAttribute("class", "freehand-corner"); svg.appendChild(dot);
+      }
+    }
     if (start) {
       const circle = document.createElementNS(svg.namespaceURI, "circle");
       circle.setAttribute("cx", start.x); circle.setAttribute("cy", start.y);
@@ -167,10 +182,52 @@
     }
     return [pick];
   }
+  // I23: a free-hand line, previewed while drawing and added as one Undo step on release.
+  let sketch = null;   // {points, result} while drawing
+  const freehandResult = (points) => LGFreehandWalls.build(points, {
+    detail: Number($("freehand-detail").value) || 6, close: $("freehand-close").checked,
+    closeWithin: 12 / pz.scale, snap: (px, py) => { const p = snapped(px, py); return [p.x, p.y]; },
+  });
+  function freehandStart(x, y) {
+    const kind = $("wall-kind").value;
+    if (!LGFreehandWalls.KINDS.has(kind)) { status("Doors and portals can't be drawn free-hand: choose another wall type.", true); return null; }
+    const first = imagePoint(x, y);
+    sketch = {points: [[first.x, first.y]], result: null};
+    const add = (px, py) => {
+      const p = imagePoint(px, py), last = sketch.points[sketch.points.length - 1];
+      if (Math.hypot(p.x - last[0], p.y - last[1]) * pz.scale < 2) return;   // every 2 screen px
+      sketch.points.push([p.x, p.y]);
+      sketch.result = freehandResult(sketch.points);
+    };
+    const handler = {
+      cancelMessage: "Free-hand line cancelled.",
+      move(px, py) {
+        add(px, py); render();
+        status(`Drawing: ${sketch.result?.walls.length || 0} walls${sketch.result?.closed ? " (closed shape)" : ""}; release to add them, Escape cancels.`);
+      },
+      end(px, py) {
+        add(px, py);
+        const result = freehandResult(sketch.points);
+        dragging = null; sketch = null;
+        if (!result.walls.length) { render(); status("Too short: no walls added."); return; }
+        const before = structuredClone(walls);
+        const after = before.concat(result.walls.map((w) => [...w, kind, kind !== "ethereal"]));
+        mutate({ batch: true, before, after });
+        status(`Added ${result.walls.length} wall${result.walls.length === 1 ? "" : "s"}${result.closed ? " (closed shape)" : ""} as one Undo step. Save applies the walls; Download does not.`);
+      },
+      cancel() {
+        if (dragging !== handler) return;
+        dragging = null; sketch = null; render();
+      },
+    };
+    dragging = handler;
+    return handler;
+  }
   function onDragStart(x, y, event) {
     if (busy || dragging || editDialog.open || $("portal-dialog").open || !state) return null;
     // Left mouse/pen only: Ctrl-click edits, and one-finger touch keeps panning.
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.pointerType === "touch") return null;
+    if ($("wall-tool").value === "freehand") return freehandStart(x, y);
     const ends = endpointsNear(x, y, event.altKey);
     if (!ends.length) return null;
     const before = structuredClone(walls), moving = new Set(ends.map(([i, end]) => `${i}:${end}`));
@@ -206,6 +263,7 @@
   }
   vp.addEventListener("pointermove", (event) => {
     if (event.buttons || !state || dragging || event.pointerType === "touch") return;
+    if ($("wall-tool").value === "freehand") { vp.classList.remove("endpoint-hover"); return; }
     const pt = pz.toImage(event.clientX, event.clientY);
     vp.classList.toggle("endpoint-hover", !event.ctrlKey && endpointsNear(pt.x, pt.y, true).length > 0);
   });
@@ -220,6 +278,7 @@
       return;
     }
     const tool = $("wall-tool").value, kind = $("wall-kind").value;
+    if (tool === "freehand") { status("Drag on the map to draw a wall line."); return; }
     if (tool === "add") {
       const pt = snapped(x, y);
       if (!start) { start = pt; render(); status("Choose the end of the segment; Escape cancels."); return; }
@@ -348,7 +407,20 @@
   });
   $("wall-undo").onclick = () => { if (busy || dragging || !undo.length) return; const c = undo.pop(); apply(c, false); redo.push(c); start = null; render(); };
   $("wall-redo").onclick = () => { if (busy || dragging || !redo.length) return; const c = redo.pop(); apply(c, true); undo.push(c); start = null; render(); };
-  $("wall-tool").onchange = $("wall-kind").onchange = () => { start = null; render(); };
+  // I23: the free-hand options show with the tool; it draws no doors or portals.
+  function syncTool() {
+    const free = $("wall-tool").value === "freehand";
+    $("freehand-options").hidden = !free;
+    for (const option of $("wall-kind").options) option.disabled = free && !LGFreehandWalls.KINDS.has(option.value);
+    if (free && !LGFreehandWalls.KINDS.has($("wall-kind").value)) {
+      $("wall-kind").value = "wall";
+      status("Draw free-hand: doors and portals can't be drawn free-hand, so the wall type is Normal wall.");
+    }
+    vp.classList.toggle("freehand-tool", free);
+  }
+  $("freehand-detail").oninput = () => { $("freehand-detail-value").textContent = `${$("freehand-detail").value} px`; };
+  $("wall-tool").onchange = $("wall-kind").onchange = () => { start = null; syncTool(); render(); };
+  syncTool();
   $("wall-reload").onclick = () => { if (dirty() && !confirm("Discard unsaved wall edits and reload? Download first to keep a copy.")) return; run(load); };
   $("wall-retry").onclick = () => run(load);
   $("wall-zoom-in").onclick = () => pz.zoomCenter(1.25); $("wall-zoom-out").onclick = () => pz.zoomCenter(0.8); $("wall-fit").onclick = () => pz.fit();
@@ -356,7 +428,8 @@
   window.addEventListener("keydown", (e) => {
     if (editDialog.open || $("portal-dialog").open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (dragging) {
-      if (e.key === "Escape" && pz.cancelDrag()) status("Endpoint move cancelled.");
+      const message = dragging.cancelMessage || "Endpoint move cancelled.";
+      if (e.key === "Escape" && pz.cancelDrag()) status(message);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") e.preventDefault();
       return;
     }

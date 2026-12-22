@@ -100,7 +100,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I19. Top menu that opens options in the left-hand panel (panel hidden when nothing is open); mock-up first](docs/todo/027-top-menu-redesign-2026-12-20.md) — closed: built in 3.8.0 and accepted ([handover 129](docs/handover/129-i19-top-menu-2026-12-21.md))
 - [I21. Route trail for the split party (I18 step 4)](docs/todo/028-split-party-route-trail-2026-12-21.md) — shelved
 - [I22. Free-hand fog areas cleared with an eraser (menu item right of Fog); mock-up first](docs/todo/029-free-hand-fog-areas-2026-12-22.md) — closed; built in 3.9.0 ([handover 130](docs/handover/130-i22-free-hand-fog-areas-2026-12-22.md)), feedback handled in 3.10.0 ([handover 131](docs/handover/131-i22-feedback-2026-12-22.md)) 3.11.0 ([handover 132](docs/handover/132-i22-live-strokes-and-cover-area-2026-12-22.md)) and 3.11.1 ([handover 133](docs/handover/133-i22-player-image-and-wall-lines-2026-12-22.md)); accepted 2026-12-22
-- [I23. Free-hand wall drawing besides point-to-point walls](docs/todo/030-free-hand-wall-drawing-2026-12-22.md) — open
+- [I23. Free-hand wall drawing besides point-to-point walls](docs/todo/030-free-hand-wall-drawing-2026-12-22.md) — open; built in 3.12.0 ([handover 134](docs/handover/134-i23-free-hand-walls-2026-12-22.md)), waiting for acceptance
 - [I24. Party 1 marker colour too close to the double-reveal marker](docs/todo/031-party-marker-colours-2026-12-22.md) — closed; built in 3.10.1 (coral, lavender, lime), accepted 2026-12-22
 
 ## Preservation

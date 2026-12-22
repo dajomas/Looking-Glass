@@ -63,3 +63,15 @@
   font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   font-weight: 600;
 }
+
+/* I23: free-hand walls */
+.freehand-options { border: 1px solid var(--accent, #d8b25a); border-radius: 8px; padding: .6rem .75rem; margin: 0; display: flex; flex-direction: column; gap: .45rem; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.freehand-options .freehand-detail-label { display: block; }
+.freehand-options input[type=range] { width: 100%; margin: 0; }
+.freehand-options[hidden] { display: none; }
+.freehand-options legend { padding: 0 .3rem; color: var(--accent, #d8b25a); font-weight: 600; }
+.freehand-options .freehand-scale { display: flex; justify-content: space-between; margin: 0; }
+#wall-viewport.freehand-tool { cursor: crosshair; }
+#wall-overlay .freehand-raw { fill: none; stroke: #ffffffcc; }
+#wall-overlay .freehand-preview { stroke: #d8b25a; }
+#wall-overlay .freehand-corner { fill: #d8b25a; stroke: #111; stroke-width: 1; vector-effect: non-scaling-stroke; }

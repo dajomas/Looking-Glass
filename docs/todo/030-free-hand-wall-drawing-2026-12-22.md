@@ -39,10 +39,11 @@ with straight wall segments.
 3. The drawn walls are ordinary walls.
 4. All wall types except doors and portals (normal wall, window / terrain,
    invisible, ethereal).
-5. Open: the user asked what "also in the fog editor during play" means (see
-   the answer in the chat of 2026-12-22).
+5. Wall editor only (not in the fog editor during play).
 6. No wall eraser: walls are removed with the existing Remove wall tool.
 
 ## Status
 
-Open; decisions 1–4 and 6 made; 5 explained, waiting for the answer.
+Open; built in 3.12.0 (see
+[handover 134](../handover/134-i23-free-hand-walls-2026-12-22.md)); waiting for
+the user's acceptance.

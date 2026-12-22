@@ -76,7 +76,8 @@ WebP, JPEG and PNG player images; locked and plain doors; map switching with
 Restore and Reset; checkpoints; two players; DM-controlled zoom; wall editor
 round trips through UVTT; Markdown note import; campaign copies; the
 synchronization panel; login lockout; the readiness check; search; free-hand fog
-areas with the eraser (including live Ctrl strokes); and secret
+areas with the eraser (including live Ctrl strokes); a free-hand wall splitting
+a room; and secret
 passage approval.
 
 Results go to `e2e-results/<UTC timestamp>/`: `summary.md`, `junit.xml`,

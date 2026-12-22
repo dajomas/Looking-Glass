@@ -202,3 +202,29 @@ def test_secret_passage_needing_approval_requires_the_dm_override(table):
     page.locator("#tr-confirm").click()
     page.wait_for_url(re.compile(rf"/maps/{upper_id}\b"))
     player.expect_pixels(upper, [((150, 150), BLUE), ((300, 100), BLACK)])
+
+
+def test_free_hand_wall_splits_a_room_for_the_players(table):
+    """I23: a wall drawn free-hand in the wall editor becomes ordinary walls that split areas."""
+    dm, player, page = table.dm, table.player, table.dm.page
+    page.goto(f"{table.server.admin}/maps/{table.mid}/walls")
+    expect(page.locator("#wall-tool")).to_be_enabled()
+    page.select_option("#wall-tool", "freehand")
+    expect(page.locator("#freehand-options")).to_be_visible()
+    # A slightly wobbly line across the right room, from the divider to the outer wall.
+    line = [(197 + i * 10, 100 + (3 if i % 2 else -3)) for i in range(0, 20)] + [(393, 100)]
+    to_screen = lambda x, y: page.locator("#wall-overlay").evaluate(TO_SCREEN, [x, y])
+    page.mouse.move(*to_screen(*line[0])); page.mouse.down()
+    for x, y in line[1:]:
+        page.mouse.move(*to_screen(x, y), steps=3)
+    page.mouse.up()
+    expect(page.locator("#wall-status")).to_contain_text("as one Undo step")
+    page.locator("#wall-save").click()
+    expect(page.locator("#wall-status")).to_contain_text("Saved")
+    saved = dm.api("GET", f"/api/maps/{table.mid}/wall-editor")["walls"]
+    drawn = [w for w in saved if abs(w[1] - 100) <= 8 and abs(w[3] - 100) <= 8]   # the room's walls are at y 10 and 190
+    assert len(saved) == 5 + len(drawn) and drawn and all(w[4] == "wall" for w in drawn), saved
+
+    dm.open_map(table.mid)
+    dm.fog("reveal", 300, 50)
+    player.expect_pixels(table.map_name, [((300, 50), RED), ((300, 150), BLACK), ((100, 100), BLACK)])

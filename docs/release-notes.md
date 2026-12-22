@@ -10,6 +10,16 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.12.0 — 2026-12-22
+
+### Added
+
+- I23: **Draw free-hand** in the wall editor. Drag to draw a wall line; it
+  becomes straight walls that follow it within the **Detail** setting (1–20
+  px), added as one Undo step. The ends join nearby wall ends, and a line
+  ending near its start closes the shape. All wall types except doors and
+  portals; afterwards they are ordinary walls.
+
 ## 3.11.2 — 2026-12-22
 
 ### Fixed
