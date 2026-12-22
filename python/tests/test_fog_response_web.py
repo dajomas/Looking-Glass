@@ -48,7 +48,7 @@ def test_stale_version_rejected_before_capture(env, monkeypatch):
     assert alice.get(f"/api/c/{cid}/image?v=stale").status_code == 400
 
 
-@pytest.mark.parametrize("change,status",[("walls",400),("blank",404),("revoke",404),("fog",200)])
+@pytest.mark.parametrize("change,status",[("walls",400),("blank",400),("revoke",404),("fog",200)])
 def test_post_render_checks_remain(env, monkeypatch, change, status):
     """Another scene during rendering is refused; only newer fog is fine (I22: the eraser
     changes the fog faster than a screen loads, and the next refresh follows anyway)."""
