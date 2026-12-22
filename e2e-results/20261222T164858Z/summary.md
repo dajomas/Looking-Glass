@@ -1,9 +1,9 @@
-# E2E results 20261222T163306Z
+# E2E results 20261222T164858Z
 
-- Commit tested: `e5f508dcc3ac9541c5c7bee3897de69c07c41341`
-- pytest exit status: 1
-- Total: 64; passed 63, failed 0, errors 1, skipped 0
+- Commit tested: `1b840de502a31f6a44f76dc50b6ad0513fe1fde2`
+- pytest exit status: 0
+- Total: 64; passed 64, failed 0, errors 0, skipped 0
 - chromium: passed 32
-- firefox: error 1, passed 31
+- firefox: passed 32
 
 Files: `junit.xml`, `report.html`, `pytest.log`, `server.log` (and `<format>-server.log`); screenshots, traces, console and server-log extracts for failed tests under `failures/`.
