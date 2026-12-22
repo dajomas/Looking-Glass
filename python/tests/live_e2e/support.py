@@ -89,8 +89,15 @@ class Session:
         panel = self.dm.locator("#fog-panel")
         panel.evaluate("el => el.open = true")
         self.dm.locator(f'input[name="mode"][value="{action}"]').check()
-        panel.evaluate("el => el.open = false")    # I19: an open section lies over the map's left side
-        rect = self.dm.locator("#map-img").bounding_box()
+        panel.evaluate("el => el.open = false")    # I19: close the section; the map then refits its space
+        self.dm.wait_for_timeout(150)
+        last = None
+        for _ in range(40):                         # wait until the map stops moving
+            rect = self.dm.locator("#map-img").bounding_box()
+            if rect == last:
+                break
+            last = rect
+            self.dm.wait_for_timeout(100)
         with self.dm.expect_response(lambda response: response.url.split('?')[0].endswith(
                 f"/api/maps/{self.mid}/{action}") and response.request.method == "POST") as pending:
             self.dm.mouse.click(rect["x"] + rect["width"]*x/400,

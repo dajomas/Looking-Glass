@@ -344,6 +344,15 @@ body.fog-editor-page #editor-help > .panel-content { background: var(--help-back
 body.fog-editor-page .sidebar > .editor-load #map-load-error:not([hidden]) { position: absolute; left: 50%; top: calc(var(--menubar-h, 3rem) + 1rem);
   transform: translateX(-50%); z-index: 31; max-width: min(40rem, 90%); margin: 0; padding: .6rem 1rem;
   background: var(--surface); border: 1px solid var(--err); border-radius: var(--radius); }
+/* An open section takes a column left of the map, so the map fits between it and Room notes
+   (wide screens; narrower ones keep it over the map). */
+@media (min-width: 1001px) {
+  body.fog-editor-page main.editor.menu-panel-open { grid-template-columns: 330px minmax(0,1fr) 340px; }
+  body.fog-editor-page main.editor.menu-panel-open.room-panel-collapsed { grid-template-columns: 330px minmax(0,1fr) 48px; }
+  body.fog-editor-page main.editor.menu-panel-open > .viewport { grid-column: 2; }
+  body.fog-editor-page main.editor.menu-panel-open > .room-panel { grid-column: 3; }
+  body.fog-editor-page main.editor.menu-panel-open .sidebar .sidebar-panel > .panel-content { box-shadow: none; }
+}
 @media (max-width: 1000px) {
   body.fog-editor-page main.editor, body.fog-editor-page main.editor.room-panel-collapsed { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(60vh,1fr) auto; }
   body.fog-editor-page main.editor > .room-panel { grid-column: 1; grid-row: 3; }

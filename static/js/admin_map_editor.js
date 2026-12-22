@@ -52,6 +52,15 @@
   const pz = new PanZoom(vp, stage, { secondaryTap: true, onTap, onChange: updateWallWidth,
     onDragStart: (x, y, e) => freehand?.dragStart(x, y, e) || null });
   LGWallAppearance(MAP_ID, (width) => { wallWidth = width; updateWallWidth(); });
+  // The map fits its space again when that changes: a menu panel or Room notes opening or closing.
+  if (typeof ResizeObserver === "function") {
+    let size = null, timer = null;
+    new ResizeObserver(([entry]) => {
+      const {width, height} = entry.contentRect, next = `${Math.round(width)}x${Math.round(height)}`;
+      if (size === null || next === size) { size = next; return; }
+      size = next; clearTimeout(timer); timer = setTimeout(() => { if (state) pz.fit(); }, 80);
+    }).observe(vp);
+  }
   portalCycle = LGPortalCycle.mount({svg:$("portal-cycle-overlay"),slider:$("portal-cycle-seconds"),output:$("portal-cycle-value"),toggle:$("portal-cycle-enabled"),status:$("portal-cycle-status"),mapId:MAP_ID,
     view:()=>{if(!state)return null;const r=vp.getBoundingClientRect();return {x:pz.x,y:pz.y,scale:pz.scale,workScale:state.work_scale,width:r.width,height:r.height};}});
 

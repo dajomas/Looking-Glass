@@ -278,8 +278,11 @@ The menu bar starts with the campaign and the map switcher, followed by
 are **Reload map**, **Wall types** and **?** (help). **Map passages** only
 appears when the campaign has at least two maps.
 
-- Clicking a menu item opens its options in a panel on the left, over the map;
-  the map keeps its size and position. One panel is open at a time.
+- Clicking a menu item opens its options in a panel on the left. The map
+  moves over and fits between that panel and Room notes; it fits again when
+  the panel closes and when Room notes is folded in or out. One panel is open
+  at a time. On a narrow window (1000 pixels or less) the panel lies over the
+  map instead.
 - Clicking the item again, or the panel's **×**, closes it. With no panel open
   you see the whole map.
 - The open panel stays open when you switch to another map (with the map

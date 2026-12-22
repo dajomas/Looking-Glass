@@ -44,6 +44,6 @@ with straight wall segments.
 
 ## Status
 
-Open; built in 3.12.0 (see
-[handover 134](../handover/134-i23-free-hand-walls-2026-12-22.md)); waiting for
-the user's acceptance.
+Closed; built in 3.12.0 with a status line fix in 3.12.1 (see
+[handover 134](../handover/134-i23-free-hand-walls-2026-12-22.md)); accepted by
+the user on 2026-12-22.

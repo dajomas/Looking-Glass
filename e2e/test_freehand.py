@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 import pytest
 from playwright.sync_api import expect
 
-from support import BLACK, HEIGHT, RED, WIDTH, Table
+from support import BLACK, HEIGHT, RED, WIDTH, Table, settle_map
 
 pytestmark = pytest.mark.e2e
 
@@ -20,6 +20,7 @@ class Eraser:
         panel = self.page.locator("#eraser-panel")
         if not panel.evaluate("el => el.open"):
             self.page.locator("#eraser-panel > summary").click()
+            settle_map(self.page)          # the map refits beside the panel
         expect(self.page.locator("#freehand-mark")).to_be_visible()
 
     def at(self, x, y):
@@ -106,6 +107,7 @@ def test_free_hand_area_with_the_eraser(server, actors):
     # Entering it opens the Eraser menu by itself; a plain reveal uncovers nothing there.
     dm.fog("reveal", 300)
     expect(dm.page.locator("#eraser-panel")).to_have_js_property("open", True)
+    settle_map(dm.page)                    # it opened by itself: the map refits beside it
     player.expect_pixels(name, [((300, 100), BLACK), ((255, 60), BLACK)])
 
     # A left drag erases along its path only (it starts near the wall at x=200).

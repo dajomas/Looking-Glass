@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.13.0 — 2026-12-22
+
+### Changed
+
+- The fog editor's menu panels no longer lie over the map: an open panel takes
+  its own column on the left, and the map fits between it and Room notes. The
+  map also fits again when Room notes is folded in or out. On windows of 1000
+  pixels or less the panel still lies over the map.
+
 ## 3.12.1 — 2026-12-22
 
 ### Fixed
