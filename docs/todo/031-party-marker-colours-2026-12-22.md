@@ -16,7 +16,17 @@
   double-reveal room, and party 2 and a travel destination, look nearly the
   same.
 
-## Options (not decided)
+## Decision (2026-12-22)
+
+![The new colours next to the badges, and the old colours](img/031-new-party-colours.png)
+
+Different party colours. Built in 3.10.1: coral `#ff6b6b`, lavender `#b197fc`,
+lime `#8bd450`, chosen to stay readable with the markers' dark numbers and apart
+from the amber and cyan badges and the purple labyrinth tint. Colours come from
+the party's slot at runtime, so existing campaigns change too; nothing is
+stored.
+
+## Options considered
 
 - Give the party slots colours that no badge uses (for example red, violet and
   lime), or
@@ -28,4 +38,4 @@ party screens, so a colour change shows there too.
 
 ## Status
 
-Open.
+Built in 3.10.1; waiting for the user's acceptance.

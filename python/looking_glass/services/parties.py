@@ -9,7 +9,8 @@ Callers own transactions.
 from . import freehand
 
 MAX_PARTIES = 3
-SLOT_COLOURS = {1: "#f5a524", 2: "#22c3e6", 3: "#8bd450"}   # amber, cyan, lime
+# Coral, lavender, lime: apart from the amber double-reveal and cyan travel badges (I24).
+SLOT_COLOURS = {1: "#ff6b6b", 2: "#b197fc", 3: "#8bd450"}
 NAME_LIMIT = 40
 
 

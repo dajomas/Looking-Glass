@@ -101,7 +101,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I21. Route trail for the split party (I18 step 4)](docs/todo/028-split-party-route-trail-2026-12-21.md) — shelved
 - [I22. Free-hand fog areas cleared with an eraser (menu item right of Fog); mock-up first](docs/todo/029-free-hand-fog-areas-2026-12-22.md) — open; built in 3.9.0 ([handover 130](docs/handover/130-i22-free-hand-fog-areas-2026-12-22.md)), feedback handled in 3.10.0 ([handover 131](docs/handover/131-i22-feedback-2026-12-22.md)), waiting for acceptance
 - [I23. Free-hand wall drawing besides point-to-point walls](docs/todo/030-free-hand-wall-drawing-2026-12-22.md) — open
-- [I24. Party 1 marker colour too close to the double-reveal marker](docs/todo/031-party-marker-colours-2026-12-22.md) — open
+- [I24. Party 1 marker colour too close to the double-reveal marker](docs/todo/031-party-marker-colours-2026-12-22.md) — built in 3.10.1 (coral, lavender, lime), waiting for acceptance
 
 ## Preservation
 

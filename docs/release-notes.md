@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.10.1 — 2026-12-22
+
+### Fixed
+
+- I24: party colours are now coral (party 1), lavender (party 2) and lime
+  (party 3). Party 1's amber looked like the amber double-reveal badge, and
+  party 2's cyan like the cyan travel badge. The new colours show on the
+  party markers, the party bar and the labyrinth tint of a split party.
+
 ## 3.10.0 — 2026-12-22
 
 ### Added

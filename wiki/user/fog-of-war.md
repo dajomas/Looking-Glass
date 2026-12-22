@@ -165,6 +165,7 @@ them.
   (with two parties) splits a third off the active party. Type a name first if
   you like. A new party knows everything the party it split from knew, on every
   map of the campaign.
+- Each party has the colour of its slot: coral (1), lavender (2) or lime (3).
 - One party is **active** (outlined; keys **1**, **2** and **3** pick the party
   in that colour slot). Everything you do in the fog (reveals, hides, door
   arrows, passages, Undo) is for the active party only, and the player screen
