@@ -36,13 +36,15 @@ def active_party(conn: sqlite3.Connection, map_id: int) -> int | None:
 def list_for_map(conn: sqlite3.Connection, map_id: int, view=ACTIVE) -> FogOps:
     """The map's fog history, replayed for ``view``: a party, None for every party together
     (what the DM sees), or by default the active party (what the shared screen shows)."""
-    rows = conn.execute("SELECT op, x, y, party, source, scribe FROM fog_ops WHERE map_id = ? ORDER BY id",
+    rows = conn.execute("SELECT op, x, y, party, source, scribe, stroke FROM fog_ops WHERE map_id = ? ORDER BY id",
                         (map_id,)).fetchall()
     active, parties, scribes = _campaign_parties(conn, map_id)
     view = active if view is ACTIVE else view
     sizes = {r["party"]: r["labyrinth_size"] for r in parties if r["labyrinth_size"] is not None}
-    return FogOps((FogOp(r["op"], r["x"], r["y"], r["party"], r["source"], r["scribe"]) for r in rows),
-                  labyrinth_size(conn, map_id), sizes, view, scribes)
+    freehand = [(r[0], r[1]) for r in conn.execute(
+        "SELECT x, y FROM map_freehand_areas WHERE map_id = ? ORDER BY id", (map_id,))]
+    return FogOps((FogOp(r["op"], r["x"], r["y"], r["party"], r["source"], r["scribe"], r["stroke"]) for r in rows),
+                  labyrinth_size(conn, map_id), sizes, view, scribes, freehand)
 
 
 def count(conn: sqlite3.Connection, map_id: int) -> int:
@@ -50,12 +52,13 @@ def count(conn: sqlite3.Connection, map_id: int) -> int:
 
 
 def add(conn: sqlite3.Connection, map_id: int, op: str, x: float | None, y: float | None, user_id: int,
-        party=ACTIVE, source: int | None = None, scribe: int | None = None) -> None:
+        party=ACTIVE, source: int | None = None, scribe: int | None = None, stroke: str | None = None) -> int:
     """``party``: whose fog the step changes; None for everyone, by default the active party (I18)."""
     if party is ACTIVE:
         party = active_party(conn, map_id)
-    conn.execute("INSERT INTO fog_ops (map_id, op, x, y, created_by, party, source, scribe) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                 (map_id, op, x, y, user_id, party, source, scribe))
+    return conn.execute(
+        "INSERT INTO fog_ops (map_id, op, x, y, created_by, party, source, scribe, stroke) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (map_id, op, x, y, user_id, party, source, scribe, stroke)).lastrowid
 
 
 def undo(conn: sqlite3.Connection, map_id: int) -> bool:

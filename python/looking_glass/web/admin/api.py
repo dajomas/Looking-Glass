@@ -1,6 +1,7 @@
 """JSON API used by the admin map editor (static/js/admin_map_editor.js)."""
 
 import asyncio
+import json
 import math
 from typing import Annotated, Literal
 
@@ -8,7 +9,7 @@ from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from ...services import labyrinth, parties, room_notes, scrying_glass, scrying_glass_connection, scrying_glass_history
+from ...services import freehand, labyrinth, parties, room_notes, scrying_glass, scrying_glass_connection, scrying_glass_history
 from ...repositories import campaigns as campaigns_repo
 from ...repositories import fog_ops as fog_repo
 from ...repositories import maps as maps_repo
@@ -85,7 +86,32 @@ def _map_payload(ctx, conn, map_id: int) -> dict:
         "parties": parties.payload(conn, m["campaign_id"], ctx.fog, ctx.fog.area_map(spec, boundary),
                                    ops.with_view(None), map_id),
         "live_viewers": ctx.hub.viewer_count(m["campaign_id"]),
+        # I22: one point in each free-hand area (the areas themselves: freehand.png).
+        "freehand": [[x, y] for x, y in freehand.points(conn, map_id)],
+        "freehand_state": _freehand_state(ctx, conn, map_id, spec, boundary, ops),
     }
+
+
+def _freehand_state(ctx, conn, map_id, spec, boundary, ops) -> dict:
+    """I22: where the parties on this map are, as far as free-hand areas go. ``active``: the
+    active party's point when it is in a free-hand area (else None); ``any``: whether any
+    party on this map (the group, when not split) is in one."""
+    if not ops.freehand:
+        return {"active": None, "any": False}
+    area = ctx.fog.area_map(spec, boundary)
+    replay = ctx.fog.replay(area, ops.with_view(None))
+
+    def inside(party):
+        point = replay.location(party)
+        return point if point is not None and ctx.fog.label_at(area, *point) in replay.freehand else None
+    if replay.parties:
+        present = [row[0] for row in conn.execute(
+            "SELECT party FROM campaign_parties WHERE map_id=? ORDER BY party", (map_id,))]
+    else:
+        present = [None]
+    active = fog_repo.active_party(conn, map_id)
+    point = inside(active) if active in present else None
+    return {"active": list(point) if point else None, "any": any(inside(p) for p in present)}
 
 
 @router.get("/maps/{map_id}")
@@ -226,6 +252,93 @@ async def reset(ctx: CtxDep, user: CsrfUserDep, map_id: int, scope: Literal["par
 @router.post("/maps/{map_id}/undo")
 async def undo(ctx: CtxDep, user: CsrfUserDep, map_id: int):
     return await _fog_op(ctx, user, map_id, "undo")
+
+
+@router.get("/maps/{map_id}/freehand.png")
+async def freehand_overlay(ctx: CtxDep, user: UserDep, map_id: int):
+    """I22: DM-only hatching of the free-hand areas (transparent elsewhere)."""
+    with ctx.db.connect() as conn:
+        map_for_manage(conn, user, map_id)
+        spec, segs, _ = fog_inputs(ctx, conn, map_id, view=None)
+        points = freehand.points(conn, map_id)
+    png = await asyncio.to_thread(ctx.fog.freehand_png, spec, segs, points)
+    return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/maps/{map_id}/freehand-areas/toggle")
+async def toggle_freehand_area(ctx: CtxDep, user: CsrfUserDep, map_id: int, point: Point):
+    """I22: make the area at the point a free-hand area, or an ordinary one again."""
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        map_for_manage(conn, user, map_id)
+        spec, segs, _ = fog_inputs(ctx, conn, map_id)
+        if not (0 <= point.x < spec.width and 0 <= point.y < spec.height):
+            raise BadRequest("Point is outside the map.")
+        try:
+            marked = await asyncio.to_thread(freehand.toggle, conn, ctx.fog, spec, segs, map_id, point.x, point.y)
+        except ValueError as exc:
+            raise BadRequest(str(exc)) from None
+        maps_repo.bump_fog(conn, map_id)
+        checkpoint_if_active(conn, map_id)
+        payload = {**_map_payload(ctx, conn, map_id), "marked": marked}
+    await notify.map_changed(ctx, map_id, "fog")
+    return payload
+
+
+class StrokeIn(BaseModel):
+    op: Literal["erase", "paint"]
+    shape: Literal["circle", "square", "area", "all"]
+    size: float = Field(ge=freehand.MIN_SIZE, le=freehand.MAX_SIZE)
+    points: list[tuple[float, float]] = Field(min_length=1, max_length=freehand.MAX_POINTS)
+    # Ctrl+drag (shown live): the first request makes the step, later ones extend it.
+    stroke_id: int | None = None
+    done: bool = True
+    scope: Literal["party", "all"] = "party"
+
+
+@router.post("/maps/{map_id}/strokes")
+async def stroke(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: StrokeIn):
+    """I22: an eraser stroke in a free-hand area; ``erase`` uncovers, ``paint`` covers again.
+    Shape ``area`` does the whole area of its point; ``all`` (paint only) covers every
+    free-hand area again."""
+    with ctx.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        map_for_manage(conn, user, map_id)
+        spec, segs, ops = fog_inputs(ctx, conn, map_id)
+        if body.shape == "all" and (body.op != "paint" or body.stroke_id is not None):
+            raise BadRequest("Only covering again works on every free-hand area.")
+        if body.shape == "area" and (body.stroke_id is not None or len(body.points) != 1):
+            raise BadRequest("A whole-area stroke has one point.")
+        try:
+            text = freehand.parse({"shape": body.shape, "size": body.size,
+                                   "points": [list(p) for p in body.points]}, spec.width, spec.height)
+        except ValueError as exc:
+            raise BadRequest(str(exc)) from None
+        x, y = json.loads(text)["points"][0]
+        if body.shape != "all":
+            area = await asyncio.to_thread(ctx.fog.area_map, spec, segs)
+            label = ctx.fog.label_at(area, x, y)
+            if not label or label not in {ctx.fog.label_at(area, *p) for p in ops.freehand}:
+                raise BadRequest("Strokes start in a free-hand area.")
+        if body.stroke_id is None:
+            stroke_id = fog_repo.add(conn, map_id, body.op, x, y, user["id"],
+                                     None if body.scope == "all" else fog_repo.ACTIVE, stroke=text)
+        else:
+            stroke_id = body.stroke_id
+            newest = conn.execute("SELECT id, op, x, y FROM fog_ops WHERE map_id=? ORDER BY id DESC LIMIT 1",
+                                  (map_id,)).fetchone()
+            if not newest or newest[0] != stroke_id or newest[1] != body.op or (newest[2], newest[3]) != (x, y):
+                raise BadRequest("That stroke can no longer be extended.")
+            conn.execute("UPDATE fog_ops SET stroke=? WHERE id=?", (text, stroke_id))
+        labyrinth.revert_rooms(conn, ctx.fog, spec, segs, ops)
+        version = maps_repo.bump_fog(conn, map_id)
+        if body.done:
+            checkpoint_if_active(conn, map_id)
+            payload = {**_map_payload(ctx, conn, map_id), "stroke_id": stroke_id}
+        else:
+            payload = {"ok": True, "stroke_id": stroke_id, "fog_version": version}
+    await notify.map_changed(ctx, map_id, "fog")
+    return payload
 
 
 from .calibration import CalibrationIn, register_calibration

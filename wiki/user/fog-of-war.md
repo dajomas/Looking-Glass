@@ -34,7 +34,7 @@ Other fog controls:
 
 | Control | Effect |
 |---|---|
-| **Undo** (Ctrl+Z) | Undoes the last fog action (reveal, hide, Reveal all, Reset) |
+| **Undo** (Ctrl+Z) | Undoes the last fog action (reveal, hide, Reveal all, Reset, or one [eraser stroke](#free-hand-areas)) |
 | **Reveal all** | Reveals the whole map |
 | **Reset** | Hides the whole map (asks for confirmation; can be undone) |
 | **Fog opacity (DM view)** | How dark the fog looks to you; players always get opaque fog |
@@ -51,6 +51,62 @@ reveal more than before.
 
 Fog actions on a map that is not shown to players are saved for that map; the
 editor shows a warning that the players do not see it.
+
+## Free-hand areas
+
+Some places are better uncovered bit by bit than room by room: a cave, a
+forest, a wide hall. Make such an area a **free-hand area**: it keeps
+old-fashioned fog that you rub away with the mouse. The **Eraser** menu, right
+of **Fog**, holds its options:
+
+| Control | Effect |
+|---|---|
+| **Mark areas** | While on, a click on an area makes it a free-hand area, and a click on a free-hand area makes it an ordinary area again. **Done marking** ends it |
+| **Erase fog** / **Paint fog back** | The brush for a left drag. A right drag uses the other one |
+| **Circle** / **Square** | The eraser's shape |
+| **Eraser size** | Its width, 4 to 400 map pixels |
+| **Uncover entire area** | Uncovers the whole free-hand area the active party is in (one Undo step); unavailable while the party is not in one |
+| **Cover current area** | Covers the whole free-hand area the active party is in again (one Undo step); unavailable while the party is not in one |
+| **Cover free-hand areas again** | Paints fog over all free-hand areas (one Undo step) |
+
+The Eraser panel opens by itself when a party enters a free-hand area, and
+closes by itself when every party on the map has left the free-hand areas (not
+while **Mark areas** is on). You can still open and close it yourself in
+between.
+
+The eraser works while the Eraser panel is open:
+
+- Free-hand areas are hatched (cyan) on your map, and the eraser outline
+  follows the mouse over them.
+- Left-drag inside a free-hand area to erase with the selected brush, or
+  right-drag to use the other brush. A click makes one dab. Dragging outside a
+  free-hand area still pans the map.
+- A stroke stays in the area it starts in: it never goes past that area's
+  walls, however large the eraser, not even into another free-hand area.
+- The party marker goes to where the stroke ended (its last point in the area).
+- The players see a stroke when you let go of the mouse. Hold **Ctrl** while
+  you drag to show it to them as you draw.
+- Each stroke is one fog action: **Undo** (Ctrl+Z) takes back one stroke at a
+  time.
+- Brush, shape and size are remembered in your browser.
+
+A free-hand area counts as one area. A click in it (Reveal mode) or an erase
+stroke makes it the party's current area, which matters for
+[labyrinth mode](#labyrinth-mode), the party's location and room notes; it
+uncovers nothing by itself (with the Eraser panel open, a click in a free-hand
+area is a dab instead). **Hide area** covers the whole area, but what was
+erased in it is remembered: when the area is entered again (a click, a stroke,
+or labyrinth mode bringing it back) the erased parts show again. **Reveal all**
+uncovers free-hand areas completely; **Reset** covers them completely.
+
+In labyrinth mode a free-hand area takes one place in the window, however much
+of it is erased. When it drops out of the window it is covered again (or shown
+dimmed, if players see areas seen before, with only the erased parts dimmed),
+and it comes back with its erased parts when the party enters it again.
+
+While the party is split, strokes are per party like other fog actions: each
+party has its own erased parts, you see all of them together, and when parties
+join the joined party keeps what each of them erased.
 
 ## Labyrinth mode
 
@@ -110,6 +166,7 @@ them.
   (with two parties) splits a third off the active party. Type a name first if
   you like. A new party knows everything the party it split from knew, on every
   map of the campaign.
+- Each party has the colour of its slot: coral (1), lavender (2) or lime (3).
 - One party is **active** (outlined; keys **1**, **2** and **3** pick the party
   in that colour slot). Everything you do in the fog (reveals, hides, door
   arrows, passages, Undo) is for the active party only, and the player screen
@@ -216,20 +273,23 @@ notes or anything else.
 ## The menu bar
 
 The menu bar starts with the campaign and the map switcher, followed by
-**Players**, **Parties**, **Fog**, **Double reveal**, **Map passages**,
+**Players**, **Parties**, **Fog**, **Eraser**, **Double reveal**, **Map passages**,
 **Walls**, **Alignment**, **Wall sources** and **Replace image**. On the right
 are **Reload map**, **Wall types** and **?** (help). **Map passages** only
 appears when the campaign has at least two maps.
 
-- Clicking a menu item opens its options in a panel on the left, over the map;
-  the map keeps its size and position. One panel is open at a time.
+- Clicking a menu item opens its options in a panel on the left. The map
+  moves over and fits between that panel and Room notes; it fits again when
+  the panel closes and when Room notes is folded in or out. One panel is open
+  at a time. On a narrow window (1000 pixels or less) the panel lies over the
+  map instead.
 - Clicking the item again, or the panel's **×**, closes it. With no panel open
   you see the whole map.
 - The open panel stays open when you switch to another map (with the map
   switcher, through a passage, or by choosing a party on another map) and when
   you reload the page. That is remembered per browser tab.
-- **?** holds collapsible help topics (Players, Fog and navigation, Door
-  arrows, Wall alignment, Wall types, Map passages, Saved wall sources, Replace
+- **?** holds collapsible help topics (Players, Fog and navigation, Eraser
+  (free-hand areas), Door arrows, Wall alignment, Wall types, Map passages, Saved wall sources, Replace
   map image). They start closed and open independently.
 
 If the map fails to load, an error message appears over the map; use **Reload

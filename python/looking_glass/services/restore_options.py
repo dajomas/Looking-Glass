@@ -12,9 +12,9 @@ def checkpoint_operations(conn, map_id, like=None):
     if not isinstance(data, list):
         raise ValueError("Invalid saved reveal checkpoint.")
     ops = [FogOp(item["op"], item.get("x"), item.get("y"), item.get("party"), item.get("source"),
-                 item.get("scribe")) for item in data]
+                 item.get("scribe"), item.get("stroke")) for item in data]
     if isinstance(like, FogOps):
-        return FogOps(ops, like.labyrinth, like.party_sizes, like.view, like.scribes)
+        return FogOps(ops, like.labyrinth, like.party_sizes, like.view, like.scribes, like.freehand)
     return ops
 
 

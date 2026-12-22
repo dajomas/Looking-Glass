@@ -35,7 +35,7 @@ General rules:
 | `GET /c/{campaign_id}` | Player display page |
 | `GET /api/c/{campaign_id}/state` | The map this player's screen shows: name, size, version, revealed bounds, image URL; or, with no map, `"map": null` and `"blank": {"version", "background_url"}`. A member of a party of a split campaign gets that party's map and fog (`"party"`: its name; the version ends in `@p<party>`); everyone else the shared screen |
 | `GET /api/c/{campaign_id}/background?v=` | The campaign background for the blank screen, scaled and encoded like the player image (400 for a stale `v`, 404 when none is set) |
-| `GET /api/c/{campaign_id}/image?v=` | The fogged player image for that version |
+| `GET /api/c/{campaign_id}/image?v=` | The fogged player image for that version. When only the fog has moved on since `v` (same map, artwork, walls and screen), the current fog is rendered and sent, with its version in `X-Display-Version`; any other change, also during rendering, is refused with 400 |
 | `GET /api/c/{campaign_id}/area-bounds?x=&y=&v=` | Bounds of the revealed area at a point (for room zoom), or none |
 | `WS /ws/c/{campaign_id}` | Live updates |
 
@@ -81,10 +81,11 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/maps/{id}` | Editor payload: size, versions, alignment, walls, wall types, arrows, passages, active state, and `parties` (null, or the active party and each party's slot, name, colour, settings and location on this map) |
+| `GET /api/maps/{id}` | Editor payload: size, versions, alignment, walls, wall types, arrows, passages, active state, and `parties` (null, or the active party and each party's slot, name, colour, settings and location on this map), `freehand` (one `[x, y]` point per free-hand area), and `freehand_state` (`active`: the active party's point when it is in a free-hand area, else null; `any`: whether any party on this map, or the group when not split, is in one) |
 | `GET /api/maps/{id}/image` | Original artwork |
 | `GET /api/maps/{id}/fog.png` | DM fog mask (every party together) |
 | `GET /api/maps/{id}/labyrinth.png` | DM tint of areas seen before in labyrinth mode (transparent otherwise) |
+| `GET /api/maps/{id}/freehand.png` | DM hatching of the free-hand areas (transparent elsewhere); the editor also reads its alpha to tell whether a point is in one |
 | `POST /api/maps/{id}/labyrinth` | `{enabled, size (1–99), explored, seen ("hide" or "reveal")}`: labyrinth mode; off appends plain hides so the map stays as it is, and with `seen: "reveal"` reveals the areas seen before; returns the map with `reverted_rooms` |
 | `GET /api/maps/{id}/door-arrows.png` | DM arrow overlay |
 | `GET /api/maps/{id}/viewer-preview` | The exact player image (the active party's; `?party=` another party's) |
@@ -98,7 +99,9 @@ in), 4403 (password change pending or session revoked), 4404 (no access).
 | Method and path | Purpose |
 |---|---|
 | `POST /api/maps/{id}/reveal`, `/hide` | Fog operation at `{x, y}` |
-| `POST /api/maps/{id}/reveal-all`, `/reset`, `/undo` | Whole-map operations; for the active party, `?scope=all` (reveal all and reset) for every party |
+| `POST /api/maps/{id}/reveal-all`, `/reset`, `/undo` | Whole-map operations; for the active party, `?scope=all` (reveal all and reset) for every party. Undo removes one step, so one eraser stroke |
+| `POST /api/maps/{id}/freehand-areas/toggle` | `{x, y}`: the area there becomes a free-hand area, or an ordinary one again; returns the map with `marked` |
+| `POST /api/maps/{id}/strokes` | `{op ("erase" or "paint"), shape ("circle", "square", "area" with one point: the whole area, to uncover or cover, or "all" with paint), size (4–2000), points ([[x, y], ...], 1–5000), stroke_id?, done (default true), scope ("party" or "all")}`: an eraser stroke for the active party. The first point must be in a free-hand area (not for `all`). Without `stroke_id` it adds a step; with it, it replaces the points of that step, which must still be the map's newest step with the same op and first point (Ctrl live strokes). With `done: false` it answers `{stroke_id, fog_version}` only; otherwise the map with `stroke_id`. Players are notified either way |
 | `POST /api/maps/{id}/parties/split` | `{name?}`: split the party (the first split makes two parties); returns the map |
 | `POST /api/maps/{id}/parties/merge` | `{party, into}`: `party` joins `into` |
 | `POST /api/maps/{id}/parties/active` | `{party}`: the active party |

@@ -11,6 +11,10 @@
   pz._onResize = () => {};
   const taps = new LGViewerDoubleTap();
   let version = null, refreshGeneration = 0, zoomGeneration = 0;
+  // The newest refresh whose result is on screen. A refresh that a newer one overtook may
+  // still show its image while nothing newer is shown, so fast fog changes (Ctrl+drag with
+  // the eraser, I22) keep updating the screen instead of each cancelling the last.
+  let shownGeneration = 0;
   let interactionGeneration = 0, remoteGeneration = 0;
   const remoteCommands = new Set();
   let revealBounds = null, currentMap = null, focusPoint = null, focusBounds = null;
@@ -112,14 +116,16 @@
   }
   async function refresh() {
     const generation = ++refreshGeneration;
+    running++; lastStart = Date.now();
     try {
     const resp = await fetch(`/api/c/${CID}/state`, { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
-    if (generation !== refreshGeneration) return;
+    if (generation < shownGeneration) return;
     if (resp.status === 401) { reportSync("failed",syncVersion); location.href = "/login?next=" + encodeURIComponent(location.pathname); return; }
-    if (!resp.ok) { reportSync("failed",syncVersion); cancelLookup(true); clearBackground(); stage.hidden = true; waiting.hidden = false; $("waiting-text").textContent = "This campaign is no longer available."; return; }
+    if (!resp.ok) { shownGeneration = generation; reportSync("failed",syncVersion); cancelLookup(true); clearBackground(); stage.hidden = true; waiting.hidden = false; $("waiting-text").textContent = "This campaign is no longer available."; return; }
     const s = await resp.json();
-    if (generation !== refreshGeneration) return;
+    if (generation < shownGeneration) return;
     if (!s.map) {
+      shownGeneration = generation;
       cancelLookup(true); version = null; currentMap = revealBounds = null;
       stage.hidden = true; waiting.hidden = false; nameEl.textContent = "";
       $("waiting-text").textContent = "The Dungeon Master is preparing the scene…";
@@ -140,7 +146,8 @@
         decodeTimeout = setTimeout(() => reject(new Error("Display image timeout")),30000);
       })]);
     } finally {clearTimeout(decodeTimeout);}
-    if (generation !== refreshGeneration) return;
+    if (generation < shownGeneration) return;
+    shownGeneration = generation;
     const hasNewAreas = !mapChanged && LGViewerHasNewAreas(currentMap,s.map);
     mapImg.src = next.src;
     cancelLookup(mapChanged || hasNewAreas);
@@ -155,7 +162,20 @@
     if (generation === refreshGeneration) reportSync("ready",version);
     } catch (error) {
       if (generation === refreshGeneration) {reportSync("failed",syncVersion); console.error("Viewer refresh failed",error);}
+    } finally {
+      running--;
+      if (!running && pendingTimer) {clearTimeout(pendingTimer); pendingTimer = null; refresh();}
     }
+  }
+
+  // Refresh notices can come faster than the screen loads (Ctrl+drag with the eraser, I22).
+  // While a refresh runs, one more follows it; a refresh that hangs for a second is
+  // overtaken anyway.
+  let running = 0, lastStart = 0, pendingTimer = null;
+  function requestRefresh() {
+    if (!running) {refresh(); return;}
+    if (pendingTimer) return;
+    pendingTimer = setTimeout(() => {pendingTimer = null; refresh();}, Math.max(0, 1000 - (Date.now() - lastStart)));
   }
 
   async function remoteZoom(msg) {
@@ -194,7 +214,7 @@
       lastMessage = Date.now();
       let msg; try {msg = JSON.parse(ev.data);} catch (_) {return;}
       if (!msg || typeof msg !== "object") return;
-      if (msg.type === "refresh") refresh();
+      if (msg.type === "refresh") requestRefresh();
       if (msg.type === "viewer-zoom") remoteZoom(msg).catch(console.error);
     };
     socket.onerror = () => {if (ws === socket) socket.close();};

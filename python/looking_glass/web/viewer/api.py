@@ -74,22 +74,39 @@ def _current(conn, user, campaign_id, expected):
     return m is not None and _version(m, party) == expected
 
 
+def _scene_and_fog(version: str):
+    """("map:incarnation-walls@party", fog version) of a display version, or None."""
+    base, at, party = version.partition("@")
+    scene, dash, fog = base.rpartition("-")
+    return (scene + at + party, int(fog)) if dash and fog.isdigit() else None
+
+
+def _fog_moved_on(old: str, new: str) -> bool:
+    """The same scene (map, artwork, walls, party screen) with only newer fog (I22: the
+    eraser changes the fog several times a second, faster than a screen loads)."""
+    a, b = _scene_and_fog(old), _scene_and_fog(new)
+    return a is not None and b is not None and a[0] == b[0] and a[1] <= b[1]
+
+
 @router.get("/api/c/{campaign_id}/image")
 async def image(ctx: CtxDep, user: UserDep, campaign_id: int, v: str | None = None):
+    """The player image. Another scene than ``v`` is refused; when only the fog moved on
+    since ``v``, the current fog is rendered (never an older one) and sent."""
     with ctx.db.connect() as conn:
         c, m, party = _screen(conn, user, campaign_id)
         if m is None:
             raise NotFound("No map is being shown.")
         expected = _version(m, party)
-        if v is not None and v != expected:
+        if v is not None and v != expected and not _fog_moved_on(v, expected):
             raise BadRequest("Map display changed; refresh the campaign state.")
         spec, segs, ops = fog_inputs(ctx, conn, m["id"], _view(party))
     content = await asyncio.to_thread(ctx.fog.viewer_bytes, spec, segs, ops)
     with ctx.db.connect() as conn:
-        if not _current(conn, user, campaign_id, expected):
+        c, m, party = _screen(conn, user, campaign_id)
+        if m is None or not _fog_moved_on(expected, _version(m, party)):
             raise BadRequest("Map display changed during rendering; refresh the campaign state.")
     return Response(content, media_type=ctx.fog.viewer_media_type,
-                        headers={"Cache-Control": "no-store"})
+                    headers={"Cache-Control": "no-store", "X-Display-Version": expected})
 
 
 @router.get("/api/c/{campaign_id}/background")

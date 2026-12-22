@@ -48,17 +48,44 @@ def test_stale_version_rejected_before_capture(env, monkeypatch):
     assert alice.get(f"/api/c/{cid}/image?v=stale").status_code == 400
 
 
-@pytest.mark.parametrize("change",["version","revoke"])
-def test_post_render_checks_remain(env, monkeypatch, change):
+@pytest.mark.parametrize("change,status",[("walls",400),("blank",400),("revoke",404),("fog",200)])
+def test_post_render_checks_remain(env, monkeypatch, change, status):
+    """Another scene during rendering is refused; only newer fog is fine (I22: the eraser
+    changes the fog faster than a screen loads, and the next refresh follows anyway)."""
     ctx, dm, alice, cid, mid = prepare(env)
     capture = ctx.fog.viewer_bytes
     def mutate(*args):
         body = capture(*args)
         with ctx.db.connect() as conn:
-            if change == "version":
+            if change == "walls":
+                conn.execute("UPDATE maps SET walls_version=walls_version+1 WHERE id=?",(mid,))
+            elif change == "blank":
+                conn.execute("UPDATE campaigns SET active_map_id=NULL WHERE id=?",(cid,))
+            elif change == "fog":
                 conn.execute("UPDATE maps SET fog_version=fog_version+1 WHERE id=?",(mid,))
             else:
                 conn.execute("DELETE FROM campaign_viewers WHERE campaign_id=? AND user_id=4",(cid,))
         return body
     monkeypatch.setattr(ctx.fog,"viewer_bytes",mutate)
-    assert alice.get(f"/api/c/{cid}/image").status_code == (400 if change == "version" else 404)
+    assert alice.get(f"/api/c/{cid}/image").status_code == status
+
+
+def test_an_older_fog_version_gets_the_current_fog(env, monkeypatch):
+    """Reported 2026-12-22: during a Ctrl+drag every player image request was refused,
+    because the fog had moved on since the screen read the state."""
+    ctx, dm, alice, cid, mid = prepare(env)
+    version = alice.get(f"/api/c/{cid}/state").json()["map"]["version"]
+    with ctx.db.connect() as conn:
+        conn.execute("UPDATE maps SET fog_version=fog_version+2 WHERE id=?",(mid,))
+        fog = conn.execute("SELECT fog_version FROM maps WHERE id=?",(mid,)).fetchone()[0]
+    rendered = []
+    capture = ctx.fog.viewer_bytes
+    monkeypatch.setattr(ctx.fog,"viewer_bytes",lambda spec,*a: rendered.append(spec.fog_version) or capture(spec,*a))
+    r = alice.get(f"/api/c/{cid}/image?v={version}")
+    assert r.status_code == 200 and rendered == [fog]            # the current fog, never the old one
+    assert r.headers["x-display-version"].endswith(f"-{fog}")
+    scene, fog_before = version.rsplit("-", 1)
+    newer = f"{scene}-{int(fog_before) + 9}"                      # a version from the future: refused
+    assert alice.get(f"/api/c/{cid}/image?v={newer}").status_code == 400
+    walls = scene.rsplit("-", 1)[0] + "-999-" + fog_before         # other walls: another scene
+    assert alice.get(f"/api/c/{cid}/image?v={walls}").status_code == 400

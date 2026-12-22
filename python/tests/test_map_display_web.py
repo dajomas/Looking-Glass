@@ -32,4 +32,11 @@ def test_display_policy_http(env):
     image_url = state["map"]["image_url"]
     assert alice.get(image_url).headers["cache-control"] == "no-store"
     dm.post(f"/api/maps/{mid}/reveal", json={"x": 10, "y": 10}, headers=hdr)
-    assert alice.get(image_url).status_code == 400
+    # Only the fog moved on: the old link gets the current fog (I22), another scene is refused.
+    newer = alice.get(image_url)
+    assert newer.status_code == 200
+    assert newer.headers["x-display-version"] == alice.get(f"/api/c/{cid}/state").json()["map"]["version"]
+    assert newer.headers["x-display-version"] != state["map"]["version"]
+    scene, fog = state["map"]["version"].rsplit("-", 1)
+    other_walls = scene.rsplit("-", 1)[0] + "-99-" + fog
+    assert alice.get(f"/api/c/{cid}/image?v={other_walls}").status_code == 400

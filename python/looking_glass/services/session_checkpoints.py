@@ -53,7 +53,7 @@ def capture(conn,cid,maps_dir,fog_config):
         history_double=rows(conn,'SELECT area_key,before_state,after_state FROM double_reveal_history WHERE map_id=? ORDER BY id',(m['id'],))
         data['maps'].append(dict(double_reveal=runtime_double,double_reveal_history=history_double,id=m['id'],name=m['name'],fingerprint=digest(authored),
             versions=[m['walls_version'],m['fog_version']],
-            fog=rows(conn,"SELECT op,x,y,party,source,scribe FROM fog_ops WHERE map_id=? ORDER BY id",(m['id'],)),
+            fog=rows(conn,"SELECT op,x,y,party,source,scribe,stroke FROM fog_ops WHERE map_id=? ORDER BY id",(m['id'],)),
             displayed=json.loads(snapshot[0]) if snapshot else None,
             doors=rows(conn,"SELECT r.wall_id,r.kind FROM door_runtime_states r JOIN walls w ON w.id=r.wall_id WHERE w.map_id=? ORDER BY r.wall_id",(m['id'],)),
             passages=rows(conn,"SELECT r.wall_id,r.side,r.kind FROM passage_runtime_states r JOIN walls w ON w.id=r.wall_id WHERE w.map_id=? ORDER BY r.wall_id,r.side",(m['id'],)),
@@ -88,7 +88,7 @@ def decode(row):
     except (ValueError,KeyError,TypeError) as exc:raise ValueError("Checkpoint data is invalid or unsupported.") from exc
 
 
-FOG_OPS=('reveal','hide','reveal_all','hide_all','split','merge','scribe')
+FOG_OPS=('reveal','hide','reveal_all','hide_all','split','merge','scribe','erase','paint')
 
 
 def validate_ops(ops):
@@ -96,7 +96,8 @@ def validate_ops(ops):
     for op in ops:
         # Checkpoints from before split party (I18) have no party/source keys, before scribes no scribe key.
         if not isinstance(op,dict) or set(op) not in ({'op','x','y'},{'op','x','y','party','source'},
-                                                      {'op','x','y','party','source','scribe'}) or op['op'] not in FOG_OPS:
+                                                      {'op','x','y','party','source','scribe'},
+                                                      {'op','x','y','party','source','scribe','stroke'}) or op['op'] not in FOG_OPS:
             raise ValueError("Invalid checkpoint fog operation.")
         if not parties.valid_step(op):
             raise ValueError("Invalid checkpoint party step.")
@@ -146,8 +147,8 @@ def restore(conn,cid,checkpoint_id,maps_dir,fog_config,user_id,expected_token):
             mid=m['id']
             conn.execute('DELETE FROM fog_ops WHERE map_id=?',(mid,))
             for op in m['fog']:
-                conn.execute('INSERT INTO fog_ops(map_id,op,x,y,created_by,party,source,scribe) VALUES(?,?,?,?,?,?,?,?)',
-                             (mid,op['op'],op['x'],op['y'],user_id,op.get('party'),op.get('source'),op.get('scribe')))
+                conn.execute('INSERT INTO fog_ops(map_id,op,x,y,created_by,party,source,scribe,stroke) VALUES(?,?,?,?,?,?,?,?,?)',
+                             (mid,op['op'],op['x'],op['y'],user_id,op.get('party'),op.get('source'),op.get('scribe'),op.get('stroke')))
             conn.execute('DELETE FROM map_fog_snapshots WHERE map_id=?',(mid,))
             if m['displayed'] is not None:
                 conn.execute('INSERT INTO map_fog_snapshots(map_id,operations) VALUES(?,?)',(mid,encode(m['displayed'])))

@@ -10,11 +10,14 @@ empty draft.
 
 ## Tools
 
-Choose a tool in the **Tool** menu and a wall type for new walls.
+Choose a tool in the **Tool** menu and a wall type for new walls. What the
+editor did last, or what it expects next, shows in a status line at the top
+left of the map.
 
 | Tool | Click |
 |---|---|
 | Add wall | Click the start point, then the end point. With **Snap to nearby endpoints** on (the default), a click within 10 screen pixels of an existing endpoint uses that endpoint. Escape cancels a pending start. A click outside the artwork places the point on the nearest image edge |
+| Draw free-hand | Drag to draw a wall line; it becomes straight walls (see [Drawing walls free-hand](#drawing-walls-free-hand)) |
 | Remove wall | Click within 10 screen pixels of a wall to delete it |
 | Change wall type | Click a wall to give it the selected type |
 | Edit | Click a wall to open its endpoint and type dialog |
@@ -28,9 +31,33 @@ Enter in a coordinate field) makes one undoable change; **Cancel** or Escape
 makes none. Values outside the image are clamped to its edge; the two endpoints
 must differ.
 
+### Drawing walls free-hand
+
+With **Draw free-hand**, drag on the map to draw a wall line, for example
+along a cave wall. While you drag, a dashed line shows what you drew and gold
+lines with dots show the walls it will become. When you let go, those walls are
+added to the draft as one Undo step.
+
+- The line becomes **straight walls**, because areas, doors, portals and the
+  UVTT export all work with straight walls. **Detail** (1 to 20 image pixels)
+  sets how far the walls may stray from your line: a low value gives many
+  short walls that follow it closely, a high value fewer, longer walls.
+- With **Snap to nearby endpoints** on, the start and end of the line join a
+  wall end within 10 screen pixels. A drag that starts on an endpoint draws
+  from it; in this tool it does not move the endpoint.
+- With **Close the shape when I end near the start** on (the default), a line
+  of at least three walls that ends within 12 screen pixels of its start
+  closes into a shape.
+- The walls get the selected wall type: Normal wall, Window / terrain,
+  Invisible wall or Ethereal. Doors and portals can't be drawn free-hand; the
+  wall type menu disables them while this tool is selected.
+- Afterwards they are ordinary walls: move, edit, retype or remove each one
+  with the other tools. Escape while drawing cancels the line. A plain click
+  draws nothing.
+
 ### Moving endpoints
 
-In any tool, press the left mouse button within 10 screen pixels of an endpoint
+In any tool except Draw free-hand, press the left mouse button within 10 screen pixels of an endpoint
 (the cursor becomes a hand) and drag it. All walls that meet at that corner
 move together, so rooms stay closed. Hold **Alt** when you press to move only one
 wall: the one whose line is nearest the pointer. Snapping to other endpoints and

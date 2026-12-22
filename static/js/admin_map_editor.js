@@ -19,6 +19,7 @@
   let mapTransitions = null;
   let doubleReveal = null;
   let partyBar = null;  // I18; assigned below, but zoom callbacks may run before
+  let freehand = null;  // I22 eraser; assigned below
   const arrowHit = new LGDoorArrowHit();
   const doorTapQueue = new LGDoorTapQueue();
   const areaTaps = new LGAdminAreaTaps();
@@ -48,8 +49,18 @@
       path.style.strokeWidth = `${base * multiplier}px`;
     }
   }
-  const pz = new PanZoom(vp, stage, { secondaryTap: true, onTap, onChange: updateWallWidth });
+  const pz = new PanZoom(vp, stage, { secondaryTap: true, onTap, onChange: updateWallWidth,
+    onDragStart: (x, y, e) => freehand?.dragStart(x, y, e) || null });
   LGWallAppearance(MAP_ID, (width) => { wallWidth = width; updateWallWidth(); });
+  // The map fits its space again when that changes: a menu panel or Room notes opening or closing.
+  if (typeof ResizeObserver === "function") {
+    let size = null, timer = null;
+    new ResizeObserver(([entry]) => {
+      const {width, height} = entry.contentRect, next = `${Math.round(width)}x${Math.round(height)}`;
+      if (size === null || next === size) { size = next; return; }
+      size = next; clearTimeout(timer); timer = setTimeout(() => { if (state) pz.fit(); }, 80);
+    }).observe(vp);
+  }
   portalCycle = LGPortalCycle.mount({svg:$("portal-cycle-overlay"),slider:$("portal-cycle-seconds"),output:$("portal-cycle-value"),toggle:$("portal-cycle-enabled"),status:$("portal-cycle-status"),mapId:MAP_ID,
     view:()=>{if(!state)return null;const r=vp.getBoundingClientRect();return {x:pz.x,y:pz.y,scale:pz.scale,workScale:state.work_scale,width:r.width,height:r.height};}});
 
@@ -82,6 +93,8 @@
   doubleReveal = LGDoubleReveal({mapId:MAP_ID,run,reload:reloadMap,
     fogMode:()=>!roomNotes.editing(),scale:()=>pz.scale});
   partyBar = window.LGPartyBar?.({mapId:MAP_ID, run, apply:(s)=>applyState(s), toast, scale:()=>pz.scale});
+  freehand = window.LGFreehandFog?.({mapId:MAP_ID, run, apply:(s)=>applyState(s), toast, getState:()=>state,
+    isBusy:()=>busy, scope:()=>"party", reload:()=>readState(), viewport:vp, toImage:(x, y)=>pz.toImage(x, y)});
 
   // ------------------------------------------------------------------ rendering
   const {cal, fillCalibration, renderWalls} = window.LGAdminWallRenderer({
@@ -129,6 +142,7 @@
       portalCycle?.setMask(arrows.src);
       portalCycle?.setState(state,true);
       drawFog();
+      freehand?.clearPreview();
     } catch (error) {
       if (isCurrent()) loadError("Fog mask could not load: " + error.message + ". Use Reload map (top right).");
     }
@@ -169,6 +183,7 @@
     $("op-count").textContent = s.op_count;
     syncLabyrinth(s);
     partyBar?.refresh(s);
+    freehand?.refresh(s);
     updateLive(s);
     drawFog();
     loadMask();
@@ -192,6 +207,7 @@
         run(()=>doubleReveal.select(x,y));
       return;
     }
+    if (freehand?.tap(x, y, event)) { areaTaps.cancel(); doorTapQueue.cancel(); return; }  // I22 eraser
     if (state && !busy && roomNotes.editing() && event?.button === 0) {
       areaTaps.cancel(); doorTapQueue.cancel();
       run(() => roomNotes.select(x,y,true)); return;
@@ -489,6 +505,8 @@
     const generation = ++stateGeneration;
     const s = await LGApi.get(`/api/maps/${MAP_ID}`);
     if (generation !== stateGeneration) return;
+    // A response cut off (as when the page is left mid-request) reads as no data: a failed load.
+    if (!s || typeof s !== "object") throw new Error("the map state could not be read");
     if (!poll || !state || ["cache_token", "fog_version", "walls_version", "room_notes_version", "door_arrows_enabled",
       "viewer_door_arrows_enabled", "viewer_portal_arrows_enabled", "viewer_secret_arrows_enabled"]
       .some(key => s[key] !== state[key])) applyState(s);

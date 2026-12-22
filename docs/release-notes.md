@@ -10,6 +10,128 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.13.1 — 2026-12-22
+
+### Fixed
+
+- The fog editor could raise a script error when the page was left (or
+  reloaded) while the map was still loading: a cut-off response was taken as an
+  empty map. It now counts as a failed load.
+
+## 3.13.0 — 2026-12-22
+
+### Changed
+
+- The fog editor's menu panels no longer lie over the map: an open panel takes
+  its own column on the left, and the map fits between it and Room notes. The
+  map also fits again when Room notes is folded in or out. On windows of 1000
+  pixels or less the panel still lies over the map.
+
+## 3.12.1 — 2026-12-22
+
+### Fixed
+
+- The wall editor's status messages (such as "Added 5 walls as one Undo
+  step") were at the foot of the sidebar, out of sight. They now show at the
+  top left of the map.
+
+## 3.12.0 — 2026-12-22
+
+### Added
+
+- I23: **Draw free-hand** in the wall editor. Drag to draw a wall line; it
+  becomes straight walls that follow it within the **Detail** setting (1–20
+  px), added as one Undo step. The ends join nearby wall ends, and a line
+  ending near its start closes the shape. All wall types except doors and
+  portals; afterwards they are ordinary walls.
+
+## 3.11.2 — 2026-12-22
+
+### Fixed
+
+- The Eraser menu's brush and shape rows (and other menu panels on a small
+  window) were squeezed to fit the window, cutting their labels off. A panel
+  taller than the window now scrolls instead.
+
+## 3.11.1 — 2026-12-22
+
+### Fixed
+
+- I22: Ctrl+drag still did not show on the player screens: the server refused
+  every player image (400), because the fog had changed again between the
+  screen reading the state and asking for the image. When only the fog has
+  moved on, the server now sends the image of the current fog; another map,
+  artwork, walls or screen is still refused.
+- I22: after **Uncover entire area** (or erasing up to a wall), a thin line of
+  fog stayed along the walls between the free-hand area and an uncovered
+  neighbour. Walls now show exactly as with an ordinary reveal. Cached player
+  images are made again.
+
+## 3.11.0 — 2026-12-22
+
+### Added
+
+- I22: **Cover current area** in the Eraser menu covers the whole free-hand
+  area the active party is in again.
+
+### Fixed
+
+- I22: Ctrl+drag still did not show on the player screens while drawing. A
+  screen dropped each refresh for the next one while still asking the server
+  for the new state, which takes longer than the time between strokes. A
+  refresh is now dropped only when a newer one is already on screen, and while
+  one is loading, further notices wait for it (at most a second) instead of
+  each starting another.
+
+## 3.10.1 — 2026-12-22
+
+### Fixed
+
+- I24: party colours are now coral (party 1), lavender (party 2) and lime
+  (party 3). Party 1's amber looked like the amber double-reveal badge, and
+  party 2's cyan like the cyan travel badge. The new colours show on the
+  party markers, the party bar and the labyrinth tint of a split party.
+
+## 3.10.0 — 2026-12-22
+
+### Added
+
+- I22: **Uncover entire area** in the Eraser menu uncovers the whole free-hand
+  area the active party is in.
+- I22: the **Eraser** menu opens by itself when a party enters a free-hand
+  area and closes when every party on the map has left them.
+
+### Fixed
+
+- I22: a stroke erased past walls into another uncovered free-hand area. A
+  stroke now stays in the area it starts in.
+- I22: after a stroke the party marker stood where the drag began; it now
+  stands where the stroke ended.
+- I22: with Ctrl+drag the player screens did not change until the drag
+  stopped, because each update cancelled the image still loading. A screen now
+  shows each image that arrives, unless a newer one is already shown.
+
+## 3.9.0 — 2026-12-22
+
+### Added
+
+- I22: **free-hand fog areas**, cleared with an eraser.
+  - A new **Eraser** menu item, right of Fog. **Mark areas** turns areas
+    between walls into free-hand areas (and back); they are hatched on the DM
+    map while the Eraser panel is open.
+  - Left-drag in a free-hand area rubs the fog away (or paints it back, with
+    **Paint fog back** selected); right-drag uses the other brush; a click
+    makes one dab. The eraser is a circle or a square, 4 to 400 map pixels,
+    and never reaches past the area's walls.
+  - Players see a stroke when the mouse is released, or as you draw with
+    Ctrl held. Undo takes back one stroke. **Cover free-hand areas again**
+    paints over all of them.
+  - A free-hand area counts as one area in labyrinth mode, and what was
+    erased in it is remembered when it is hidden or leaves the window. While
+    the party is split, each party has its own erased parts.
+  - Backups, checkpoints, the last-shown fog and map copies keep free-hand
+    areas and strokes. Backups from before this version still restore.
+
 ## 3.8.0 — 2026-12-21
 
 ### Changed

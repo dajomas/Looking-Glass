@@ -17,7 +17,7 @@ from . import images, parties, scrying_glass_connection
 from .backup_room_notes import normalize_backup, validate_room_note_rows
 from ..db import MIGRATIONS
 
-MAP_TABLES = ("walls", "fog_ops", "map_fog_snapshots", "map_wall_type_settings", "room_notes", "imported_room_notes", "room_note_archives", "map_transitions", "double_reveal_maps", "double_reveal_rooms", "double_reveal_history")
+MAP_TABLES = ("walls", "fog_ops", "map_fog_snapshots", "map_wall_type_settings", "room_notes", "imported_room_notes", "room_note_archives", "map_transitions", "double_reveal_maps", "double_reveal_rooms", "double_reveal_history", "map_freehand_areas")
 WALL_TABLES = ("door_runtime_states", "passage_runtime_states")
 TABLES = ("maps", "wall_sources") + MAP_TABLES + WALL_TABLES
 
@@ -187,6 +187,9 @@ def restore_campaign(conn, campaign_id, maps_dir, raw, limit, created_files):
                 raise ValueError("Double reveal room has no alternate image")
             if row["destination_map_id"] is not None and (row["destination_map_id"] not in map_ids or row["destination_map_id"] == row["map_id"]):
                 raise ValueError("Invalid double reveal destination")
+        for row in tables["map_freehand_areas"]:   # I22
+            if any(type(row[k]) not in (int, float) or not -1e7 <= row[k] <= 1e7 for k in ("x", "y")):
+                raise ValueError("Invalid free-hand area")
         active = data["campaign"]["active_map_id"]
         if active is not None and active not in map_ids:
             raise ValueError("Invalid active map")

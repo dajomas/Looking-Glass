@@ -28,6 +28,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 from scipy import ndimage
 
+from . import freehand
 from .wall_model import Calibration, FogOp, FogOps, WallSegment
 
 DOOR_KINDS = frozenset({"door", "secret", "locked_door", "unlocked_door", "portal"})
@@ -127,6 +128,14 @@ class LabyrinthState:
         return set(self.seen) - self.visible
 
 
+def freehand_points(text):
+    """The points of a stroke (I22)."""
+    return freehand._loaded(text)[2]
+
+
+_ALL = '{"shape":"all","size":4.0,"points":[[0.0,0.0]]}'   # a stroke over the whole map
+
+
 class _PartyState:
     """Fog of the group or one party during a replay; ``size`` None means no labyrinth."""
 
@@ -137,11 +146,13 @@ class _PartyState:
         self.all_mode = False
         self.hidden_in_all: set = set()
         self.last = None            # (label, point, time) of the newest reveal: the location (I18)
+        self.layers = [[]]          # I22: free-hand strokes, each layer an ordered list of (op, stroke)
 
     def copy(self, size):
         state = _PartyState(size)
         state.window, state.seen = dict(self.window), dict(self.seen)
         state.all_mode, state.hidden_in_all, state.last = self.all_mode, set(self.hidden_in_all), self.last
+        state.layers = [list(layer) for layer in self.layers]
         state._trim()
         return state
 
@@ -150,14 +161,21 @@ class _PartyState:
             while len(self.window) > self.size:
                 del self.window[next(iter(self.window))]
 
+    def stroke(self, op, text):
+        """A free-hand stroke (I22): every layer gets it, so it erases or paints for all."""
+        for layer in self.layers:
+            layer.append((op, text))
+
     def apply(self, op, lab, point, clock, count):
         if op == "reveal_all":
             self.all_mode, self.hidden_in_all = True, set()
+            self.stroke("erase", _ALL)
             if self.size:
                 for label in range(1, count + 1):
                     self.seen.setdefault(label, None)
         elif op == "hide_all":
             self.window, self.seen, self.all_mode, self.hidden_in_all, self.last = {}, {}, False, set(), None
+            self.layers = [[]]
         elif op == "hide":
             self.window.pop(lab, None)
             if self.all_mode:
@@ -183,6 +201,7 @@ class _PartyState:
             merged[label] = max(self.window[label], other.window[label], key=lambda entry: entry[1])
         self.window = dict(sorted(merged.items(), key=lambda item: item[1][1]))
         self.seen = {**other.seen, **self.seen}
+        self.layers = self.layers + [list(layer) for layer in other.layers]   # what either uncovered (I22)
         self.all_mode = self.all_mode or other.all_mode
         self.hidden_in_all = (self.hidden_in_all & other.hidden_in_all) if self.all_mode else set()
         if not self.last:
@@ -213,6 +232,12 @@ class PartyReplay:
 
     def __init__(self, states, view, scribes=None):
         self.states, self.view, self._count, self.scribes = states, view, None, scribes
+        self.freehand = set()   # labels of free-hand areas (I22)
+
+    def layers(self, view=...):
+        """The free-hand stroke layers of a view: one party's, or every party's (I22)."""
+        view = self.view if view is ... else view
+        return [layer for state in self._states(view) for layer in state.layers]
 
     def bind(self, count):
         self._count = count
@@ -339,7 +364,7 @@ class FogEngine:
     def cache_identity(self, spec: MapSpec) -> str:
         # Bump the tag whenever rendering changes, so images cached on disk by an older
         # version are not served again (v4: dimmed areas keep their walls, 3.7.2).
-        config = ("fog-cache-v4-dimmed-walls", spec.identity, self.work_max_dim, self.thickness,
+        config = ("fog-cache-v5-freehand-walls", spec.identity, self.work_max_dim, self.thickness,
                   self.feather, self.fog_rgb, self.viewer_max_dim,
                   self.viewer_format, self.viewer_quality)
         return hashlib.sha256(repr(config).encode()).hexdigest()[:32]
@@ -431,10 +456,13 @@ class FogEngine:
                 attached[op.scribe] = op.source
         attached = {user: party for user, party in attached.items() if party is not None}
         notes: dict = {user: {} for user in attached}
+        # Free-hand areas (I22): their fog is what strokes uncovered, not the whole area.
+        freehand = {self.label_at(area, x, y) for x, y in getattr(ops, "freehand", ())} - {0, None}
         clock = 0
         for op in ops:
             clock += 1
             party = getattr(op, "party", None)
+            kind = op.op
             if op.op == "scribe":
                 if op.scribe is not None:
                     notes.setdefault(op.scribe, {})
@@ -457,7 +485,28 @@ class FogEngine:
                     _take_notes(notes, attached, states)
                 continue
             lab = None
-            if op.op in ("reveal", "hide"):
+            if kind in ("erase", "paint"):
+                stroke = getattr(op, "stroke", None)
+                if not stroke:
+                    continue
+                targets = states.values() if party is None else [states.setdefault(party, states[None].copy(size_of(party)))]
+                for state in targets:
+                    state.stroke(kind, stroke)
+                # Erasing in a free-hand area enters it: it becomes the party's newest area,
+                # one area in a labyrinth window, whatever part of it is uncovered.
+                lab = self.label_at(area, op.x, op.y) if kind == "erase" and op.x is not None else None
+                if lab not in freehand:
+                    continue
+                kind = "reveal"
+                # The party is where the stroke ended (its last point in that area).
+                point = (op.x, op.y)
+                for x, y in reversed(freehand_points(stroke)):
+                    if self.label_at(area, x, y) == lab:
+                        point = (x, y)
+                        break
+            else:
+                point = (op.x, op.y)
+            if kind in ("reveal", "hide"):
                 if op.x is None or op.y is None:
                     continue
                 lab = self.label_at(area, op.x, op.y)
@@ -465,21 +514,23 @@ class FogEngine:
                     continue
             targets = states.values() if party is None else [states.setdefault(party, states[None].copy(size_of(party)))]
             for state in targets:
-                state.apply(op.op, lab, (op.x, op.y), clock, area.count)
+                state.apply(kind, lab, point, clock, area.count)
             if attached:
                 touched = set(states) if party is None else {party}
                 if op.op == "hide_all":   # the party starts over: so do its scribes' notes
                     for user, with_party in attached.items():
                         if with_party in touched:
                             notes[user] = {}
-                elif op.op == "reveal":
+                elif kind == "reveal":
                     for user, with_party in attached.items():
                         if with_party in touched and with_party in states:
-                            notes[user][lab] = (op.x, op.y)
+                            notes[user][lab] = point
                 elif op.op == "reveal_all":
                     _take_notes(notes, attached, states)
-        return PartyReplay(states, getattr(ops, "view", None),
-                           None if getattr(ops, "scribes", None) is None else (ops.scribes, notes)).bind(area.count)
+        replay = PartyReplay(states, getattr(ops, "view", None),
+                             None if getattr(ops, "scribes", None) is None else (ops.scribes, notes)).bind(area.count)
+        replay.freehand = freehand
+        return replay
 
     def labyrinth_state(self, area: AreaMap, ops: list[FogOp], size: int) -> LabyrinthState:
         """The labyrinth window of ``ops`` with window ``size`` (I16), for ``ops.view``:
@@ -500,8 +551,37 @@ class FogEngine:
         return spec.labyrinth_explored
 
     def revealed_labels(self, area: AreaMap, ops: list[FogOp]) -> set[int]:
-        """Areas visible in ``ops.view``: a party's, or everyone's together (the DM)."""
+        """Areas uncovered in ``ops.view``: a party's, or everyone's together (the DM).
+        A free-hand area (I22) counts once it is entered (an erase stroke or a reveal in it),
+        however little of it the strokes uncovered; ``mask`` draws only what they uncovered."""
         return self.replay(area, ops).visible()
+
+    def _freehand_mask(self, spec: MapSpec, area: AreaMap, replay, labels: set) -> np.ndarray:
+        """What strokes uncovered in the free-hand areas among ``labels``, with the walls.
+
+        Each stroke is clipped to the area it starts in together with the whole wall
+        around it; the result is then shared out like a reveal of all of ``labels``, so a
+        wall between two uncovered areas shows completely and a wall next to a hidden
+        area keeps its safe margin (reported 2026-12-22: a fog line along such walls)."""
+        if not set(labels) & replay.freehand:
+            return np.zeros(area.shape, dtype=bool)
+        regions: dict = {}
+
+        def clip(x, y):   # the area a stroke starts in, with the whole wall around it
+            label = self.label_at(area, x, y)
+            if label not in regions:
+                if label:
+                    inside = area.labels == label
+                    # Generous: only wall pixels are added, and the sharing below decides
+                    # which of them show.
+                    regions[label] = (ndimage.binary_dilation(inside, np.ones((3, 3), bool),
+                                                              iterations=self.thickness + 2)
+                                      & (inside | (area.labels == 0)))
+                else:
+                    regions[label] = None
+            return regions[label]
+        drawn = freehand.draw(replay.layers(), area.shape, area.shape[1] / max(1, spec.width), clip)
+        return drawn & self._labels_mask(area, set(labels)) if drawn.any() else drawn
 
     def mask(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> np.ndarray:
         """Boolean revealed-mask at work resolution."""
@@ -511,7 +591,11 @@ class FogEngine:
         if cached is not None:
             return cached
         area = self.area_map(spec, segments)
-        m = self._labels_mask(area, self.revealed_labels(area, ops))
+        replay = self.replay(area, ops)
+        visible = replay.visible()
+        m = self._labels_mask(area, visible - replay.freehand)
+        if visible & replay.freehand:
+            m = m | self._freehand_mask(spec, area, replay, visible)
         self._masks.put(key, m)
         return m
 
@@ -545,7 +629,12 @@ class FogEngine:
         seen = self.labyrinth_state(area, ops, size).previously_seen if size else set()
         if not seen:
             return np.zeros(area.shape, dtype=bool)
-        return self._labels_mask(area, seen | self.revealed_labels(area, ops)) & ~self.mask(spec, segments, ops)
+        replay = self.replay(area, ops)
+        labels = seen | replay.visible()
+        dimmed = self._labels_mask(area, labels - replay.freehand)
+        if seen & replay.freehand:   # a free-hand area seen before: only what was uncovered in it (I22)
+            dimmed = dimmed | self._freehand_mask(spec, area, replay, labels)
+        return dimmed & ~self.mask(spec, segments, ops)
 
     def _nearer_revealed(self, candidates: np.ndarray, interiors: np.ndarray,
                          hidden: np.ndarray) -> np.ndarray:
@@ -633,6 +722,25 @@ class FogEngine:
             seen = self.previously_seen_interiors(spec, segments, ops)
             rgba = np.zeros(seen.shape + (4,), dtype=np.uint8)
             rgba[seen] = self.LABYRINTH_SEEN_RGBA
+        buf = io.BytesIO()
+        Image.fromarray(rgba, "RGBA").save(buf, "PNG", optimize=False, compress_level=3)
+        return buf.getvalue()
+
+    FREEHAND_RGB = (34, 211, 238)
+
+    def freehand_png(self, spec: MapSpec, segments: list[WallSegment], points) -> bytes:
+        """I22: DM-only RGBA PNG at work resolution marking the free-hand areas with a light
+        tint and diagonal hatching; transparent elsewhere. The editor also reads its alpha to
+        tell whether a point is in a free-hand area."""
+        area = self.area_map(spec, segments)
+        labels = {self.label_at(area, x, y) for x, y in points} - {0, None}
+        rgba = np.zeros(area.shape + (4,), dtype=np.uint8)
+        if labels:
+            inside = np.isin(area.labels, np.fromiter(labels, dtype=np.int32))
+            yy, xx = np.indices(area.shape)
+            hatch = ((xx + yy) // 3) % 4 == 0
+            rgba[inside] = (*self.FREEHAND_RGB, 28)
+            rgba[inside & hatch] = (*self.FREEHAND_RGB, 90)
         buf = io.BytesIO()
         Image.fromarray(rgba, "RGBA").save(buf, "PNG", optimize=False, compress_level=3)
         return buf.getvalue()

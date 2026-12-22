@@ -40,6 +40,19 @@ def walls_json(walls=WALLS):
     return json.dumps(scene).encode()
 
 
+def settle_map(page, selector="#map-img"):
+    """The fog editor refits the map when a menu panel opens or closes (its own column on wide
+    screens): wait until the map stops moving before working out where to click."""
+    page.wait_for_timeout(150)
+    last = None
+    for _ in range(40):
+        box = page.locator(selector).bounding_box()
+        if box == last:
+            return
+        last = box
+        page.wait_for_timeout(100)
+
+
 class Watch:
     """Console messages and uncaught errors from every page, for failure reports."""
 
@@ -134,9 +147,11 @@ class Admin:
         self.mid = mid
 
     def close_panels(self):
-        """The editor's open menu section lies over the left of the map (I19): close it first."""
-        self.page.evaluate("""() => document.querySelectorAll('details[name="fog-editor-panels"][open]')
-                                      .forEach(d => { d.open = false; })""")
+        """Close the editor's open menu section (I19); the map then refits its space."""
+        was_open = self.page.evaluate("""() => { const open = [...document.querySelectorAll('details[name="fog-editor-panels"][open]')];
+                                                  open.forEach(d => { d.open = false; }); return open.length > 0; }""")
+        if was_open:
+            settle_map(self.page)
 
     def click_map(self, x, y=HEIGHT / 2):
         self.close_panels()

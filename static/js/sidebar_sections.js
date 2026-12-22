@@ -1,5 +1,6 @@
 // Fog-editor menu (I19): the sidebar is a menu bar of sections. Opening one closes the others
-// (an accordion); its options lie over the left of the map; none open: no panel. The open
+// (an accordion); its options take a column left of the map (main.menu-panel-open; on narrow
+// screens they lie over the map); none open: no panel. The open
 // section is remembered for this browser tab, so it stays open on another map or a reload.
 // Nested controls (help topics, party settings) are independent.
 (()=>{
@@ -21,16 +22,19 @@
   head.append(title,close);content.prepend(head);
  }
  // Markup supplies the initial closed state. This fallback also works without native name support.
+ const main=sidebar.parentElement;
+ const mark=()=>main?.classList?.toggle("menu-panel-open",Boolean(current()));
  for(const panel of panels)panel.addEventListener("toggle",()=>{
   if(panel.open)for(const other of panels)if(other!==panel&&other.open)other.open=false;
   store(current()?.id||"");
+  mark();
  });
  let keep=null;
  try{keep=sessionStorage.getItem(KEY);}catch(_){}
  const target=keep&&panels.find(panel=>panel.id===keep&&!panel.closest("[hidden]"));
  if(target)target.open=true;
+ mark();
  // The panels start right under the menu bar, which wraps on narrow screens.
- const main=sidebar.parentElement;
  const measure=()=>{if(main?.style)main.style.setProperty("--menubar-h",sidebar.offsetHeight+"px");};
  measure();
  if(typeof ResizeObserver==="function")new ResizeObserver(measure).observe(sidebar);

@@ -26,7 +26,7 @@ main.editor { flex: 1; display: grid; grid-template-columns: 300px 1fr; min-heig
 .side-block select { width: 100%; }
 .btn-row { display: flex; gap: .4rem; flex-wrap: wrap; }
 .live-row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
-.segmented { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.segmented { display: flex; flex-shrink: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .segmented label { flex: 1; flex-direction: row; margin: 0; }
 .segmented input { position: absolute; opacity: 0; }
 .segmented span { flex: 1; text-align: center; padding: .45rem .3rem; cursor: pointer; color: var(--text); font-size: .85rem; }
@@ -331,6 +331,8 @@ body.fog-editor-page .sidebar .sidebar-panel > summary:focus-visible { outline: 
 body.fog-editor-page .sidebar .sidebar-panel > .panel-content { position: absolute; left: 0; top: var(--menubar-h, 3rem); bottom: 0; z-index: 30;
   width: min(330px, 100%); box-sizing: border-box; margin: 0; padding: .9rem 1rem 2rem; overflow-y: auto;
   background: var(--bg-2); border-right: 1px solid var(--border); box-shadow: 8px 0 24px #0008; }
+/* A panel taller than the window scrolls; its rows never shrink (and clip) to fit. */
+body.fog-editor-page .sidebar .sidebar-panel > .panel-content > * { flex-shrink: 0; }
 body.fog-editor-page .sidebar .panel-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 body.fog-editor-page .sidebar .panel-head h2 { margin: 0; font-family: var(--serif); font-size: 1.05rem; color: var(--accent); }
 body.fog-editor-page .sidebar .panel-close { width: 2rem; height: 2rem; justify-content: center; padding: 0; }
@@ -342,6 +344,15 @@ body.fog-editor-page #editor-help > .panel-content { background: var(--help-back
 body.fog-editor-page .sidebar > .editor-load #map-load-error:not([hidden]) { position: absolute; left: 50%; top: calc(var(--menubar-h, 3rem) + 1rem);
   transform: translateX(-50%); z-index: 31; max-width: min(40rem, 90%); margin: 0; padding: .6rem 1rem;
   background: var(--surface); border: 1px solid var(--err); border-radius: var(--radius); }
+/* An open section takes a column left of the map, so the map fits between it and Room notes
+   (wide screens; narrower ones keep it over the map). */
+@media (min-width: 1001px) {
+  body.fog-editor-page main.editor.menu-panel-open { grid-template-columns: 330px minmax(0,1fr) 340px; }
+  body.fog-editor-page main.editor.menu-panel-open.room-panel-collapsed { grid-template-columns: 330px minmax(0,1fr) 48px; }
+  body.fog-editor-page main.editor.menu-panel-open > .viewport { grid-column: 2; }
+  body.fog-editor-page main.editor.menu-panel-open > .room-panel { grid-column: 3; }
+  body.fog-editor-page main.editor.menu-panel-open .sidebar .sidebar-panel > .panel-content { box-shadow: none; }
+}
 @media (max-width: 1000px) {
   body.fog-editor-page main.editor, body.fog-editor-page main.editor.room-panel-collapsed { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(60vh,1fr) auto; }
   body.fog-editor-page main.editor > .room-panel { grid-column: 1; grid-row: 3; }
@@ -350,3 +361,14 @@ body.fog-editor-page .sidebar > .editor-load #map-load-error:not([hidden]) { pos
 @media (max-width: 860px) {
   body.fog-editor-page main.editor > .viewport { order: 0; }
 }
+
+/* I22: free-hand fog areas (Eraser menu) */
+
+#freehand-overlay[hidden], #freehand-cursor[hidden] { display: none !important; }
+#freehand-preview { opacity: 0.5; }
+
+#freehand-cursor { position: absolute; pointer-events: none; z-index: 3; box-sizing: border-box;
+  border: 2px solid #22d3ee; box-shadow: 0 0 0 1px #0009; }
+#freehand-cursor.circle { border-radius: 50%; }
+#eraser-panel .eraser-group { display: flex; flex-direction: column; gap: 6px; }
+#freehand-mark[aria-pressed="true"] { background: #d8b25a; color: #1b1608; }
