@@ -10,6 +10,22 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.11.0 — 2026-12-22
+
+### Added
+
+- I22: **Cover current area** in the Eraser menu covers the whole free-hand
+  area the active party is in again.
+
+### Fixed
+
+- I22: Ctrl+drag still did not show on the player screens while drawing. A
+  screen dropped each refresh for the next one while still asking the server
+  for the new state, which takes longer than the time between strokes. A
+  refresh is now dropped only when a newer one is already on screen, and while
+  one is loading, further notices wait for it (at most a second) instead of
+  each starting another.
+
 ## 3.10.1 — 2026-12-22
 
 ### Fixed

@@ -66,6 +66,7 @@ of **Fog**, holds its options:
 | **Circle** / **Square** | The eraser's shape |
 | **Eraser size** | Its width, 4 to 400 map pixels |
 | **Uncover entire area** | Uncovers the whole free-hand area the active party is in (one Undo step); unavailable while the party is not in one |
+| **Cover current area** | Covers the whole free-hand area the active party is in again (one Undo step); unavailable while the party is not in one |
 | **Cover free-hand areas again** | Paints fog over all free-hand areas (one Undo step) |
 
 The Eraser panel opens by itself when a party enters a free-hand area, and

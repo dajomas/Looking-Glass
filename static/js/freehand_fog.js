@@ -91,10 +91,12 @@
         else if (!fs.any && panel.open && !marking) panel.open = false;
       }
       inArea = Boolean(fs.any);
-      const uncover = $("freehand-uncover");
-      uncover.disabled = !fs.active;
-      uncover.title = fs.active ? "Uncover the whole free-hand area the active party is in"
-        : "The active party is not in a free-hand area";
+      for (const [id, verb] of [["freehand-uncover", "Uncover"], ["freehand-cover-here", "Cover"]]) {
+        const button = $(id);
+        button.disabled = !fs.active;
+        button.title = fs.active ? `${verb} the whole free-hand area the active party is in`
+          : "The active party is not in a free-hand area";
+      }
     }
     // Whether the map point is in a free-hand area (read from the overlay's alpha).
     function inside(x, y) {
@@ -238,14 +240,14 @@
       return true;
     }
 
-    $("freehand-uncover").addEventListener("click", () => {
+    // The whole area the active party is in: uncovered, or covered again (one Undo step).
+    const wholeArea = (op, message) => () => {
       const point = getState()?.freehand_state?.active;
       if (!point) return;
-      run(async () => {
-        finish(await send({op: "erase", shape: "area", size: 4, points: [point]}));
-        toast("Free-hand area uncovered. Undo covers it again.");
-      });
-    });
+      run(async () => { finish(await send({op, shape: "area", size: 4, points: [point]})); toast(message); });
+    };
+    $("freehand-uncover").addEventListener("click", wholeArea("erase", "Free-hand area uncovered. Undo covers it again."));
+    $("freehand-cover-here").addEventListener("click", wholeArea("paint", "Free-hand area covered again. Undo uncovers it."));
     $("freehand-cover").addEventListener("click", () => {
       const s = getState();
       if (!s || !(s.freehand || []).length) { toast("There are no free-hand areas on this map.", "warn"); return; }

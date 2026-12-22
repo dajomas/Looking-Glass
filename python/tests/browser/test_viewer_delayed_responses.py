@@ -312,3 +312,29 @@ def test_an_overtaken_image_still_shows_until_the_newer_one_is_ready(viewer):
     h.wait("() => new URL(document.getElementById('map').src).pathname === '/test-images/green.png'")
     h.page.evaluate("window.__releaseBlue()")
     h.expect_display(LATEST, COLORS["blue"])
+
+
+def test_the_screen_keeps_up_when_changes_come_faster_than_it_loads(viewer):
+    """I22, reported 2026-12-22: with Ctrl+drag the screen did not change until the drag
+    stopped. Every state request took longer than the time between changes, so each
+    refresh was dropped for a newer one before it got to the image."""
+    h = viewer
+    h.page.evaluate("""() => {
+      const fetchBefore = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await fetchBefore(...args);
+        if (new URL(String(args[0]), location.href).pathname === '/api/c/1/state')
+          await new Promise(resolve => setTimeout(resolve, 400));
+        return response;
+      };
+      window.__names = [];
+      new MutationObserver(() => window.__names.push(document.getElementById('map-name').textContent))
+        .observe(document.getElementById('map-name'), {childList: true, characterData: true, subtree: true});
+    }""")
+    for i in range(2, 16):
+        state = payload(f"1-v{i}", f"Step {i}", "green" if i % 2 else "blue")
+        h.refresh(state)
+        h.page.wait_for_timeout(200)
+    shown_while_changing = h.page.evaluate("window.__names.slice()")
+    assert len(set(shown_while_changing)) >= 3, shown_while_changing
+    h.expect_display(payload("1-v15", "Step 15", "green"), COLORS["green"])

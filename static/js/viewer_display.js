@@ -116,13 +116,14 @@
   }
   async function refresh() {
     const generation = ++refreshGeneration;
+    running++; lastStart = Date.now();
     try {
     const resp = await fetch(`/api/c/${CID}/state`, { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
-    if (generation !== refreshGeneration) return;
+    if (generation < shownGeneration) return;
     if (resp.status === 401) { reportSync("failed",syncVersion); location.href = "/login?next=" + encodeURIComponent(location.pathname); return; }
     if (!resp.ok) { shownGeneration = generation; reportSync("failed",syncVersion); cancelLookup(true); clearBackground(); stage.hidden = true; waiting.hidden = false; $("waiting-text").textContent = "This campaign is no longer available."; return; }
     const s = await resp.json();
-    if (generation !== refreshGeneration) return;
+    if (generation < shownGeneration) return;
     if (!s.map) {
       shownGeneration = generation;
       cancelLookup(true); version = null; currentMap = revealBounds = null;
@@ -161,7 +162,20 @@
     if (generation === refreshGeneration) reportSync("ready",version);
     } catch (error) {
       if (generation === refreshGeneration) {reportSync("failed",syncVersion); console.error("Viewer refresh failed",error);}
+    } finally {
+      running--;
+      if (!running && pendingTimer) {clearTimeout(pendingTimer); pendingTimer = null; refresh();}
     }
+  }
+
+  // Refresh notices can come faster than the screen loads (Ctrl+drag with the eraser, I22).
+  // While a refresh runs, one more follows it; a refresh that hangs for a second is
+  // overtaken anyway.
+  let running = 0, lastStart = 0, pendingTimer = null;
+  function requestRefresh() {
+    if (!running) {refresh(); return;}
+    if (pendingTimer) return;
+    pendingTimer = setTimeout(() => {pendingTimer = null; refresh();}, Math.max(0, 1000 - (Date.now() - lastStart)));
   }
 
   async function remoteZoom(msg) {
@@ -200,7 +214,7 @@
       lastMessage = Date.now();
       let msg; try {msg = JSON.parse(ev.data);} catch (_) {return;}
       if (!msg || typeof msg !== "object") return;
-      if (msg.type === "refresh") refresh();
+      if (msg.type === "refresh") requestRefresh();
       if (msg.type === "viewer-zoom") remoteZoom(msg).catch(console.error);
     };
     socket.onerror = () => {if (ws === socket) socket.close();};

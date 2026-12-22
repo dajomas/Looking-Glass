@@ -190,3 +190,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [I19: top menu instead of the left-hand panel, version 3.8.0 (2026-12-21)](docs/handover/129-i19-top-menu-2026-12-21.md)
 - [I22: free-hand fog areas with an eraser, version 3.9.0 (2026-12-22)](docs/handover/130-i22-free-hand-fog-areas-2026-12-22.md)
 - [I22 feedback: strokes stay in their area, marker at the stroke's end, live Ctrl strokes on screens, Uncover entire area, menu follows the party, version 3.10.0 (2026-12-22)](docs/handover/131-i22-feedback-2026-12-22.md)
+- [I24 party colours (3.10.1); I22 live Ctrl strokes on player screens and Cover current area, version 3.11.0 (2026-12-22)](docs/handover/132-i22-live-strokes-and-cover-area-2026-12-22.md)
