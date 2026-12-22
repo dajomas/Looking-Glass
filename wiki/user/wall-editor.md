@@ -10,7 +10,9 @@ empty draft.
 
 ## Tools
 
-Choose a tool in the **Tool** menu and a wall type for new walls.
+Choose a tool in the **Tool** menu and a wall type for new walls. What the
+editor did last, or what it expects next, shows in a status line at the top
+left of the map.
 
 | Tool | Click |
 |---|---|

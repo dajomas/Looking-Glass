@@ -2,7 +2,7 @@
 {% block title %}{{ map.name }} · wall editor{% endblock %}
 {% block body_class %}editor-page{% endblock %}
 {% block main_class %}editor{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=endpoint-drag-1"><link rel="stylesheet" href="/static/css/wall_editor.css?v=freehand-walls-1">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css?v=endpoint-drag-1"><link rel="stylesheet" href="/static/css/wall_editor.css?v=wall-status-1">{% endblock %}
 {% block content %}
 <aside class="sidebar">
   <div class="side-block">
@@ -48,10 +48,11 @@
       </details>
     </div>
   </fieldset>
-  <div class="side-block"><p id="wall-status" role="status" aria-live="polite">Loading walls…</p><button id="wall-retry" type="button" hidden>Retry loading</button></div>
 </aside>
 <section class="viewport" id="wall-viewport" tabindex="0" aria-label="Wall editing map">
   <div class="stage" id="wall-stage"><img id="wall-image" alt="{{ map.name }}" draggable="false"><svg id="wall-overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
+  <!-- The status sits over the map so it stays in view (at the sidebar's foot it was off screen). -->
+  <div class="wall-status-bar"><p id="wall-status" role="status" aria-live="polite">Loading walls…</p><button id="wall-retry" type="button" hidden>Retry loading</button></div>
   <div class="zoom-ctl"><button id="wall-zoom-in" aria-label="Zoom in">+</button><button id="wall-fit" aria-label="Fit map">Fit</button><button id="wall-zoom-out" aria-label="Zoom out">−</button></div>
 </section>
 <dialog id="wall-edit-dialog" aria-labelledby="wall-edit-title" aria-describedby="wall-edit-help">

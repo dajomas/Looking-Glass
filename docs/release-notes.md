@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.12.1 — 2026-12-22
+
+### Fixed
+
+- The wall editor's status messages (such as "Added 5 walls as one Undo
+  step") were at the foot of the sidebar, out of sight. They now show at the
+  top left of the map.
+
 ## 3.12.0 — 2026-12-22
 
 ### Added

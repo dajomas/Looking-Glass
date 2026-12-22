@@ -46,3 +46,13 @@ existing **Save wall set**. No server or schema change.
 - `e2e/test_prep_tools.py::test_free_hand_wall_splits_a_room_for_the_players`:
   a wobbly free-hand line across the right room, saved; revealing the top half
   shows only that half to the player.
+
+## Follow-up, version 3.12.1: status line in view
+
+The user ran a test runbook
+(https://claude.ai/artifact/1L5FgBmP4FisonrKhzE3iy): every step worked, but none
+of the status messages appeared. `#wall-status` sat in the last side block of the
+wall editor's sidebar, below Save and export, so it was off screen. It now sits in
+`.wall-status-bar` over the map (top left; the zoom controls stay top right),
+with `pointer-events: none` so it never takes a map click; `#wall-retry` beside it
+keeps its clicks. The id is unchanged, so the tests that read it still apply.
