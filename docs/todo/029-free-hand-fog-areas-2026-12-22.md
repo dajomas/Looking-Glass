@@ -50,10 +50,10 @@ selection. Right-drag and Ctrl were added to the mock-up.
 
 ## Status
 
-Open; built in 3.9.0 (see
+Closed; built in 3.9.0 (see
 [handover 130](../handover/130-i22-free-hand-fog-areas-2026-12-22.md)); feedback of
 2026-12-22 handled in 3.10.0 (see
 [handover 131](../handover/131-i22-feedback-2026-12-22.md)) 3.11.0 (see
 [handover 132](../handover/132-i22-live-strokes-and-cover-area-2026-12-22.md)) and 3.11.1 (see
-[handover 133](../handover/133-i22-player-image-and-wall-lines-2026-12-22.md)); waiting for the user's
-acceptance.
+[handover 133](../handover/133-i22-player-image-and-wall-lines-2026-12-22.md)); accepted by the user on
+2026-12-22.

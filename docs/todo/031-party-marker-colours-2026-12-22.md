@@ -38,4 +38,4 @@ party screens, so a colour change shows there too.
 
 ## Status
 
-Built in 3.10.1; waiting for the user's acceptance.
+Closed: built in 3.10.1, accepted by the user on 2026-12-22.
