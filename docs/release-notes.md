@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.11.2 — 2026-12-22
+
+### Fixed
+
+- The Eraser menu's brush and shape rows (and other menu panels on a small
+  window) were squeezed to fit the window, cutting their labels off. A panel
+  taller than the window now scrolls instead.
+
 ## 3.11.1 — 2026-12-22
 
 ### Fixed

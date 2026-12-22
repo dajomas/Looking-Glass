@@ -112,13 +112,14 @@ def test_free_hand_area_with_the_eraser(server, actors):
     eraser.size(40)
     result = eraser.drag([(215, 60), (290, 60)])
     assert result["freehand_state"]["active"] is not None
-    player.expect_pixels(name, [((255, 60), RED), ((290, 60), RED), ((255, 140), BLACK), ((360, 160), BLACK)])
+    player.expect_pixels(name, [((255, 60), RED), ((300, 60), RED), ((255, 140), BLACK), ((360, 160), BLACK)])
 
     # A right drag uses the other brush: paint the fog back; Undo takes back that one stroke.
+    # (The paint covers x 220-290; the erased part reaches x=310: check well inside both.)
     eraser.drag([(240, 60), (270, 60)], button="right")
-    player.expect_pixels(name, [((255, 60), BLACK), ((290, 60), RED)])
+    player.expect_pixels(name, [((255, 60), BLACK), ((300, 60), RED)])
     dm.undo()
-    player.expect_pixels(name, [((255, 60), RED), ((290, 60), RED)])
+    player.expect_pixels(name, [((255, 60), RED), ((300, 60), RED)])
 
     # Ctrl+drag: the player sees the stroke while the DM is still drawing.
     def seen_while_drawing():
