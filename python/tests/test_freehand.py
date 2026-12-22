@@ -180,3 +180,22 @@ def test_marked_areas_and_strokes_survive_backups_checkpoints_and_copies(tmp_pat
         target = c.execute("SELECT MAX(id) FROM maps WHERE campaign_id=1").fetchone()[0]
         assert [tuple(r) for r in c.execute("SELECT x,y FROM map_freehand_areas WHERE map_id=?", (target,))] == [(250.0, 50.0)]
         c.execute("ROLLBACK")
+
+
+def test_strokes_stay_in_the_area_they_start_in(engine, spec):
+    """Reported 2026-12-22: a stroke erased past walls into another free-hand area."""
+    both = [(250.0, 50.0), (350.0, 50.0)]
+    ops = [stroke("erase", [[340, 50]], 10), stroke("erase", [[270, 50], [330, 50]], 30)]
+    assert shown(engine, spec, FogOps(ops, freehand=both), (290, 50), (320, 50), (340, 50)) == [True, False, True]
+    # "Uncover entire area": the whole area of its point, nothing beyond.
+    ops = [stroke("erase", [[250, 50]], shape="area"), FogOp("reveal", 350, 50)]
+    assert shown(engine, spec, FogOps(ops, freehand=both), (205, 5), (295, 95), (310, 50)) == [True, True, False]
+    ops += [stroke("paint", [[260, 50]], 20)]
+    assert shown(engine, spec, FogOps(ops, freehand=both), (260, 50), (290, 90)) == [False, True]
+
+
+def test_the_party_is_where_the_stroke_ended(engine, spec):
+    """Reported 2026-12-22: the party marker went to the start of the drag."""
+    ops = FogOps([stroke("erase", [[210, 50], [250, 50], [290, 80], [320, 80]])], freehand=FREE)
+    replay = engine.replay(engine.area_map(*spec), ops)
+    assert replay.location(None) == (290.0, 80.0)      # the last point still in the area

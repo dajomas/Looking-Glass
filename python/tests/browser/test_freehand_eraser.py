@@ -97,3 +97,20 @@ def test_marking_areas_and_covering_again(page, eraser):
     page.click("#freehand-cover")
     page.wait_for_timeout(300)
     assert strokes(state)[-1] == {"op": "paint", "shape": "all", "size": 4, "points": [[0, 0]], "scope": "party"}
+
+
+def test_the_menu_follows_the_party_and_uncovers_its_whole_area(page, eraser):
+    state = eraser
+    page.locator("#eraser-panel > summary").click()           # closed by hand
+    pw.expect(page.locator("#freehand-uncover")).to_be_hidden()
+    data = state["data"]
+    data["freehand_state"] = {"active": [300, 100], "any": True}; data["fog_version"] += 1
+    page.click("#retry-map-load")
+    pw.expect(page.locator("#freehand-uncover")).to_be_visible()   # entered: the menu opens
+    pw.expect(page.locator("#freehand-uncover")).to_be_enabled()
+    page.click("#freehand-uncover")
+    page.wait_for_timeout(300)
+    assert strokes(state)[-1] == {"op": "erase", "shape": "area", "size": 4, "points": [[300, 100]], "scope": "party"}
+    data["freehand_state"] = {"active": None, "any": False}; data["fog_version"] += 1
+    page.click("#retry-map-load")
+    pw.expect(page.locator("#freehand-uncover")).to_be_hidden()    # every party left: it closes

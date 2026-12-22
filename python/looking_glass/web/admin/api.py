@@ -88,7 +88,30 @@ def _map_payload(ctx, conn, map_id: int) -> dict:
         "live_viewers": ctx.hub.viewer_count(m["campaign_id"]),
         # I22: one point in each free-hand area (the areas themselves: freehand.png).
         "freehand": [[x, y] for x, y in freehand.points(conn, map_id)],
+        "freehand_state": _freehand_state(ctx, conn, map_id, spec, boundary, ops),
     }
+
+
+def _freehand_state(ctx, conn, map_id, spec, boundary, ops) -> dict:
+    """I22: where the parties on this map are, as far as free-hand areas go. ``active``: the
+    active party's point when it is in a free-hand area (else None); ``any``: whether any
+    party on this map (the group, when not split) is in one."""
+    if not ops.freehand:
+        return {"active": None, "any": False}
+    area = ctx.fog.area_map(spec, boundary)
+    replay = ctx.fog.replay(area, ops.with_view(None))
+
+    def inside(party):
+        point = replay.location(party)
+        return point if point is not None and ctx.fog.label_at(area, *point) in replay.freehand else None
+    if replay.parties:
+        present = [row[0] for row in conn.execute(
+            "SELECT party FROM campaign_parties WHERE map_id=? ORDER BY party", (map_id,))]
+    else:
+        present = [None]
+    active = fog_repo.active_party(conn, map_id)
+    point = inside(active) if active in present else None
+    return {"active": list(point) if point else None, "any": any(inside(p) for p in present)}
 
 
 @router.get("/maps/{map_id}")
@@ -264,7 +287,7 @@ async def toggle_freehand_area(ctx: CtxDep, user: CsrfUserDep, map_id: int, poin
 
 class StrokeIn(BaseModel):
     op: Literal["erase", "paint"]
-    shape: Literal["circle", "square", "all"]
+    shape: Literal["circle", "square", "area", "all"]
     size: float = Field(ge=freehand.MIN_SIZE, le=freehand.MAX_SIZE)
     points: list[tuple[float, float]] = Field(min_length=1, max_length=freehand.MAX_POINTS)
     # Ctrl+drag (shown live): the first request makes the step, later ones extend it.
@@ -276,13 +299,16 @@ class StrokeIn(BaseModel):
 @router.post("/maps/{map_id}/strokes")
 async def stroke(ctx: CtxDep, user: CsrfUserDep, map_id: int, body: StrokeIn):
     """I22: an eraser stroke in a free-hand area; ``erase`` uncovers, ``paint`` covers again.
-    Shape ``all`` (paint only) covers every free-hand area again."""
+    Shape ``area`` does the whole area of its point; ``all`` (paint only) covers every
+    free-hand area again."""
     with ctx.db.connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
         map_for_manage(conn, user, map_id)
         spec, segs, ops = fog_inputs(ctx, conn, map_id)
         if body.shape == "all" and (body.op != "paint" or body.stroke_id is not None):
             raise BadRequest("Only covering again works on every free-hand area.")
+        if body.shape == "area" and (body.stroke_id is not None or len(body.points) != 1):
+            raise BadRequest("A whole-area stroke has one point.")
         try:
             text = freehand.parse({"shape": body.shape, "size": body.size,
                                    "points": [list(p) for p in body.points]}, spec.width, spec.height)

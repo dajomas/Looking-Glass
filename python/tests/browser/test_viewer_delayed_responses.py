@@ -290,3 +290,25 @@ def test_delayed_failed_image_retries_without_version_change_or_reload(viewer):
     h.refresh()
     h.expect_display(NEW, COLORS["green"])
     h.assert_ready_since(cut, NEW["map"]["version"])
+
+
+def test_an_overtaken_image_still_shows_until_the_newer_one_is_ready(viewer):
+    """I22: Ctrl+drag with the eraser sends fog changes faster than images load. Each change
+    must not cancel the image still loading, or nothing changes until the drag stops."""
+    h = viewer
+    h.arm_image = NEW["map"]["image_url"]
+    h.refresh(NEW)
+    h.wait_held(NEW["map"]["image_url"])
+    h.page.evaluate("""() => {      // hold the decoding of the newest image
+      const decode = HTMLImageElement.prototype.decode;
+      HTMLImageElement.prototype.decode = function (...args) {
+        if (!this.src.endsWith('/blue.png')) return decode.apply(this, args);
+        return new Promise(resolve => { window.__releaseBlue = resolve; }).then(() => decode.apply(this, args));
+      };
+    }""")
+    h.refresh(LATEST)
+    h.wait("() => typeof window.__releaseBlue === 'function'")
+    h.release()
+    h.wait("() => new URL(document.getElementById('map').src).pathname === '/test-images/green.png'")
+    h.page.evaluate("window.__releaseBlue()")
+    h.expect_display(LATEST, COLORS["blue"])

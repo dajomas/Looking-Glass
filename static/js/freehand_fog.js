@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const STORE = "lg:eraser";
-  const LIVE_MS = 200;
+  const LIVE_MS = 300;
 
   window.LGFreehandFog = function (opts) {
     const {mapId, run, apply, toast, getState, isBusy, scope} = opts;
@@ -13,6 +13,7 @@
     const cursor = $("freehand-cursor"), markButton = $("freehand-mark"), size = $("eraser-size");
     if (!panel || !overlay || !preview) return null;
     let marking = false, hit = null, clip = null, hitKey = "", overlayKey = "", drawing = null;
+    let inArea = null;   // whether a party on this map is in a free-hand area (null: not known yet)
 
     // ------------------------------------------------------------ settings
     const radio = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
@@ -83,6 +84,17 @@
         }
       }
       showOverlay();
+      // The menu opens when a party enters a free-hand area and closes when all have left.
+      const fs = s.freehand_state || {active: null, any: false};
+      if (inArea !== null && fs.any !== inArea) {
+        if (fs.any && !panel.open) panel.open = true;
+        else if (!fs.any && panel.open && !marking) panel.open = false;
+      }
+      inArea = Boolean(fs.any);
+      const uncover = $("freehand-uncover");
+      uncover.disabled = !fs.active;
+      uncover.title = fs.active ? "Uncover the whole free-hand area the active party is in"
+        : "The active party is not in a free-hand area";
     }
     // Whether the map point is in a free-hand area (read from the overlay's alpha).
     function inside(x, y) {
@@ -226,6 +238,14 @@
       return true;
     }
 
+    $("freehand-uncover").addEventListener("click", () => {
+      const point = getState()?.freehand_state?.active;
+      if (!point) return;
+      run(async () => {
+        finish(await send({op: "erase", shape: "area", size: 4, points: [point]}));
+        toast("Free-hand area uncovered. Undo covers it again.");
+      });
+    });
     $("freehand-cover").addEventListener("click", () => {
       const s = getState();
       if (!s || !(s.freehand || []).length) { toast("There are no free-hand areas on this map.", "warn"); return; }

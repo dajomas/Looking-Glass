@@ -10,6 +10,25 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.10.0 — 2026-12-22
+
+### Added
+
+- I22: **Uncover entire area** in the Eraser menu uncovers the whole free-hand
+  area the active party is in.
+- I22: the **Eraser** menu opens by itself when a party enters a free-hand
+  area and closes when every party on the map has left them.
+
+### Fixed
+
+- I22: a stroke erased past walls into another uncovered free-hand area. A
+  stroke now stays in the area it starts in.
+- I22: after a stroke the party marker stood where the drag began; it now
+  stands where the stroke ended.
+- I22: with Ctrl+drag the player screens did not change until the drag
+  stopped, because each update cancelled the image still loading. A screen now
+  shows each image that arrives, unless a newer one is already shown.
+
 ## 3.9.0 — 2026-12-22
 
 ### Added

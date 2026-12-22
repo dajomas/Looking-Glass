@@ -128,6 +128,11 @@ class LabyrinthState:
         return set(self.seen) - self.visible
 
 
+def freehand_points(text):
+    """The points of a stroke (I22)."""
+    return freehand._loaded(text)[2]
+
+
 _ALL = '{"shape":"all","size":4.0,"points":[[0.0,0.0]]}'   # a stroke over the whole map
 
 
@@ -493,6 +498,14 @@ class FogEngine:
                 if lab not in freehand:
                     continue
                 kind = "reveal"
+                # The party is where the stroke ended (its last point in that area).
+                point = (op.x, op.y)
+                for x, y in reversed(freehand_points(stroke)):
+                    if self.label_at(area, x, y) == lab:
+                        point = (x, y)
+                        break
+            else:
+                point = (op.x, op.y)
             if kind in ("reveal", "hide"):
                 if op.x is None or op.y is None:
                     continue
@@ -501,7 +514,7 @@ class FogEngine:
                     continue
             targets = states.values() if party is None else [states.setdefault(party, states[None].copy(size_of(party)))]
             for state in targets:
-                state.apply(kind, lab, (op.x, op.y), clock, area.count)
+                state.apply(kind, lab, point, clock, area.count)
             if attached:
                 touched = set(states) if party is None else {party}
                 if op.op == "hide_all":   # the party starts over: so do its scribes' notes
@@ -511,7 +524,7 @@ class FogEngine:
                 elif kind == "reveal":
                     for user, with_party in attached.items():
                         if with_party in touched and with_party in states:
-                            notes[user][lab] = (op.x, op.y)
+                            notes[user][lab] = point
                 elif op.op == "reveal_all":
                     _take_notes(notes, attached, states)
         replay = PartyReplay(states, getattr(ops, "view", None),
@@ -548,7 +561,14 @@ class FogEngine:
         labels = set(labels) & replay.freehand
         if not labels:
             return np.zeros(area.shape, dtype=bool)
-        drawn = freehand.draw(replay.layers(), area.shape, area.shape[1] / max(1, spec.width))
+        regions: dict = {}
+
+        def clip(x, y):   # each stroke stays inside the area it starts in, with its walls
+            label = self.label_at(area, x, y)
+            if label not in regions:
+                regions[label] = self._labels_mask(area, {label}) if label else None
+            return regions[label]
+        drawn = freehand.draw(replay.layers(), area.shape, area.shape[1] / max(1, spec.width), clip)
         return drawn & self._labels_mask(area, labels) if drawn.any() else drawn
 
     def mask(self, spec: MapSpec, segments: list[WallSegment], ops: list[FogOp]) -> np.ndarray:

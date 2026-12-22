@@ -65,7 +65,13 @@ of **Fog**, holds its options:
 | **Erase fog** / **Paint fog back** | The brush for a left drag. A right drag uses the other one |
 | **Circle** / **Square** | The eraser's shape |
 | **Eraser size** | Its width, 4 to 400 map pixels |
+| **Uncover entire area** | Uncovers the whole free-hand area the active party is in (one Undo step); unavailable while the party is not in one |
 | **Cover free-hand areas again** | Paints fog over all free-hand areas (one Undo step) |
+
+The Eraser panel opens by itself when a party enters a free-hand area, and
+closes by itself when every party on the map has left the free-hand areas (not
+while **Mark areas** is on). You can still open and close it yourself in
+between.
 
 The eraser works while the Eraser panel is open:
 
@@ -74,7 +80,9 @@ The eraser works while the Eraser panel is open:
 - Left-drag inside a free-hand area to erase with the selected brush, or
   right-drag to use the other brush. A click makes one dab. Dragging outside a
   free-hand area still pans the map.
-- A stroke never goes past the area's walls, however large the eraser.
+- A stroke stays in the area it starts in: it never goes past that area's
+  walls, however large the eraser, not even into another free-hand area.
+- The party marker goes to where the stroke ended (its last point in the area).
 - The players see a stroke when you let go of the mouse. Hold **Ctrl** while
   you drag to show it to them as you draw.
 - Each stroke is one fog action: **Undo** (Ctrl+Z) takes back one stroke at a

@@ -94,3 +94,20 @@ def test_ctrl_drag_extends_one_stroke_while_drawing(setup):
     post("/reveal", {"x": 100, "y": 100})
     assert post("/strokes", {"op": "erase", "shape": "square", "size": 20, "points": [[250, 100]],
                              "stroke_id": sid}).status_code == 400
+
+
+def test_where_the_party_is_and_uncovering_a_whole_area(setup):
+    ctx, dm, mid, headers = setup
+    api = f"/api/maps/{mid}"
+    post = lambda path, body=None: dm.post(api + path, json=body, headers=headers)
+    r = post("/freehand-areas/toggle", {"x": 300, "y": 100})
+    assert r.json()["freehand_state"] == {"active": None, "any": False}
+    r = post("/strokes", {"op": "erase", "shape": "circle", "size": 20, "points": [[250, 100], [300, 120], [350, 150]]})
+    assert r.json()["freehand_state"] == {"active": [350.0, 150.0], "any": True}   # where the stroke ended
+    r = post("/strokes", {"op": "erase", "shape": "area", "size": 4, "points": [[350, 150]]})
+    assert r.status_code == 200, r.text
+    fog = dm.get(f"{api}/fog.png")
+    assert alpha_at(fog, 390, 10) == 255 and alpha_at(fog, 100, 100) == 0
+    assert post("/strokes", {"op": "erase", "shape": "area", "size": 4, "points": [[350, 150], [360, 150]]}).status_code == 400
+    r = post("/reveal", {"x": 100, "y": 100})       # the party leaves the free-hand area
+    assert r.json()["freehand_state"] == {"active": None, "any": False}

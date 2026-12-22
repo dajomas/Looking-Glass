@@ -2,9 +2,10 @@
 
 An area is named by a point in it (``map_freehand_areas``), so it survives wall edits as
 long as the point stays inside an area. A stroke is a fog step ('erase' or 'paint') whose
-``stroke`` column holds JSON ``{"shape": "circle"|"square"|"all", "size": px, "points":
-[[x, y], ...]}`` in map pixels; ``x``,``y`` of the step is its first point. The replay keeps
-each party's strokes in order; the fog engine draws them, clipped to free-hand areas.
+``stroke`` column holds JSON ``{"shape": "circle"|"square"|"area"|"all", "size": px,
+"points": [[x, y], ...]}`` in map pixels; ``x``,``y`` of the step is its first point. A
+stroke never reaches past the area it starts in ("area": that whole area; "all": every
+area). The replay keeps each party's strokes in order; the fog engine draws them.
 Callers own transactions.
 """
 import json
@@ -13,7 +14,7 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageDraw
 
-SHAPES = ("circle", "square", "all")
+SHAPES = ("circle", "square", "area", "all")
 MIN_SIZE, MAX_SIZE = 4, 2000
 MAX_POINTS = 5000
 OPS = ("erase", "paint")
@@ -48,42 +49,59 @@ def _loaded(text):
     return data["shape"], float(data["size"]), tuple(tuple(p) for p in data["points"])
 
 
-def draw(layers, shape, scale):
+def draw(layers, shape, scale, clip=None):
     """Uncovered pixels (bool, ``shape`` = (h, w) at work resolution) of stroke ``layers``.
 
     Each layer is an ordered list of (op, stroke JSON): erase uncovers, paint covers again,
     in order. A party that joined another keeps its layers, so the result is what any of
-    them uncovered (I18). ``scale`` = work pixels per map pixel.
+    them uncovered (I18). ``scale`` = work pixels per map pixel. ``clip(x, y)``: the bool
+    mask of the area with the map point (x, y), or None; each stroke stays inside the area
+    of its first point (an "area" stroke fills it).
     """
     h, w = shape
     out = np.zeros(shape, dtype=bool)
     for layer in layers:
         if not layer:
             continue
-        image = Image.new("L", (w, h), 0)
-        pen = ImageDraw.Draw(image)
+        acc = np.zeros(shape, dtype=bool)
         for op, text in layer:
             kind, size, points = _loaded(text)
-            value = 255 if op == "erase" else 0
+            erase = op == "erase"
             if kind == "all":
-                pen.rectangle((0, 0, w, h), fill=value)
+                acc[:] = erase
+                continue
+            region = clip(*points[0]) if clip else None
+            if kind == "area":
+                if region is not None:
+                    acc[region] = erase
                 continue
             r = max(0.5, size * scale / 2)
             pts = [(x * scale, y * scale) for x, y in points]
+            x0 = max(0, int(min(x for x, _ in pts) - r - 2)); x1 = min(w, int(max(x for x, _ in pts) + r + 3))
+            y0 = max(0, int(min(y for _, y in pts) - r - 2)); y1 = min(h, int(max(y for _, y in pts) + r + 3))
+            if x0 >= x1 or y0 >= y1:
+                continue
+            image = Image.new("L", (x1 - x0, y1 - y0), 0)
+            pen = ImageDraw.Draw(image)
+            pts = [(x - x0, y - y0) for x, y in pts]
             if kind == "circle":
                 if len(pts) > 1:
-                    pen.line(pts, fill=value, width=max(1, round(2 * r)), joint="curve")
+                    pen.line(pts, fill=255, width=max(1, round(2 * r)), joint="curve")
                 for x, y in pts:
-                    pen.ellipse((x - r, y - r, x + r, y + r), fill=value)
+                    pen.ellipse((x - r, y - r, x + r, y + r), fill=255)
             else:
                 step = max(1.0, r / 2)
                 dabs = [pts[0]]
-                for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-                    n = max(1, int(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 / step))
-                    dabs += [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(1, n + 1)]
+                for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                    n = max(1, int(((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5 / step))
+                    dabs += [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(1, n + 1)]
                 for x, y in dabs:
-                    pen.rectangle((x - r, y - r, x + r, y + r), fill=value)
-        out |= np.asarray(image) > 0
+                    pen.rectangle((x - r, y - r, x + r, y + r), fill=255)
+            touched = np.asarray(image) > 0
+            if region is not None:
+                touched &= region[y0:y1, x0:x1]
+            acc[y0:y1, x0:x1][touched] = erase
+        out |= acc
     return out
 
 
