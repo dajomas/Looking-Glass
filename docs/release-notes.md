@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.13.1 — 2026-12-22
+
+### Fixed
+
+- The fog editor could raise a script error when the page was left (or
+  reloaded) while the map was still loading: a cut-off response was taken as an
+  empty map. It now counts as a failed load.
+
 ## 3.13.0 — 2026-12-22
 
 ### Changed

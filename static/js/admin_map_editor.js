@@ -505,6 +505,8 @@
     const generation = ++stateGeneration;
     const s = await LGApi.get(`/api/maps/${MAP_ID}`);
     if (generation !== stateGeneration) return;
+    // A response cut off (as when the page is left mid-request) reads as no data: a failed load.
+    if (!s || typeof s !== "object") throw new Error("the map state could not be read");
     if (!poll || !state || ["cache_token", "fog_version", "walls_version", "room_notes_version", "door_arrows_enabled",
       "viewer_door_arrows_enabled", "viewer_portal_arrows_enabled", "viewer_secret_arrows_enabled"]
       .some(key => s[key] !== state[key])) applyState(s);

@@ -73,7 +73,7 @@ def test_editor_page_and_double_reveal_option(maze):
     ctx, dm, alice, cid, mid, headers = maze
     page = dm.get(f"/maps/{mid}").text
     for marker in ('id="labyrinth-controls"', 'id="labyrinth-enabled"', 'id="labyrinth-size"',
-                   'id="labyrinth-explored"', 'id="double-labyrinth-revert"', "admin_map_editor.js?v=panel-column-1"):
+                   'id="labyrinth-explored"', 'id="double-labyrinth-revert"', "admin_map_editor.js?v=panel-column-2"):
         assert marker in page
 
 

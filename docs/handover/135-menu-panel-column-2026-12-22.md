@@ -30,3 +30,15 @@ panel and the Room notes panel, folded in or expanded.
 - `test_labyrinth_web.py` follows the editor script's cache tag.
 - Checked by screenshot in the real styles: Fog panel open, the map fitted
   between the panel and Room notes, and fitted to the wider space after closing.
+
+## Follow-up, version 3.13.1: cut-off map state
+
+The E2E run of 3.13.0 (63 passed, 1 error) caught an uncaught page error in
+Firefox during `test_room_notes_imported_from_markdown`: `state is null` in
+`room_edit_marker.mapChanged`, called from `applyState` via the first
+`readState`. The import form reloads the page while that first request is in
+flight; Firefox cuts the response off, `LGApi` returns `null` for a body it
+cannot read (it throws only on HTTP errors), and `applyState(null)` failed. Not
+caused by the panel change; it is a race that this run happened to hit.
+`readState` now throws on a non-object response, so it takes the normal failed
+load path (`loadError`, Reload map; the 15-second poll ignores it).
