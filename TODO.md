@@ -102,6 +102,7 @@ Details, evidence and regressions: [acceptance findings](docs/todo/019-acceptanc
 - [I22. Free-hand fog areas cleared with an eraser (menu item right of Fog); mock-up first](docs/todo/029-free-hand-fog-areas-2026-12-22.md) — closed; built in 3.9.0 ([handover 130](docs/handover/130-i22-free-hand-fog-areas-2026-12-22.md)), feedback handled in 3.10.0 ([handover 131](docs/handover/131-i22-feedback-2026-12-22.md)) 3.11.0 ([handover 132](docs/handover/132-i22-live-strokes-and-cover-area-2026-12-22.md)) and 3.11.1 ([handover 133](docs/handover/133-i22-player-image-and-wall-lines-2026-12-22.md)); accepted 2026-12-22
 - [I23. Free-hand wall drawing besides point-to-point walls](docs/todo/030-free-hand-wall-drawing-2026-12-22.md) — closed; built in 3.12.0, status line fix in 3.12.1 ([handover 134](docs/handover/134-i23-free-hand-walls-2026-12-22.md)), accepted 2026-12-22
 - [I24. Party 1 marker colour too close to the double-reveal marker](docs/todo/031-party-marker-colours-2026-12-22.md) — closed; built in 3.10.1 (coral, lavender, lime), accepted 2026-12-22
+- [I25. Support for MySQL/MariaDB and PostgreSQL (GitHub issue #1)](docs/todo/032-multi-database-support-2026-12-23.md) — shelved 2026-12-23; issue closed as not planned for now
 
 ## Preservation
 
