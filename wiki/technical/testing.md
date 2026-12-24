@@ -123,7 +123,11 @@ anything (`-y` skips the question). In order, it:
 1. runs `tools/cleanup.sh`, which removes the stored test results
    (`ci-results-*`, `local-tests-*`, `e2e-results/*`), commits and pushes;
 2. tags `features/claude` with the version in `python/looking_glass/__init__.py`
-   (an annotated tag, "Looking Glass X.Y.Z") and pushes the tag;
+   (an annotated tag `X.Y.Z`, "Looking Glass X.Y.Z") and pushes the tag. When
+   that version is already tagged and only documentation, tests or test results
+   changed since the tag (`*.md`, `docs`, `wiki`, `python/tests`, `e2e`, stored
+   results), the release goes ahead without a new tag; any other change since
+   the tag is refused until the version is bumped;
 3. merges `features/claude` into `features/development` with the message
    "Merge branch 'features/claude' [skip ci]" and pushes it;
 4. merges `features/development` into `main` with the message
@@ -132,8 +136,10 @@ anything (`-y` skips the question). In order, it:
 6. switches back to `features/claude`.
 
 The merges always make a merge commit (`--no-ff`), and each branch is first
-brought up to date with the remote (fast-forward only). The script refuses a
-version that is already tagged, uncommitted changes, or another branch. It stops
+brought up to date with the remote (fast-forward only); a branch missing from
+the clone is created from the remote. Tags are fetched with `--force`, as
+`latest` moves on every release. The script refuses uncommitted changes,
+another branch, and code changed since an existing tag of the same version. It stops
 at the first step that fails, such as a merge conflict, and says which step;
 everything before that step (the tag, for instance) is already pushed. Resolve
 the conflict, commit, and finish the remaining steps by hand.

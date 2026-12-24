@@ -36,3 +36,24 @@ merge conflict stops in step 4 with the tag already pushed and the conflict left
 for the user.
 
 Claude still never tags: the script is the user's to run.
+
+## 3.13.3: aligned with the Scrying Glass script
+
+The user supplied the `tools/merge.sh` of Scrying Glass and asked for the same
+here. Differences from the first version:
+- An existing tag for the version is no longer refused outright: when only
+  documentation, tests or test results changed since the tag (`git diff
+  --name-only <tag> HEAD` excluding `*.md`, `docs`, `wiki`, `python/tests`,
+  `e2e`, `e2e-results`, `ci-results-*`, `local-tests-*`), the release goes ahead
+  without a new tag; other changes are listed and refused until the version is
+  bumped. This matches the rule that documentation-only and test-only commits
+  keep the version.
+- `checkout_tracking` creates `features/development` or `main` from `origin`
+  when the clone lacks them.
+- `git fetch --tags --force`, since `latest` moves on every release.
+
+Adapted: `__version__` in `python/looking_glass/__init__.py`, "Looking Glass" in
+the tag messages, `python/tests` in the exclusions. Tested in a scratch
+repository: a fresh clone with only `features/claude`; a docs-and-tests-only
+release (no new tag, the files reach `main`); a code change without a bump
+(refused, the file named); a bump with code (tagged).

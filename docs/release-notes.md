@@ -10,6 +10,15 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.13.3 — 2026-12-24
+
+### Changed
+
+- `tools/merge.sh` follows the Scrying Glass release script: a release with only
+  documentation or test changes since the version's tag goes ahead without a
+  new tag (code changes still need a version bump); branches missing from the
+  clone are created from the remote; tags are fetched with `--force`.
+
 ## 3.13.2 — 2026-12-24
 
 ### Added
