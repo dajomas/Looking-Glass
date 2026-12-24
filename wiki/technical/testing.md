@@ -114,6 +114,37 @@ older result folders. This workflow and the collector run from `main`.
 `tools/chunk_ci_evidence.py` splits a published folder into smaller reading
 copies when needed.
 
+## Releasing
+
+`tools/merge.sh` releases what is on `features/claude`. Run it from a clean
+checkout of `features/claude`; it shows the version and asks before doing
+anything (`-y` skips the question). In order, it:
+
+1. runs `tools/cleanup.sh`, which removes the stored test results
+   (`ci-results-*`, `local-tests-*`, `e2e-results/*`), commits and pushes;
+2. merges `features/claude` into `features/development` with the message
+   "Merge branch 'features/claude' [skip ci]" and pushes it;
+3. merges `features/development` into `main` with the message
+   "Merge branch 'features/development' [skip ci]" and pushes it;
+4. tags that merge commit on `main` with the version in
+   `python/looking_glass/__init__.py` (an annotated tag `X.Y.Z`, "Looking Glass
+   X.Y.Z") and pushes the tag. When that version is already tagged and only
+   documentation, tests or test results changed since the tag (`*.md`, `docs`,
+   `wiki`, `python/tests`, `e2e`, stored results), the release goes ahead
+   without a new tag; any other change since the tag is refused, before step 1,
+   until the version is bumped;
+5. moves the `latest` tag to `main` and pushes it;
+6. switches back to `features/claude`.
+
+The merges always make a merge commit (`--no-ff`), and each branch is first
+brought up to date with the remote (fast-forward only); a branch missing from
+the clone is created from the remote. Tags are fetched with `--force`, as
+`latest` moves on every release. The script refuses uncommitted changes,
+another branch, and code changed since an existing tag of the same version. It stops
+at the first step that fails, such as a merge conflict, and says which step;
+everything before that step (a merge, for instance) is already pushed. Resolve
+the conflict, commit, and finish the remaining steps by hand.
+
 ## Writing tests
 
 - Web tests use the fixtures in `python/tests/test_web.py` (`env`, `login`,
