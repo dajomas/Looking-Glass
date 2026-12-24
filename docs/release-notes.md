@@ -10,6 +10,13 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.13.5 — 2026-12-24
+
+### Changed
+
+- `tools/merge.sh` is now one script for Looking Glass and Scrying Glass: it
+  recognises the project by its version file and names it in the tag messages.
+
 ## 3.13.4 — 2026-12-24
 
 ### Changed
