@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.13.2 — 2026-12-24
+
+### Added
+
+- `tools/merge.sh` releases `features/claude`: it cleans up the stored test
+  results, tags the version, merges into `features/development` and `main`, and
+  moves the `latest` tag (see the Releasing section of the testing page).
+
 ## 3.13.1 — 2026-12-22
 
 ### Fixed

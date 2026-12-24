@@ -194,3 +194,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [I22: player image during live strokes, wall lines after Uncover entire area, version 3.11.1 (2026-12-22)](docs/handover/133-i22-player-image-and-wall-lines-2026-12-22.md)
 - [I23: free-hand wall drawing in the wall editor, version 3.12.0 (2026-12-22)](docs/handover/134-i23-free-hand-walls-2026-12-22.md)
 - [Fog editor: menu panel in its own column, the map fits beside it, version 3.13.0 (2026-12-22)](docs/handover/135-menu-panel-column-2026-12-22.md)
+- [Release script tools/merge.sh; version tags on main, version 3.13.2 (2026-12-24)](docs/handover/136-release-script-2026-12-24.md)

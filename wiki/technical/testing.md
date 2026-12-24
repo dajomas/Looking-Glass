@@ -114,6 +114,30 @@ older result folders. This workflow and the collector run from `main`.
 `tools/chunk_ci_evidence.py` splits a published folder into smaller reading
 copies when needed.
 
+## Releasing
+
+`tools/merge.sh` releases what is on `features/claude`. Run it from a clean
+checkout of `features/claude`; it shows the version and asks before doing
+anything (`-y` skips the question). In order, it:
+
+1. runs `tools/cleanup.sh`, which removes the stored test results
+   (`ci-results-*`, `local-tests-*`, `e2e-results/*`), commits and pushes;
+2. tags `features/claude` with the version in `python/looking_glass/__init__.py`
+   (an annotated tag, "Looking Glass X.Y.Z") and pushes the tag;
+3. merges `features/claude` into `features/development` with the message
+   "Merge branch 'features/claude' [skip ci]" and pushes it;
+4. merges `features/development` into `main` with the message
+   "Merge branch 'features/development' [skip ci]" and pushes it;
+5. moves the `latest` tag to `main` and pushes it;
+6. switches back to `features/claude`.
+
+The merges always make a merge commit (`--no-ff`), and each branch is first
+brought up to date with the remote (fast-forward only). The script refuses a
+version that is already tagged, uncommitted changes, or another branch. It stops
+at the first step that fails, such as a merge conflict, and says which step;
+everything before that step (the tag, for instance) is already pushed. Resolve
+the conflict, commit, and finish the remaining steps by hand.
+
 ## Writing tests
 
 - Web tests use the fixtures in `python/tests/test_web.py` (`env`, `login`,
