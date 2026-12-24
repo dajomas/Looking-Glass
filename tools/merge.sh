@@ -1,18 +1,18 @@
 #!/bin/sh
-# Release features/claude: clean up, tag the version, merge into features/development and
-# main, and move the `latest` tag to main.
+# Release features/claude: clean up, merge into features/development and main, tag main's
+# merge commit with the version, and move the `latest` tag to main.
 #
 # Usage: tools/merge.sh [-y]      (-y: don't ask for confirmation)
 #
 # Steps:
 #   1. tools/cleanup.sh (removes test result folders, commits and pushes)
-#   2. tag the current features/claude with its version (__version__ in
+#   2. merge features/claude into features/development, push
+#   3. merge features/development into main, push
+#   4. tag main's merge commit with the version (__version__ in
 #      python/looking_glass/__init__.py) as <version> (no "v") and push the tag. When that tag
 #      already exists and only documentation, test results or tests changed since it
 #      (documentation-only and test-only commits keep the version), the release goes ahead
-#      without a new tag; any other change needs a version bump first.
-#   3. merge features/claude into features/development, push
-#   4. merge features/development into main, push
+#      without a new tag; any other change needs a version bump first (checked before step 1).
 #   5. move the `latest` tag to main, push it
 #
 # It stops at the first step that fails (a merge conflict, a rejected push, code changed without
@@ -67,7 +67,7 @@ $changed"
 fi
 
 if [ "$new_tag" = yes ]; then
-  echo "Release $tag: tag features/claude, merge into features/development and main, move 'latest'."
+  echo "Release $tag: merge into features/development and main, tag main with $tag, move 'latest'."
 else
   echo "Release without a new tag ($tag exists; only documentation or tests changed): merge into features/development and main, move 'latest'."
 fi
@@ -81,12 +81,6 @@ step="cleanup (tools/cleanup.sh)"
 sh tools/cleanup.sh
 git push --quiet origin features/claude
 
-if [ "$new_tag" = yes ]; then
-  step="tag $tag"
-  git tag -a "$tag" -m "Looking Glass $tag"
-  git push --quiet origin "refs/tags/$tag"
-fi
-
 step="merge features/claude into features/development"
 checkout_tracking features/development
 git merge --no-ff features/claude -m "Merge branch 'features/claude' [skip ci]"
@@ -97,10 +91,16 @@ checkout_tracking main
 git merge --no-ff features/development -m "Merge branch 'features/development' [skip ci]"
 git push --quiet origin main
 
+if [ "$new_tag" = yes ]; then
+  step="tag $tag"
+  git tag -a "$tag" -m "Looking Glass $tag" main
+  git push --quiet origin "refs/tags/$tag"
+fi
+
 step="move tag latest"
 git tag -f -a latest -m "Latest release: Looking Glass $tag" main >/dev/null
 git push --quiet --force origin refs/tags/latest
 
 step="back to features/claude"
 git checkout --quiet features/claude
-echo "Released $tag: merged into features/development and main; 'latest' is at $(git rev-parse --short main)."
+echo "Released: merged into features/development and main; 'latest' is at $(git rev-parse --short main), $tag at $(git rev-parse --short "$tag^{commit}")."

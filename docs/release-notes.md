@@ -10,6 +10,14 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.13.4 — 2026-12-24
+
+### Changed
+
+- `tools/merge.sh` puts the version tag on the merge commit on `main` (after the
+  merges) instead of on `features/claude`. Version tags now mark releases on
+  `main`, one per version; `latest` still moves to `main`.
+
 ## 3.13.3 — 2026-12-24
 
 ### Changed

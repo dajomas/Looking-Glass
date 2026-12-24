@@ -57,3 +57,21 @@ the tag messages, `python/tests` in the exclusions. Tested in a scratch
 repository: a fresh clone with only `features/claude`; a docs-and-tests-only
 release (no new tag, the files reach `main`); a code change without a bump
 (refused, the file named); a bump with code (tagged).
+
+## 3.13.4: version tags on main's merge commits
+
+The user changed the tagging scheme: one version tag per merge into `main`,
+on that merge commit, instead of on each version's bump commit (option B).
+Claude provided `retag-main-merges.sh` (a one-time read of `main`): it deletes
+every `X.Y.Z` tag locally and on GitHub (leaving `latest`) and tags the first
+merge into `main` carrying each version: 1.0.0 `fe357602` (the first of six
+merges from before versioning began, all at 1.0.0), 2.0.0 `d3501bd5`, 2.1.0
+`27d75c26`, 2.2.1 `f373b9f1`, 3.0.0 `04146a49`, 3.2.1 `1563aa9f`, 3.3.0
+`7d5142ef`, 3.8.0 `6b25654c`, 3.13.1 `0ea87a92`. The user runs it.
+
+`tools/merge.sh` now tags after both merges, on `main` (`git tag -a <version>
+main`). The check for code changes since an existing tag still runs before any
+step, comparing the tag (now a merge on `main`) with `features/claude`. Tested in
+a scratch repository: a first release tags the merge on `main`; a docs-only
+release keeps the tag where it was and moves only `latest`; a code change
+without a bump is refused; a bump tags the new merge on `main`.
