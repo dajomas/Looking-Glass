@@ -10,6 +10,31 @@ and are not summarized here.
 
 No changes yet.
 
+## 3.13.4 — 2026-12-24
+
+### Changed
+
+- `tools/merge.sh` puts the version tag on the merge commit on `main` (after the
+  merges) instead of on `features/claude`. Version tags now mark releases on
+  `main`, one per version; `latest` still moves to `main`.
+
+## 3.13.3 — 2026-12-24
+
+### Changed
+
+- `tools/merge.sh` follows the Scrying Glass release script: a release with only
+  documentation or test changes since the version's tag goes ahead without a
+  new tag (code changes still need a version bump); branches missing from the
+  clone are created from the remote; tags are fetched with `--force`.
+
+## 3.13.2 — 2026-12-24
+
+### Added
+
+- `tools/merge.sh` releases `features/claude`: it cleans up the stored test
+  results, tags the version, merges into `features/development` and `main`, and
+  moves the `latest` tag (see the Releasing section of the testing page).
+
 ## 3.13.1 — 2026-12-22
 
 ### Fixed
