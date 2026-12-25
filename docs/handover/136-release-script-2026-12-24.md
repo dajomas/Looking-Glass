@@ -75,3 +75,21 @@ step, comparing the tag (now a merge on `main`) with `features/claude`. Tested i
 a scratch repository: a first release tags the merge on `main`; a docs-only
 release keeps the tag where it was and moves only `latest`; a code change
 without a bump is refused; a bump tags the new merge on `main`.
+
+## 3.13.5: one script for Looking Glass and Scrying Glass
+
+The user supplied both projects' `tools/merge.sh` and asked for one that works in
+both. The project is recognised by its version file, read after `features/claude`
+is brought up to date: `python/looking_glass/__init__.py` (`__version__`) is
+Looking Glass, `python/scrying_glass_version.py` (`VERSION`, single or double
+quotes) is Scrying Glass; both or neither present stops the script. `$project`
+names the project in the prompt and the tag messages ("<project> X.Y.Z",
+"Latest release: <project> X.Y.Z"). The docs-or-tests-only check excludes both
+`tests` (Scrying Glass) and `python/tests` (Looking Glass). The base was the
+user's Looking Glass copy, which has the two-way closing message.
+
+Checked: Scrying Glass `features/claude` has only `python/scrying_glass_version.py`
+(`VERSION = '3.1.1'`) and a top-level `tests`; Looking Glass has only its own
+file. Tested in scratch repositories for each layout (a release, a
+docs-and-tests-only release, a code change without a bump) and with neither
+version file. The Scrying Glass copy is the user's to commit there.

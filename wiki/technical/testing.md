@@ -116,7 +116,9 @@ copies when needed.
 
 ## Releasing
 
-`tools/merge.sh` releases what is on `features/claude`. Run it from a clean
+`tools/merge.sh` releases what is on `features/claude`. The same script is used
+in Scrying Glass: it recognises the project by its version file
+(`python/looking_glass/__init__.py` here) and names it in the tag messages. Run it from a clean
 checkout of `features/claude`; it shows the version and asks before doing
 anything (`-y` skips the question). In order, it:
 
