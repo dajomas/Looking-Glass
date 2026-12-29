@@ -43,5 +43,9 @@ and develop it.
 
 ## Other documentation
 
+[SPEC.md](../SPEC.md) indexes the feature specifications in
+[`docs/spec/`](../docs/spec): one short spec per feature, with its rules and
+limits, linking back to these pages.
+
 The [`docs/`](../docs) directory holds the project's working records: handover
 records, release notes, the TODO list and runbooks.

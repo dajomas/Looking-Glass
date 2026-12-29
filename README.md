@@ -81,6 +81,9 @@ The [wiki](wiki/README.md) holds the user guide and the technical documentation:
   [file formats](wiki/technical/file-formats.md),
   [testing](wiki/technical/testing.md).
 
+[SPEC.md](SPEC.md) indexes the feature specifications: one short spec per
+feature, with its rules and limits and links to the wiki.
+
 Project records (handover notes, release notes, TODO list) are in [`docs/`](docs).
 
 ## Repository layout

@@ -195,3 +195,4 @@ original manifest are unchanged. Pre-existing index links for records 020 and
 - [I23: free-hand wall drawing in the wall editor, version 3.12.0 (2026-12-22)](docs/handover/134-i23-free-hand-walls-2026-12-22.md)
 - [Fog editor: menu panel in its own column, the map fits beside it, version 3.13.0 (2026-12-22)](docs/handover/135-menu-panel-column-2026-12-22.md)
 - [Release script tools/merge.sh; version tags on main, version 3.13.2 (2026-12-24)](docs/handover/136-release-script-2026-12-24.md)
+- [SPEC index and feature specs (2026-12-29)](docs/handover/137-spec-index-2026-12-29.md)
